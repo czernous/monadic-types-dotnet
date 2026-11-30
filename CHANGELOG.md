@@ -5,6 +5,39 @@ Versioning as described in [the release policy](docs/releases.md).
 
 ## Unreleased
 
+Intended as 0.4.0-preview.1: a new target framework and raised dependency
+floors are a minor change under the pre-1.0 policy. The public API is unchanged
+from 0.3.0-preview.2; Microsoft's ApiCompat package validation reports no
+breaking change for any of the twelve packages on either target framework.
+
+### Added
+
+- Every runtime package ships `net11.0` assemblies beside `net10.0`. On .NET 11,
+  `MonadicTypes.NET.AspNetCore.OpenApi` depends on Microsoft.AspNetCore.OpenApi
+  11.0.0 and Microsoft.OpenApi 3.11.1; 0.3.0-preview.2 failed there with
+  `MissingMethodException` on `IOpenApiResponse.get_Content()`.
+- Analyzer and generator packages carry builds for Roslyn 5.0 and Roslyn 5.12
+  under `analyzers/dotnet/roslyn<version>/cs`. A .NET 10 SDK loads the Roslyn
+  5.0 build and a .NET 11 SDK the Roslyn 5.12 build.
+
+### Changed
+
+- `net10.0` consumers of `MonadicTypes.NET.AspNetCore.OpenApi` now depend on
+  Microsoft.AspNetCore.OpenApi 10.0.15 and Microsoft.OpenApi 2.13.1 (previously
+  10.0.10 and 2.7.5). A direct application reference to an older
+  Microsoft.AspNetCore.OpenApi becomes a NuGet downgrade error; `MTAPI001`
+  now names the minimum version for each framework.
+- The generated error-catalog responses, schemas and examples are identical on
+  both frameworks and to 0.3.0-preview.2. ASP.NET Core 11 itself writes
+  OpenAPI 3.2.0 by default, drops the server URL's trailing slash and orders
+  tags differently.
+- The repository builds with SDK 11.0.100 and the `11-recommended` analysis
+  level, which reported no new findings. C# stays at 14.
+
+## 0.3.0-preview.1 and 0.3.0-preview.2 - 2026-09-12
+
+Curated notes for both 0.3 previews, recorded before they were tagged.
+
 ### Added
 
 - Generated `ValueFunction` wrapper overloads for Option, list, and span traversal

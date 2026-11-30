@@ -8,15 +8,36 @@ core results, structured errors, diagnostics, and typed ASP.NET Core results.
 
 | Surface | Tested version | Runtime dependency |
 | --- | --- | --- |
-| .NET and ASP.NET Core | 10.0 | Framework only in `MonadicTypes.AspNetCore` |
-| FluentValidation | 12.1.1 | None; compatibility-test only |
-| OpenAPI endpoint metadata | ASP.NET Core 10.0 | Framework only in `MonadicTypes.AspNetCore` |
-| OpenAPI error-catalog transformation | Microsoft.AspNetCore.OpenApi 10.0.10; Microsoft.OpenApi 2.7.5 | Explicit `MonadicTypes.AspNetCore.OpenApi` package only |
+| .NET and ASP.NET Core | 10.0 and 11.0 (`net10.0` and `net11.0` assets) | Framework only in `MonadicTypes.AspNetCore` |
+| FluentValidation | 12.2.0 | None; compatibility-test only |
+| OpenAPI endpoint metadata | ASP.NET Core 10.0 and 11.0 | Framework only in `MonadicTypes.AspNetCore` |
+| OpenAPI error-catalog transformation, `net10.0` | Microsoft.AspNetCore.OpenApi 10.0.15; Microsoft.OpenApi 2.13.1 | Explicit `MonadicTypes.AspNetCore.OpenApi` package only |
+| OpenAPI error-catalog transformation, `net11.0` | Microsoft.AspNetCore.OpenApi 11.0.0; Microsoft.OpenApi 3.11.1 | Explicit `MonadicTypes.AspNetCore.OpenApi` package only |
+| Analyzers and generators | Roslyn 5.0 (.NET 10.0.1xx SDK) and Roslyn 5.12 (.NET 11.0.100 SDK) | None; packed under `analyzers/dotnet/roslyn<version>/cs` |
 
-Compatibility tests pin `Microsoft.AspNetCore.TestHost` 10.0.10. The optional
-OpenAPI package pins `Microsoft.AspNetCore.OpenApi` 10.0.10 and patched
-`Microsoft.OpenApi` 2.7.5; those dependencies do not flow into core or the base
-ASP.NET Core package.
+Compatibility tests pin `Microsoft.AspNetCore.TestHost` 10.0.15 on `net10.0`
+and 11.0.0 on `net11.0`. The optional OpenAPI package depends on the
+Microsoft.AspNetCore.OpenApi and Microsoft.OpenApi versions above for each
+target framework; ASP.NET Core 11 requires Microsoft.OpenApi in the range
+[3.11.0, 4.0.0), and a single set cannot serve both. Those dependencies do not
+flow into core or the base ASP.NET Core package.
+
+Microsoft.OpenApi 3 types response content as `IOpenApiMediaType`, because a
+media type can be a component reference; 2.x stores only the concrete
+`OpenApiMediaType`. The transformer reads content through a per-framework alias
+and edits only a concrete media type, so it compiles against both from one
+source. `OpenApiDocumentSnapshotTests` holds both frameworks to the document
+0.3.0-preview.2 produced: every path, response, schema, example and error-code
+enumeration must match. Only the members ASP.NET Core writes itself differ on
+ASP.NET Core 11: the specification version (3.2.0 rather than 3.1.1), the
+server URL's trailing slash, and tag order.
+
+Analyzers and generators load into the consumer's compiler, which refuses a
+component referencing a newer Roslyn than itself. Each is therefore compiled
+twice from the same sources, the baseline build through a `.Roslyn5.0` sibling
+project, and the compiler selects the newest folder not newer than itself.
+Raising the baseline raises the oldest SDK a consumer can build with, so move
+it only together with the oldest supported .NET SDK band.
 
 The OpenAPI package excludes Microsoft's XML-comment analyzer/build assets in
 its dependency metadata and ships a build target that removes the generator if

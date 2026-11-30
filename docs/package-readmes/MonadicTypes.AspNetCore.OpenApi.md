@@ -114,8 +114,14 @@ For the direct opt-in, add the Microsoft package to the application project,
 not to a shared library that might enable it unintentionally for consumers:
 
 ```xml
-<PackageReference Include="Microsoft.AspNetCore.OpenApi" Version="10.0.10" />
+<!-- .NET 10 -->
+<PackageReference Include="Microsoft.AspNetCore.OpenApi" Version="10.0.15" />
+<!-- .NET 11 -->
+<PackageReference Include="Microsoft.AspNetCore.OpenApi" Version="11.0.0" />
 ```
+
+Use at least the version this package depends on for your target framework;
+an older direct reference is a NuGet downgrade error.
 
 No MonadicTypes configuration switch is required. The direct package reference
 is the opt-in signal and supplies Microsoft's analyzer/build assets.
@@ -127,6 +133,13 @@ location, or runtime code generation. Application endpoint types still follow
 ASP.NET Core's source-generated JSON metadata contract described above.
 Microsoft OpenAPI compatibility is pinned and tested separately because its
 behavior and dependencies are third-party contracts.
+
+Each target framework gets the Microsoft OpenAPI generation its ASP.NET Core
+uses: `net10.0` depends on `Microsoft.AspNetCore.OpenApi` 10.0.15 and
+`Microsoft.OpenApi` 2.13.1, and `net11.0` on `Microsoft.AspNetCore.OpenApi`
+11.0.0 and `Microsoft.OpenApi` 3.11.1. The error-catalog responses, schemas and
+examples are identical on both. ASP.NET Core 11 itself writes OpenAPI 3.2.0 by
+default where ASP.NET Core 10 writes 3.1.1.
 
 Apache-2.0. Developed with AI assistance.
 

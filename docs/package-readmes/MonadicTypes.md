@@ -1,7 +1,7 @@
 # MonadicTypes.NET
 
 Allocation-conscious `Result<T,E>`, `Option<T>`, `Unit`, composition, and
-struct-callable primitives for C# 14 and .NET 10.
+struct-callable primitives for C# 14, .NET 10 and .NET 11.
 
 Use this core package when expected failure or absence should be represented in
 the type system without reflection, exceptions for ordinary control flow, or a
@@ -9,7 +9,7 @@ dependency-injection requirement.
 
 ## Requirements
 
-- .NET 10 or later
+- .NET 10 or later; the package ships `net10.0` and `net11.0` assemblies
 - Compatible with trimming and NativeAOT
 - No runtime package dependencies
 

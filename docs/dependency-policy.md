@@ -21,7 +21,14 @@ Current development dependencies use licenses permitting commercial use:
 - `MonadicTypes.NET.Testing`: repository-owned framework-neutral test helpers;
   references only `MonadicTypes.NET` and no test runner.
 
-The .NET SDK's built-in analyzers run at the pinned .NET 10 recommended level.
+The .NET SDK's built-in analyzers run at the pinned .NET 11 recommended level.
+
+`Microsoft.AspNetCore.OpenApi`, `Microsoft.AspNetCore.TestHost` and
+`Microsoft.OpenApi` are versioned per target framework in
+`Directory.Packages.props`, because ASP.NET Core 10 and 11 require different
+Microsoft.OpenApi major versions. `Microsoft.CodeAnalysis.CSharp` is versioned
+per Roslyn build: the latest stable release for the main build, and the version
+the oldest supported .NET SDK band ships for the baseline build.
 Analyzer references use `PrivateAssets="all"` and do not flow into runtime or
 consumer packages. SonarAnalyzer.CSharp is intentionally not referenced because
 its current source-available license is not suitable for this repository's
