@@ -53,4 +53,45 @@ public sealed class PackParserTests
     [InlineData("build;notanalyzers;compile")]
     public void AnalyzerExclusionRejectsSubstrings(string value) =>
         Assert.False(Pack.ContainsAnalyzersIgnoreCase(System.Text.Encoding.ASCII.GetBytes(value)));
+
+    [Fact]
+    public void OpenApiExclusionRequiresEveryFrameworkGroupToExcludeAnalyzers()
+    {
+        const string BothGroups = """
+            <dependencies>
+              <group targetFramework="net10.0">
+                <dependency id="Microsoft.AspNetCore.OpenApi" version="10.0.15" exclude="Build,Analyzers" />
+              </group>
+              <group targetFramework="net11.0">
+                <dependency id="Microsoft.AspNetCore.OpenApi" version="11.0.0" exclude="Build,Analyzers" />
+              </group>
+            </dependencies>
+            """;
+
+        Assert.True(HasExclusion(BothGroups, expectedDependencies: 2));
+        Assert.False(HasExclusion(BothGroups, expectedDependencies: 3));
+    }
+
+    [Fact]
+    public void OpenApiExclusionRejectsAGroupThatKeepsAnalyzers()
+    {
+        const string OneGroupMissing = """
+            <dependencies>
+              <group targetFramework="net10.0">
+                <dependency id="Microsoft.AspNetCore.OpenApi" version="10.0.15" exclude="Build,Analyzers" />
+              </group>
+              <group targetFramework="net11.0">
+                <dependency id="Microsoft.AspNetCore.OpenApi" version="11.0.0" exclude="Build" />
+              </group>
+            </dependencies>
+            """;
+
+        Assert.False(HasExclusion(OneGroupMissing, expectedDependencies: 2));
+    }
+
+    private static bool HasExclusion(string nuspec, int expectedDependencies)
+    {
+        using MemoryStream stream = new(System.Text.Encoding.UTF8.GetBytes(nuspec));
+        return Pack.HasOpenApiAnalyzerExclusion(stream, expectedDependencies);
+    }
 }

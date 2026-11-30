@@ -20,11 +20,17 @@
     </DefaultItemExcludes>
   </PropertyGroup>
   <ItemGroup>
+    <!-- The direct opt-in must not be older than the version the OpenAPI package depends on. -->
     <PackageReference
       Include="Microsoft.AspNetCore.OpenApi"
-      Version="10.0.10"
+      Version="10.0.15"
       PrivateAssets="all"
-      Condition="'$(EnableMicrosoftOpenApiXmlComments)' == 'true'" />
+      Condition="'$(EnableMicrosoftOpenApiXmlComments)' == 'true' AND '$(TargetFramework)' == 'net10.0'" />
+    <PackageReference
+      Include="Microsoft.AspNetCore.OpenApi"
+      Version="11.0.0"
+      PrivateAssets="all"
+      Condition="'$(EnableMicrosoftOpenApiXmlComments)' == 'true' AND '$(TargetFramework)' == 'net11.0'" />
     <PackageReference Include="MonadicTypes.NET" Version="$(PackageVersionToTest)" />
     <PackageReference Include="MonadicTypes.NET.Async" Version="$(PackageVersionToTest)" />
     <PackageReference Include="MonadicTypes.NET.Collections" Version="$(PackageVersionToTest)" />
