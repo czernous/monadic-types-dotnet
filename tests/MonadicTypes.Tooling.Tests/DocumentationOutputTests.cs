@@ -2,6 +2,15 @@ namespace MonadicTypes.Tooling.Tests;
 
 public sealed class DocumentationOutputTests
 {
+    [Theory]
+    [InlineData("MonadicTypes", true)]
+    [InlineData("MonadicTypes.Generators", true)]
+    [InlineData("MonadicTypes.Analyzers", false)]
+    [InlineData("MonadicTypes.Generators.Roslyn5.0", false)]
+    [InlineData("MonadicTypes.AspNetCore.OpenApi.Analyzers.Roslyn5.0", false)]
+    public void DocumentationSkipsAnalyzerAndRoslynGenerationProjects(string projectName, bool documented) =>
+        Assert.Equal(documented, DocumentationModel.IsDocumentedProject(projectName));
+
     [Fact]
     public void PublicApiReaderExcludesNestedTypesHiddenByContainingType()
     {
@@ -518,7 +527,8 @@ public sealed class DocumentationOutputTests
 
         Assert.Contains(
             "P:MonadicTypes.Tooling.Tests.DocumentationRecordFixture.Value",
-            members.Keys);
+            members.Keys,
+            StringComparer.Ordinal);
         Assert.DoesNotContain(
             members.Keys,
             static id => id.AsSpan().Contains("DocumentationRecordFixture.get_", StringComparison.Ordinal));
@@ -527,7 +537,8 @@ public sealed class DocumentationOutputTests
             static id => id.AsSpan().Contains("DocumentationRecordFixture.op_Equality", StringComparison.Ordinal));
         Assert.DoesNotContain(
             "F:MonadicTypes.Tooling.Tests.DocumentationEnumFixture.value__",
-            members.Keys);
+            members.Keys,
+            StringComparer.Ordinal);
     }
 
     [Fact]

@@ -5,6 +5,13 @@ using System.Text.Json.Nodes;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.OpenApi;
 using Microsoft.OpenApi;
+#if NET11_0_OR_GREATER
+// Microsoft.OpenApi 3 types response content as the IOpenApiMediaType abstraction, because a media
+// type may now be a component reference; 2.x stores only concrete media types and has no interface.
+using ResponseMediaType = Microsoft.OpenApi.IOpenApiMediaType;
+#else
+using ResponseMediaType = Microsoft.OpenApi.OpenApiMediaType;
+#endif
 
 namespace MonadicTypes.AspNetCore.OpenApi;
 
@@ -184,7 +191,8 @@ internal sealed class ErrorCatalogOpenApiTransformer : IOpenApiOperationTransfor
         if (operation.Responses is null
             || !operation.Responses.TryGetValue(statusCode, out IOpenApiResponse? response)
             || response.Content is not { } content
-            || !content.TryGetValue("application/problem+json", out OpenApiMediaType? mediaType))
+            || !content.TryGetValue("application/problem+json", out ResponseMediaType? candidate)
+            || candidate is not OpenApiMediaType mediaType)
         {
             return;
         }

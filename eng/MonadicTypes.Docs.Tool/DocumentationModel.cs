@@ -22,7 +22,7 @@ internal sealed class DocumentationModel
             {
                 string projectPath = projectPaths[index];
                 ProjectInfo project = ProjectInfo.Load(projectPath, defaultFramework);
-                if (!project.ProjectName.EndsWith(".Analyzers", StringComparison.Ordinal))
+                if (IsDocumentedProject(project.ProjectName))
                 {
                     loaded[index] = LoadPackage(projectPath, project, repositoryUrl);
                 }
@@ -48,6 +48,12 @@ internal sealed class DocumentationModel
         model.Validate();
         return model;
     }
+
+    // Analyzer projects have no consumer-facing API, and a .RoslynX.Y project is the same component
+    // compiled for an older compiler, packed inside its sibling's package rather than on its own.
+    internal static bool IsDocumentedProject(string projectName) =>
+        !projectName.EndsWith(".Analyzers", StringComparison.Ordinal)
+        && !projectName.Contains(".Roslyn", StringComparison.Ordinal);
 
     private static PackageDocumentation LoadPackage(
         string projectPath,
