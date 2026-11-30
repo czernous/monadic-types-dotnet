@@ -8,6 +8,7 @@
   </PropertyGroup>
   <ItemGroup>
     <PackageReference Include="BenchmarkDotNet" />
+    <PackageReference Include="Microsoft.CodeAnalysis.CSharp" />
     <ProjectReference Include="..\..\src\MonadicTypes.Collections\MonadicTypes.Collections.csproj" />
     <ProjectReference Include="..\..\src\MonadicTypes.Linq\MonadicTypes.Linq.csproj" />
   </ItemGroup>

@@ -9,6 +9,7 @@
   </PropertyGroup>
   <ItemGroup>
     <PackageReference Include="BenchmarkDotNet" />
+    <PackageReference Include="Microsoft.CodeAnalysis.CSharp" VersionOverride="5.12.0" />
     <ProjectReference Include="..\..\src\MonadicTypes.Diagnostics\MonadicTypes.Diagnostics.csproj" />
     <ProjectReference Include="..\..\src\MonadicTypes.Errors\MonadicTypes.Errors.csproj" />
   </ItemGroup>
