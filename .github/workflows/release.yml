@@ -79,6 +79,10 @@ jobs:
           fetch-depth: 0
       - uses: actions/setup-dotnet@v6
         with:
+          # global.json pins the SDK that builds every target framework. The .NET 10 SDK is
+          # installed only for its shared runtimes, including ASP.NET Core, which run the
+          # net10.0 tests and the net10.0 documentation tool.
+          dotnet-version: 10.0.x
           global-json-file: global.json
           cache: true
           cache-dependency-path: '**/packages.lock.json'
