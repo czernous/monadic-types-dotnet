@@ -23,7 +23,8 @@ public sealed class OpenApiXmlCommentAnalyzer : DiagnosticAnalyzer
         DiagnosticId,
         "Endpoint XML comments are not projected to OpenAPI",
         "XML comments on endpoint handler '{0}' are not projected by the reflection-free profile; "
-        + "add explicit OpenAPI metadata or directly reference Microsoft.AspNetCore.OpenApi 10.0.10 "
+        + "add explicit OpenAPI metadata or directly reference Microsoft.AspNetCore.OpenApi "
+        + "(10.0.15 or later on .NET 10, 11.0.0 or later on .NET 11) "
         + "to opt into its reflection-based XML transformer",
         "MonadicTypes.OpenApi",
         DiagnosticSeverity.Info,

@@ -16,7 +16,9 @@ public sealed class OpenApiXmlCommentAnalyzerTests
         Diagnostic diagnostic = Assert.Single(diagnostics, static value =>
             string.Equals(value.Id, OpenApiXmlCommentAnalyzer.DiagnosticId, StringComparison.Ordinal));
         string message = diagnostic.GetMessage(System.Globalization.CultureInfo.InvariantCulture);
-        Assert.True(message.Contains("Microsoft.AspNetCore.OpenApi 10.0.10", StringComparison.Ordinal));
+        Assert.True(message.Contains(
+            "Microsoft.AspNetCore.OpenApi (10.0.15 or later on .NET 10, 11.0.0 or later on .NET 11)",
+            StringComparison.Ordinal));
         Assert.True(message.Contains("reflection-based", StringComparison.Ordinal));
     }
 
