@@ -1,0 +1,619 @@
+{
+  "openapi": "3.1.1",
+  "info": {
+    "title": "testhost | v1",
+    "version": "1.0.0"
+  },
+  "servers": [
+    {
+      "url": "http://localhost/"
+    }
+  ],
+  "paths": {
+    "/catalog/{id}": {
+      "get": {
+        "tags": [
+          "testhost"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "pattern": "^-?(?:0|[1-9]\\d*)$",
+              "type": "integer",
+              "format": "int32"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "pattern": "^-?(?:0|[1-9]\\d*)$",
+                  "type": [
+                    "integer",
+                    "string"
+                  ],
+                  "format": "int32"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/ProblemDetails"
+                    },
+                    {
+                      "required": [
+                        "code"
+                      ],
+                      "type": "object",
+                      "properties": {
+                        "code": {
+                          "enum": [
+                            "ITEM_NOT_FOUND"
+                          ],
+                          "type": "string",
+                          "description": "Stable machine-readable error code."
+                        }
+                      }
+                    }
+                  ]
+                },
+                "examples": {
+                  "ITEM_NOT_FOUND": {
+                    "summary": "The item was not found.",
+                    "value": {
+                      "type": "urn:problem-type:not-found",
+                      "title": "Not found",
+                      "status": 404,
+                      "detail": "The item was not found.",
+                      "code": "ITEM_NOT_FOUND"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict",
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/ProblemDetails"
+                    },
+                    {
+                      "required": [
+                        "code"
+                      ],
+                      "type": "object",
+                      "properties": {
+                        "code": {
+                          "enum": [
+                            "ITEM_CONFLICT"
+                          ],
+                          "type": "string",
+                          "description": "Stable machine-readable error code."
+                        }
+                      }
+                    }
+                  ]
+                },
+                "examples": {
+                  "ITEM_CONFLICT": {
+                    "summary": "The item conflicts with existing state.",
+                    "value": {
+                      "type": "urn:problem-type:conflict",
+                      "title": "Conflict",
+                      "status": 409,
+                      "detail": "The item conflicts with existing state.",
+                      "code": "ITEM_CONFLICT"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/ProblemDetails"
+                    },
+                    {
+                      "required": [
+                        "code"
+                      ],
+                      "type": "object",
+                      "properties": {
+                        "code": {
+                          "enum": [
+                            "ITEM_INVALID"
+                          ],
+                          "type": "string",
+                          "description": "Stable machine-readable error code."
+                        }
+                      }
+                    }
+                  ]
+                },
+                "examples": {
+                  "ITEM_INVALID": {
+                    "summary": "The item is invalid.",
+                    "value": {
+                      "type": "urn:problem-type:validation",
+                      "title": "Validation failed",
+                      "status": 400,
+                      "detail": "The item is invalid.",
+                      "code": "ITEM_INVALID"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/explicit": {
+      "get": {
+        "tags": [
+          "testhost"
+        ],
+        "responses": {
+          "412": {
+            "description": "Precondition Failed",
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/ProblemDetails"
+                    },
+                    {
+                      "required": [
+                        "code"
+                      ],
+                      "type": "object",
+                      "properties": {
+                        "code": {
+                          "enum": [
+                            "STALE"
+                          ],
+                          "type": "string",
+                          "description": "Stable machine-readable error code."
+                        }
+                      }
+                    }
+                  ]
+                },
+                "examples": {
+                  "STALE": {
+                    "summary": "Reload the resource.",
+                    "value": {
+                      "type": "urn:problem-type:http-412",
+                      "title": "Precondition Failed",
+                      "status": 412,
+                      "detail": "Reload the resource.",
+                      "code": "STALE"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "428": {
+            "description": "Precondition Required",
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/ProblemDetails"
+                    },
+                    {
+                      "required": [
+                        "code"
+                      ],
+                      "type": "object",
+                      "properties": {
+                        "code": {
+                          "enum": [
+                            "PRECONDITION_REQUIRED"
+                          ],
+                          "type": "string",
+                          "description": "Stable machine-readable error code."
+                        }
+                      }
+                    }
+                  ]
+                },
+                "examples": {
+                  "PRECONDITION_REQUIRED": {
+                    "summary": "Supply If-Match.",
+                    "value": {
+                      "type": "urn:problem-type:http-428",
+                      "title": "Precondition Required",
+                      "status": 428,
+                      "detail": "Supply If-Match.",
+                      "code": "PRECONDITION_REQUIRED"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/custom": {
+      "get": {
+        "tags": [
+          "testhost"
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "pattern": "^-?(?:0|[1-9]\\d*)$",
+                  "type": [
+                    "integer",
+                    "string"
+                  ],
+                  "format": "int32"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal Server Error",
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/ProblemDetails"
+                    },
+                    {
+                      "required": [
+                        "code"
+                      ],
+                      "type": "object",
+                      "properties": {
+                        "code": {
+                          "enum": [
+                            "CUSTOM_FAILURE"
+                          ],
+                          "type": "string",
+                          "description": "Stable machine-readable error code."
+                        }
+                      }
+                    }
+                  ]
+                },
+                "examples": {
+                  "CUSTOM_FAILURE": {
+                    "summary": "A custom failure.",
+                    "value": {
+                      "type": "urn:problem-type:unexpected",
+                      "title": "An unexpected error occurred",
+                      "status": 500,
+                      "detail": "A custom failure.",
+                      "code": "CUSTOM_FAILURE"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/attributes": {
+      "get": {
+        "tags": [
+          "testhost"
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "pattern": "^-?(?:0|[1-9]\\d*)$",
+                  "type": [
+                    "integer",
+                    "string"
+                  ],
+                  "format": "int32"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/ProblemDetails"
+                    },
+                    {
+                      "required": [
+                        "code"
+                      ],
+                      "type": "object",
+                      "properties": {
+                        "code": {
+                          "enum": [
+                            "SIGN_IN"
+                          ],
+                          "type": "string",
+                          "description": "Stable machine-readable error code."
+                        }
+                      }
+                    }
+                  ]
+                },
+                "examples": {
+                  "SIGN_IN": {
+                    "summary": "Sign in first.",
+                    "value": {
+                      "type": "urn:problem-type:unauthorized",
+                      "title": "Unauthorized",
+                      "status": 401,
+                      "detail": "Sign in first.",
+                      "code": "SIGN_IN"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/ProblemDetails"
+                    },
+                    {
+                      "required": [
+                        "code"
+                      ],
+                      "type": "object",
+                      "properties": {
+                        "code": {
+                          "enum": [
+                            "NOT_ALLOWED"
+                          ],
+                          "type": "string",
+                          "description": "Stable machine-readable error code."
+                        }
+                      }
+                    }
+                  ]
+                },
+                "examples": {
+                  "NOT_ALLOWED": {
+                    "summary": "Not allowed.",
+                    "value": {
+                      "type": "urn:problem-type:forbidden",
+                      "title": "Forbidden",
+                      "status": 403,
+                      "detail": "Not allowed.",
+                      "code": "NOT_ALLOWED"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/uncatalogued": {
+      "get": {
+        "tags": [
+          "testhost"
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "pattern": "^-?(?:0|[1-9]\\d*)$",
+                  "type": [
+                    "integer",
+                    "string"
+                  ],
+                  "format": "int32"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/compatibility/controller/explicit": {
+      "get": {
+        "tags": [
+          "OpenApiCompatibility"
+        ],
+        "responses": {
+          "422": {
+            "description": "Unprocessable Entity",
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/ProblemDetails"
+                    },
+                    {
+                      "required": [
+                        "code"
+                      ],
+                      "type": "object",
+                      "properties": {
+                        "code": {
+                          "enum": [
+                            "INVALID_CONTENT"
+                          ],
+                          "type": "string",
+                          "description": "Stable machine-readable error code."
+                        }
+                      }
+                    }
+                  ]
+                },
+                "examples": {
+                  "INVALID_CONTENT": {
+                    "summary": "Invalid content.",
+                    "value": {
+                      "type": "urn:problem-type:http-422",
+                      "title": "Unprocessable Content",
+                      "status": 422,
+                      "detail": "Invalid content.",
+                      "code": "INVALID_CONTENT"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/compatibility/controller": {
+      "get": {
+        "tags": [
+          "OpenApiCompatibility"
+        ],
+        "responses": {
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/ProblemDetails"
+                    },
+                    {
+                      "required": [
+                        "code"
+                      ],
+                      "type": "object",
+                      "properties": {
+                        "code": {
+                          "enum": [
+                            "CONTROLLER_NOT_FOUND"
+                          ],
+                          "type": "string",
+                          "description": "Stable machine-readable error code."
+                        }
+                      }
+                    }
+                  ]
+                },
+                "examples": {
+                  "CONTROLLER_NOT_FOUND": {
+                    "summary": "The controller resource was not found.",
+                    "value": {
+                      "type": "urn:problem-type:not-found",
+                      "title": "Not found",
+                      "status": 404,
+                      "detail": "The controller resource was not found.",
+                      "code": "CONTROLLER_NOT_FOUND"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "ProblemDetails": {
+        "type": "object",
+        "properties": {
+          "type": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "title": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "status": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "null",
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          },
+          "detail": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "instance": {
+            "type": [
+              "null",
+              "string"
+            ]
+          }
+        }
+      }
+    }
+  },
+  "tags": [
+    {
+      "name": "testhost"
+    },
+    {
+      "name": "OpenApiCompatibility"
+    }
+  ]
+}

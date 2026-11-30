@@ -17,5 +17,6 @@
   </ItemGroup>
   <ItemGroup>
     <Using Include="Xunit" />
+    <None Include="OpenApiDocumentSnapshot.json" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
 </Project>
