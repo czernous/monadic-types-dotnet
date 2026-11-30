@@ -16,15 +16,20 @@
       Include="..\MonadicTypes.AspNetCore.OpenApi.Analyzers\MonadicTypes.AspNetCore.OpenApi.Analyzers.csproj"
       OutputItemType="Analyzer"
       ReferenceOutputAssembly="false" />
+    <!-- Built first so the baseline-Roslyn copy exists when this project packs; it never flows onward. -->
+    <ProjectReference
+      Include="..\MonadicTypes.AspNetCore.OpenApi.Analyzers.Roslyn5.0\MonadicTypes.AspNetCore.OpenApi.Analyzers.Roslyn5.0.csproj"
+      ReferenceOutputAssembly="false"
+      PrivateAssets="all" />
     <None
-      Include="..\MonadicTypes.AspNetCore.OpenApi.Analyzers\bin\$(Configuration)\netstandard2.0\MonadicTypes.AspNetCore.OpenApi.Analyzers.dll"
+      Include="..\MonadicTypes.AspNetCore.OpenApi.Analyzers\bin\$(Configuration)\netstandard2.0\MonadicTypes.AspNetCore.OpenApi.Analyzers.dll;..\MonadicTypes.AspNetCore.OpenApi.Analyzers\bin\$(Configuration)\netstandard2.0\MonadicTypes.AspNetCore.OpenApi.Analyzers.pdb"
       Pack="true"
-      PackagePath="analyzers/dotnet/cs"
+      PackagePath="analyzers/dotnet/roslyn$(MonadicTypesLatestRoslyn)/cs"
       Visible="false" />
     <None
-      Include="..\MonadicTypes.AspNetCore.OpenApi.Analyzers\bin\$(Configuration)\netstandard2.0\MonadicTypes.AspNetCore.OpenApi.Analyzers.pdb"
+      Include="..\MonadicTypes.AspNetCore.OpenApi.Analyzers.Roslyn5.0\bin\$(Configuration)\netstandard2.0\MonadicTypes.AspNetCore.OpenApi.Analyzers.dll;..\MonadicTypes.AspNetCore.OpenApi.Analyzers.Roslyn5.0\bin\$(Configuration)\netstandard2.0\MonadicTypes.AspNetCore.OpenApi.Analyzers.pdb"
       Pack="true"
-      PackagePath="analyzers/dotnet/cs"
+      PackagePath="analyzers/dotnet/roslyn$(MonadicTypesBaselineRoslyn)/cs"
       Visible="false" />
     <None
       Include="buildTransitive\MonadicTypes.NET.AspNetCore.OpenApi.targets"

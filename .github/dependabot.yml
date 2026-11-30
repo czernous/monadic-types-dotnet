@@ -10,6 +10,9 @@ updates:
       - dependency-name: FluentValidation
       - dependency-name: Microsoft.AspNetCore.OpenApi
       - dependency-name: Microsoft.AspNetCore.TestHost
+      # Pinned twice, per Roslyn build: the baseline must stay at the Roslyn of the oldest
+      # supported SDK band, and the latest build must not pass the pinned SDK's compiler.
+      - dependency-name: Microsoft.CodeAnalysis.CSharp
       - dependency-name: Microsoft.OpenApi
       - dependency-name: Vogen
     groups:

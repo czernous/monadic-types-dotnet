@@ -9,17 +9,36 @@
     <OptInOutput>$([MSBuild]::Escape('$(RepositoryRoot)/artifacts/package-smoke-xml-opt-in/$(RuntimeSuffix)'))</OptInOutput>
     <DefaultIntermediate>$([MSBuild]::Escape('$(RepositoryRoot)/artifacts/package-smoke-obj/$(RuntimeSuffix)default/'))</DefaultIntermediate>
     <OptInIntermediate>$([MSBuild]::Escape('$(RepositoryRoot)/artifacts/package-smoke-obj/$(RuntimeSuffix)xml-opt-in/'))</OptInIntermediate>
+    <!--
+      The default net10.0 executable is run by mt-test-packages. The net11.0 pair below consumes the
+      same packages through their net11.0 assets and Microsoft.OpenApi 3, and this project runs it.
+    -->
+    <Net11Output>$([MSBuild]::Escape('$(RepositoryRoot)/artifacts/package-smoke-net11/$(RuntimeSuffix)'))</Net11Output>
+    <Net11OptInOutput>$([MSBuild]::Escape('$(RepositoryRoot)/artifacts/package-smoke-net11-xml-opt-in/$(RuntimeSuffix)'))</Net11OptInOutput>
+    <Net11Intermediate>$([MSBuild]::Escape('$(RepositoryRoot)/artifacts/package-smoke-obj/$(RuntimeSuffix)net11/'))</Net11Intermediate>
+    <Net11OptInIntermediate>$([MSBuild]::Escape('$(RepositoryRoot)/artifacts/package-smoke-obj/$(RuntimeSuffix)net11-xml-opt-in/'))</Net11OptInIntermediate>
+    <SmokeExecutableSuffix Condition="$(RuntimeIdentifier.StartsWith('win-')) OR ('$(RuntimeIdentifier)' == '' AND '$(OS)' == 'Windows_NT')">.exe</SmokeExecutableSuffix>
   </PropertyGroup>
 
   <ItemGroup>
     <PackageConfiguration Include="$(PackageSmokeProject)">
       <AdditionalProperties>
-        $(RuntimeProperty)RuntimeFrameworkVersion=10.0.12;PackageVersionToTest=$(PackageVersionToTest);RestoreAdditionalProjectSources=$(PackageSource);BaseIntermediateOutputPath=$(DefaultIntermediate);MSBuildProjectExtensionsPath=$(DefaultIntermediate);OutputPath=$(DefaultIntermediate)bin/;PackageSmokeTarget=Publish;PublishDir=$(DefaultOutput);SelfContained=true
+        $(RuntimeProperty)TargetFramework=net10.0;RuntimeFrameworkVersion=10.0.15;PackageVersionToTest=$(PackageVersionToTest);RestoreAdditionalProjectSources=$(PackageSource);BaseIntermediateOutputPath=$(DefaultIntermediate);MSBuildProjectExtensionsPath=$(DefaultIntermediate);OutputPath=$(DefaultIntermediate)bin/;PackageSmokeTarget=Publish;PublishDir=$(DefaultOutput);SelfContained=true
       </AdditionalProperties>
     </PackageConfiguration>
     <PackageConfiguration Include="$(PackageSmokeProject)">
       <AdditionalProperties>
-        $(RuntimeProperty)RuntimeFrameworkVersion=10.0.12;PackageVersionToTest=$(PackageVersionToTest);RestoreAdditionalProjectSources=$(PackageSource);BaseIntermediateOutputPath=$(OptInIntermediate);MSBuildProjectExtensionsPath=$(OptInIntermediate);PackageSmokeTarget=Build;OutputPath=$(OptInOutput);EnableMicrosoftOpenApiXmlComments=true;WarningsAsErrors=MTAPI001
+        $(RuntimeProperty)TargetFramework=net10.0;RuntimeFrameworkVersion=10.0.15;PackageVersionToTest=$(PackageVersionToTest);RestoreAdditionalProjectSources=$(PackageSource);BaseIntermediateOutputPath=$(OptInIntermediate);MSBuildProjectExtensionsPath=$(OptInIntermediate);PackageSmokeTarget=Build;OutputPath=$(OptInOutput);EnableMicrosoftOpenApiXmlComments=true;WarningsAsErrors=MTAPI001
+      </AdditionalProperties>
+    </PackageConfiguration>
+    <PackageConfiguration Include="$(PackageSmokeProject)">
+      <AdditionalProperties>
+        $(RuntimeProperty)TargetFramework=net11.0;RuntimeFrameworkVersion=11.0.0;PackageVersionToTest=$(PackageVersionToTest);RestoreAdditionalProjectSources=$(PackageSource);BaseIntermediateOutputPath=$(Net11Intermediate);MSBuildProjectExtensionsPath=$(Net11Intermediate);OutputPath=$(Net11Intermediate)bin/;PackageSmokeTarget=Publish;PublishDir=$(Net11Output);SelfContained=true
+      </AdditionalProperties>
+    </PackageConfiguration>
+    <PackageConfiguration Include="$(PackageSmokeProject)">
+      <AdditionalProperties>
+        $(RuntimeProperty)TargetFramework=net11.0;RuntimeFrameworkVersion=11.0.0;PackageVersionToTest=$(PackageVersionToTest);RestoreAdditionalProjectSources=$(PackageSource);BaseIntermediateOutputPath=$(Net11OptInIntermediate);MSBuildProjectExtensionsPath=$(Net11OptInIntermediate);PackageSmokeTarget=Build;OutputPath=$(Net11OptInOutput);EnableMicrosoftOpenApiXmlComments=true;WarningsAsErrors=MTAPI001
       </AdditionalProperties>
     </PackageConfiguration>
   </ItemGroup>
@@ -35,5 +54,8 @@
       Targets="VerifyPackageConfiguration"
       BuildInParallel="true"
       Properties="Configuration=Release" />
+    <Exec
+      Command="&quot;$(Net11Output)MonadicTypes.PackageSmoke$(SmokeExecutableSuffix)&quot;"
+      WorkingDirectory="$(RepositoryRoot)" />
   </Target>
 </Project>

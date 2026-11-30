@@ -13,6 +13,11 @@ internal static class Pack
     private const ulong AsciiLowerMask8 = 0x2020202020202020;
     private static readonly SearchValues<byte> AnalyzerStarts = SearchValues.Create("Aa"u8);
     private static readonly SearchValues<byte> XmlWhitespace = SearchValues.Create(" \t\r\n"u8);
+
+    // Every runtime package ships one library per target framework, and every Roslyn component one
+    // build per supported compiler generation; see Directory.Build.props and Directory.Packages.props.
+    internal static readonly string[] RuntimeFrameworks = ["net10.0", "net11.0"];
+    internal static readonly string[] RoslynVersions = ["5.0", "5.12"];
     private static readonly string DotNetHost =
         Environment.GetEnvironmentVariable("DOTNET_HOST_PATH") ?? "dotnet";
 
@@ -160,10 +165,13 @@ internal static class Pack
 
     private static int VerifyAnalyzerPackage(ZipArchive archive, string packageId, string assembly)
     {
-        if (archive.GetEntry($"analyzers/dotnet/cs/{assembly}.dll") is null
-            || archive.GetEntry($"analyzers/dotnet/cs/{assembly}.pdb") is null)
+        foreach (string roslyn in RoslynVersions)
         {
-            return Fail($"{packageId} does not contain its analyzer assembly and portable PDB.");
+            if (archive.GetEntry($"analyzers/dotnet/roslyn{roslyn}/cs/{assembly}.dll") is null
+                || archive.GetEntry($"analyzers/dotnet/roslyn{roslyn}/cs/{assembly}.pdb") is null)
+            {
+                return Fail($"{packageId} does not contain its Roslyn {roslyn} analyzer assembly and portable PDB.");
+            }
         }
 
         foreach (ZipArchiveEntry entry in archive.Entries)
@@ -171,6 +179,21 @@ internal static class Pack
             if (entry.FullName.StartsWith("lib/", StringComparison.Ordinal))
             {
                 return Fail($"{packageId} exposes an unintended runtime library.");
+            }
+        }
+
+        return VerifyNoUnversionedAnalyzers(archive, packageId);
+    }
+
+    // A compiler loads an unversioned analyzers/dotnet/cs asset alongside the versioned folder it
+    // selects, so a stray copy would run twice or against the wrong Roslyn.
+    private static int VerifyNoUnversionedAnalyzers(ZipArchive archive, string packageId)
+    {
+        foreach (ZipArchiveEntry entry in archive.Entries)
+        {
+            if (entry.FullName.StartsWith("analyzers/dotnet/cs/", StringComparison.Ordinal))
+            {
+                return Fail($"{packageId} contains an analyzer outside a Roslyn-versioned folder: {entry.FullName}");
             }
         }
 
@@ -185,10 +208,23 @@ internal static class Pack
             return assemblyResult;
         }
 
-        if (archive.GetEntry("analyzers/dotnet/cs/MonadicTypes.AspNetCore.OpenApi.Analyzers.dll") is null
-            || archive.GetEntry("buildTransitive/MonadicTypes.NET.AspNetCore.OpenApi.targets") is null)
+        foreach (string roslyn in RoslynVersions)
         {
-            return Fail($"{packageId} does not contain its analyzer and reflection-boundary target.");
+            if (archive.GetEntry($"analyzers/dotnet/roslyn{roslyn}/cs/MonadicTypes.AspNetCore.OpenApi.Analyzers.dll") is null)
+            {
+                return Fail($"{packageId} does not contain its Roslyn {roslyn} analyzer.");
+            }
+        }
+
+        if (archive.GetEntry("buildTransitive/MonadicTypes.NET.AspNetCore.OpenApi.targets") is null)
+        {
+            return Fail($"{packageId} does not contain its reflection-boundary target.");
+        }
+
+        int unversioned = VerifyNoUnversionedAnalyzers(archive, packageId);
+        if (unversioned != 0)
+        {
+            return unversioned;
         }
 
         foreach (ZipArchiveEntry entry in archive.Entries)
@@ -207,12 +243,14 @@ internal static class Pack
         }
 
         using Stream stream = nuspec.Open();
-        return HasOpenApiAnalyzerExclusion(stream)
+        return HasOpenApiAnalyzerExclusion(stream, RuntimeFrameworks.Length)
             ? 0
             : Fail($"{packageId} does not exclude the Microsoft XML-comment analyzer transitively.");
     }
 
-    private static bool HasOpenApiAnalyzerExclusion(Stream stream)
+    // Each target framework's dependency group names Microsoft.AspNetCore.OpenApi separately, and
+    // every one of them must exclude the analyzer; one group missing it reintroduces the generator.
+    internal static bool HasOpenApiAnalyzerExclusion(Stream stream, int expectedDependencies)
     {
         const int InitialCapacity = 4096;
         byte[] buffer = ArrayPool<byte>.Shared.Rent(InitialCapacity);
@@ -240,6 +278,7 @@ internal static class Pack
 
             ReadOnlySpan<byte> xml = buffer.AsSpan(0, length);
             ReadOnlySpan<byte> marker = "<dependency"u8;
+            int excluded = 0;
             while (xml.IndexOf(marker) is >= 0 and var markerOffset)
             {
                 xml = xml[(markerOffset + marker.Length)..];
@@ -251,17 +290,20 @@ internal static class Pack
 
                 ReadOnlySpan<byte> tag = xml[..tagEnd];
                 ReadOnlySpan<byte> id = ReadXmlAttribute(tag, "id"u8);
-                ReadOnlySpan<byte> exclude = ReadXmlAttribute(tag, "exclude"u8);
-                if (id.SequenceEqual("Microsoft.AspNetCore.OpenApi"u8)
-                    && ContainsAnalyzersIgnoreCase(exclude))
+                if (id.SequenceEqual("Microsoft.AspNetCore.OpenApi"u8))
                 {
-                    return true;
+                    if (!ContainsAnalyzersIgnoreCase(ReadXmlAttribute(tag, "exclude"u8)))
+                    {
+                        return false;
+                    }
+
+                    excluded++;
                 }
 
                 xml = xml[(tagEnd + 1)..];
             }
 
-            return false;
+            return excluded == expectedDependencies;
         }
         finally
         {
@@ -345,9 +387,15 @@ internal static class Pack
             "MonadicTypes.NET.Testing" => "MonadicTypes.Testing",
             _ => throw new ArgumentOutOfRangeException(nameof(packageId))
         };
-        return archive.GetEntry($"lib/net10.0/{assembly}.dll") is null
-            ? Fail($"{packageId} does not contain lib/net10.0/{assembly}.dll.")
-            : 0;
+        foreach (string framework in RuntimeFrameworks)
+        {
+            if (archive.GetEntry($"lib/{framework}/{assembly}.dll") is null)
+            {
+                return Fail($"{packageId} does not contain lib/{framework}/{assembly}.dll.");
+            }
+        }
+
+        return 0;
     }
 
     private static int RequireEntry(ZipArchive archive, string packageId, string required) =>

@@ -6,9 +6,14 @@ and has no runtime dependency.
 
 ## Requirements
 
-- C# 14 / .NET 10 consumer project
+- C# 14 / .NET 10 or later consumer project, built with a .NET 10 or later SDK
 - Compatible with trimming and NativeAOT
 - The annotated container must be a top-level, non-generic `static partial class`
+
+The package carries two builds of the same component, under
+`analyzers/dotnet/roslyn5.0` and `analyzers/dotnet/roslyn5.12`. The compiler
+loads the newest one it supports, so a .NET 10 SDK (Roslyn 5.0 or later) and a
+.NET 11 SDK both run it without configuration.
 
 ## Install
 

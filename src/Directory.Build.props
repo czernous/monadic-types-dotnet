@@ -1,5 +1,11 @@
 <Project>
   <Import Project="..\Directory.Build.props" />
+  <!-- Roslyn components remain netstandard2.0 so every supported compiler can load them. -->
+  <PropertyGroup
+    Condition="!$(MSBuildProjectName.Contains('.Analyzers')) AND !$(MSBuildProjectName.Contains('.Generators'))">
+    <TargetFramework></TargetFramework>
+    <TargetFrameworks>$(MonadicTypesTargetFrameworks)</TargetFrameworks>
+  </PropertyGroup>
   <PropertyGroup>
     <IsPackable>true</IsPackable>
     <Authors>Anton Chernous</Authors>

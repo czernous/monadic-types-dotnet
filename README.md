@@ -1,7 +1,7 @@
 # MonadicTypes.NET
 
 Reflection-free, NativeAOT-compatible `Result`, `Option`, structured error, and
-application-boundary primitives for .NET 10.
+application-boundary primitives for .NET 10 and .NET 11.
 
 The runtime libraries require no service locator, runtime code generation, or
 mandatory dependency-injection integration. Delegate APIs prioritize normal C#

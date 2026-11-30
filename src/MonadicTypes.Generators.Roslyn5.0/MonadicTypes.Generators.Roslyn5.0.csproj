@@ -1,0 +1,27 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!--
+    The same component as ..\MonadicTypes.Generators, compiled against the Roslyn the .NET 10.0.1xx SDK ships so the
+    package can offer it to compilers older than the latest one. It is packed by ..\MonadicTypes.Generators under
+    analyzers/dotnet/roslyn$(MonadicTypesBaselineRoslyn)/cs and is never packed on its own.
+  -->
+  <PropertyGroup>
+    <TargetFramework>netstandard2.0</TargetFramework>
+    <MonadicTypesRoslynVersion>$(MonadicTypesBaselineRoslyn)</MonadicTypesRoslynVersion>
+    <MonadicTypesRoslynSource>$(MSBuildThisFileDirectory)..\MonadicTypes.Generators\</MonadicTypesRoslynSource>
+    <AssemblyName>MonadicTypes.Generators</AssemblyName>
+    <RootNamespace>MonadicTypes.Generators</RootNamespace>
+    <IsPackable>false</IsPackable>
+    <IsRoslynComponent>true</IsRoslynComponent>
+    <EnforceExtendedAnalyzerRules>true</EnforceExtendedAnalyzerRules>
+    <IsAotCompatible>false</IsAotCompatible>
+    <EnableTrimAnalyzer>false</EnableTrimAnalyzer>
+    <GenerateDocumentationFile>true</GenerateDocumentationFile>
+    <WarningsAsErrors>$(WarningsAsErrors);CS1591</WarningsAsErrors>
+    <EnableDefaultCompileItems>false</EnableDefaultCompileItems>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="$(MonadicTypesRoslynSource)*.cs" />
+    <AdditionalFiles Include="$(MonadicTypesRoslynSource)AnalyzerReleases.*.md" />
+    <PackageReference Include="Microsoft.CodeAnalysis.CSharp" PrivateAssets="all" />
+  </ItemGroup>
+</Project>

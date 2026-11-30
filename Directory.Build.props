@@ -1,11 +1,19 @@
 <Project>
   <PropertyGroup>
     <TargetFramework>net10.0</TargetFramework>
+    <!--
+      Runtime packages and the tests that exercise them build for every supported .NET generation.
+      Tooling and benchmarks stay on the single TargetFramework above.
+    -->
+    <MonadicTypesTargetFrameworks>net10.0;net11.0</MonadicTypesTargetFrameworks>
+    <!-- Roslyn generations the analyzers and generators are compiled for; see Directory.Packages.props. -->
+    <MonadicTypesBaselineRoslyn>5.0</MonadicTypesBaselineRoslyn>
+    <MonadicTypesLatestRoslyn>5.12</MonadicTypesLatestRoslyn>
     <LangVersion>14.0</LangVersion>
     <ImplicitUsings>enable</ImplicitUsings>
     <Nullable>enable</Nullable>
     <EnableNETAnalyzers>true</EnableNETAnalyzers>
-    <AnalysisLevel>10-recommended</AnalysisLevel>
+    <AnalysisLevel>11-recommended</AnalysisLevel>
     <EnforceCodeStyleInBuild>true</EnforceCodeStyleInBuild>
     <RunAnalyzersDuringBuild>true</RunAnalyzersDuringBuild>
     <RunAnalyzersDuringLiveAnalysis>true</RunAnalyzersDuringLiveAnalysis>
@@ -22,6 +30,15 @@
     <RestoreLockedMode Condition="'$(CI)' == 'true'">true</RestoreLockedMode>
     <IsAotCompatible>true</IsAotCompatible>
     <EnableTrimAnalyzer>true</EnableTrimAnalyzer>
+  </PropertyGroup>
+  <!--
+    Test suites run on every target framework the runtime packages ship. The tooling tests exercise
+    the net10.0 native tools; NativeAOT and package smoke applications choose a framework at publish.
+  -->
+  <PropertyGroup
+    Condition="$(MSBuildProjectName.EndsWith('Tests')) AND '$(MSBuildProjectName)' != 'MonadicTypes.Tooling.Tests'">
+    <TargetFramework></TargetFramework>
+    <TargetFrameworks>$(MonadicTypesTargetFrameworks)</TargetFrameworks>
   </PropertyGroup>
   <PropertyGroup Condition="'$(MonadicTypesBenchmarkRestore)' == 'true'">
     <RestorePackagesWithLockFile>false</RestorePackagesWithLockFile>

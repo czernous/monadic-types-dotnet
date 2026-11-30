@@ -6,7 +6,8 @@ conversion, and endpoint metadata for MonadicTypes.NET. This package includes
 
 ## Requirements
 
-- ASP.NET Core and .NET 10 or later
+- ASP.NET Core and .NET 10 or later; the package ships `net10.0` and `net11.0`
+  assemblies
 - Minimal APIs are the primary reflection-free path
 - No runtime dependency on FluentValidation or an OpenAPI package
 

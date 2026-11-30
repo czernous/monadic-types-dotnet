@@ -3,6 +3,11 @@
 Opt-in Roslyn diagnostics for precise `MonadicTypes.NET` usage hazards. The
 package is a build-time analyzer and adds no runtime dependency.
 
+The package carries two builds of the same component, under
+`analyzers/dotnet/roslyn5.0` and `analyzers/dotnet/roslyn5.12`. The compiler
+loads the newest one it supports, so a .NET 10 SDK (Roslyn 5.0 or later) and a
+.NET 11 SDK both run it without configuration.
+
 ## Install
 
 ```bash
