@@ -2,10 +2,26 @@
 
 ## Toolchain
 
-`global.json` pins .NET SDK 10.0.401 without roll-forward. All workflows install
+`global.json` pins .NET SDK 11.0.100 without roll-forward. All workflows install
 that version from `global.json`. SDK patches can change implicit linker package
 versions, so floating SDK selection can invalidate otherwise unchanged lockfiles.
-C# 14 is explicit rather than inherited from whichever SDK is installed.
+C# 14 is explicit rather than inherited from whichever SDK is installed: runtime
+packages target `net10.0` and `net11.0` from the same sources, and C# 15 is not
+supported on `net10.0`.
+
+Runtime packages and every test suite except the tooling tests build for both
+target frameworks (`MonadicTypesTargetFrameworks` in `Directory.Build.props`).
+Tooling, benchmarks and the NativeAOT smoke applications stay on `net10.0`.
+Running the `net10.0` tests needs the .NET 10 shared runtimes, including
+ASP.NET Core, beside the pinned SDK; CI installs the latest .NET 10 SDK for
+them. Package consumption is validated on both frameworks: `mt-test-packages`
+runs the `net10.0` executable and `eng/TestPackages.proj` runs the `net11.0`
+one.
+
+Analyzers and generators are `netstandard2.0` and are built against two Roslyn
+versions; see [compatibility](compatibility.md). The `.Roslyn5.0` projects
+under `src` compile their sibling's sources and are packed by that sibling;
+they are not packages and the documentation tool skips them.
 
 Update the SDK and its affected portable lockfiles together. After changing
 `global.json`, restore with `--force-evaluate -p:RestoreLockedMode=false`, inspect
@@ -117,7 +133,7 @@ not execute the source-generator attribute injection used by consumer tests.
 Every project enables:
 
 - nullable reference analysis;
-- the .NET SDK's pinned `10-recommended` analyzer profile;
+- the .NET SDK's pinned `11-recommended` analyzer profile;
 - build-time IDE style diagnostics;
 - MIT-licensed Meziantou correctness, security, and usage diagnostics;
 - deterministic builds and NuGet vulnerability auditing; and

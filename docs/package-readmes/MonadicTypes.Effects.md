@@ -5,7 +5,7 @@ MonadicTypes.NET. This package includes `MonadicTypes.NET` transitively.
 
 ## Requirements
 
-- .NET 10 or later
+- .NET 10 or later; the package ships `net10.0` and `net11.0` assemblies
 - Compatible with trimming and NativeAOT
 
 ## Install
