@@ -17,7 +17,9 @@
     <Project Path="eng/MonadicTypes.VerifyLockfiles.Tool/MonadicTypes.VerifyLockfiles.Tool.csproj" />
   </Folder>
   <Folder Name="/src/">
+    <Project Path="src/MonadicTypes.Analyzers.Roslyn5.0/MonadicTypes.Analyzers.Roslyn5.0.csproj" />
     <Project Path="src/MonadicTypes.Analyzers/MonadicTypes.Analyzers.csproj" />
+    <Project Path="src/MonadicTypes.AspNetCore.OpenApi.Analyzers.Roslyn5.0/MonadicTypes.AspNetCore.OpenApi.Analyzers.Roslyn5.0.csproj" />
     <Project Path="src/MonadicTypes.AspNetCore.OpenApi.Analyzers/MonadicTypes.AspNetCore.OpenApi.Analyzers.csproj" />
     <Project Path="src/MonadicTypes.AspNetCore.OpenApi/MonadicTypes.AspNetCore.OpenApi.csproj" />
     <Project Path="src/MonadicTypes.Async/MonadicTypes.Async.csproj" />
@@ -26,6 +28,7 @@
     <Project Path="src/MonadicTypes.Diagnostics/MonadicTypes.Diagnostics.csproj" />
     <Project Path="src/MonadicTypes.Errors/MonadicTypes.Errors.csproj" />
     <Project Path="src/MonadicTypes.Effects/MonadicTypes.Effects.csproj" />
+    <Project Path="src/MonadicTypes.Generators.Roslyn5.0/MonadicTypes.Generators.Roslyn5.0.csproj" />
     <Project Path="src/MonadicTypes.Generators/MonadicTypes.Generators.csproj" />
     <Project Path="src/MonadicTypes.Linq/MonadicTypes.Linq.csproj" />
     <Project Path="src/MonadicTypes.Testing/MonadicTypes.Testing.csproj" />

@@ -62,7 +62,7 @@ public class ProducesErrorMetadataTests
 
         Assert.Equal(statusCode, metadata.StatusCode);
         Assert.Equal(typeof(ProblemDetails), metadata.Type);
-        Assert.Contains("application/problem+json", metadata.ContentTypes);
+        Assert.Contains("application/problem+json", metadata.ContentTypes, StringComparer.Ordinal);
     }
 
     [Fact]
