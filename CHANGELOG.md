@@ -5,6 +5,12 @@ Versioning as described in [the release policy](docs/releases.md).
 
 ## Unreleased
 
+### Fixed
+
+- The value-function generator reports `MTGEN003` for a requested name that is a
+  C# keyword, such as `[GenerateValueFunction("class")]`. It previously emitted
+  generated source that did not compile.
+
 ## [0.4.0-preview.1] - 2026-11-30
 
 A new target framework and raised dependency floors are a minor change under

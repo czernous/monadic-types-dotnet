@@ -174,7 +174,10 @@ public sealed class ValueFunctionGenerator : IIncrementalGenerator
             return false;
         }
 
-        if (!SyntaxFacts.IsValidIdentifier(candidate.GeneratedName))
+        // IsValidIdentifier accepts reserved keywords such as "class", which would emit uncompilable source
+        // instead of this diagnostic; the generated name is written without an @ prefix.
+        if (!SyntaxFacts.IsValidIdentifier(candidate.GeneratedName)
+            || SyntaxFacts.GetKeywordKind(candidate.GeneratedName) is not SyntaxKind.None)
         {
             context.ReportDiagnostic(Diagnostic.Create(
                 InvalidGeneratedName,

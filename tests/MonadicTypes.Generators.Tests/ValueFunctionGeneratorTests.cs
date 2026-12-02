@@ -186,6 +186,46 @@ public static partial class Operations
             string.Equals(diagnostic.Id, "MTGEN004", StringComparison.Ordinal)));
     }
 
+    [Theory]
+    [InlineData("not valid")]
+    [InlineData("1Convert")]
+    [InlineData("class")]
+    public void InvalidGeneratedName_ReportsNameDiagnosticOnce(string name)
+    {
+        string source = $$"""
+namespace Consumer;
+
+public static partial class Operations
+{
+    [MonadicTypes.GenerateValueFunction("{{name}}")]
+    public static long Widen(int value) => value;
+}
+""";
+
+        GeneratorDriverRunResult result = Run(source);
+
+        Assert.Equal(1, result.Diagnostics.Count(static diagnostic =>
+            string.Equals(diagnostic.Id, "MTGEN003", StringComparison.Ordinal)));
+    }
+
+    [Fact]
+    public void ValidExplicitGeneratedName_ReportsNoNameDiagnostic()
+    {
+        const string source = """
+namespace Consumer;
+
+public static partial class Operations
+{
+    [MonadicTypes.GenerateValueFunction("Convert")]
+    public static long Widen(int value) => value;
+}
+""";
+
+        GeneratorDriverRunResult result = Run(source);
+
+        Assert.Empty(result.Diagnostics);
+    }
+
     private static GeneratorDriverRunResult Run(string source)
     {
         CSharpCompilation compilation = CreateCompilation(source);
