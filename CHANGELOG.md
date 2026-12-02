@@ -5,10 +5,11 @@ Versioning as described in [the release policy](docs/releases.md).
 
 ## Unreleased
 
-Intended as 0.4.0-preview.1: a new target framework and raised dependency
-floors are a minor change under the pre-1.0 policy. The public API is unchanged
-from 0.3.0-preview.2; Microsoft's ApiCompat package validation reports no
-breaking change for any of the twelve packages on either target framework.
+## [0.4.0-preview.1] - 2026-11-30
+
+A new target framework and raised dependency floors are a minor change under
+the pre-1.0 policy. No public member was added or removed: the generated API
+reference lists the same 398 documented members as 0.3.0-preview.2.
 
 ### Added
 
@@ -34,9 +35,26 @@ breaking change for any of the twelve packages on either target framework.
 - The repository builds with SDK 11.0.100 and the `11-recommended` analysis
   level, which reported no new findings. C# stays at 14.
 
-## 0.3.0-preview.1 and 0.3.0-preview.2 - 2026-09-12
+## [0.3.0-preview.2] - 2026-09-12
 
-Curated notes for both 0.3 previews, recorded before they were tagged.
+### Added
+
+- `ErrorTelemetryMessagePolicy` (`PublicOnly`, `Include`, `Omit`) and an
+  `ErrorTelemetry.Record` overload that accepts it. The existing overload is
+  unchanged in signature.
+
+### Changed
+
+- `ErrorTelemetry.Record` now writes the `error.message` activity tag only when
+  `Error.IsMessagePublic` is true (`PublicOnly`, the default). Earlier versions
+  wrote every diagnostic message, including private ones. Pass
+  `ErrorTelemetryMessagePolicy.Include` to keep the previous behavior.
+  Retained exception causes are still recorded as exception events.
+
+## [0.3.0-preview.1] - 2026-09-12
+
+These notes were curated before the 0.3 previews were tagged and cover
+0.3.0-preview.1.
 
 ### Added
 
@@ -264,5 +282,9 @@ Curated notes for both 0.3 previews, recorded before they were tagged.
 - Reduced the measured pack-plus-consume workflow from about 65.26 seconds to
   38.04 seconds for a changed package identity.
 
+[Unreleased]: https://github.com/czernous/monadic-types-dotnet/compare/v0.4.0-preview.1...HEAD
+[0.4.0-preview.1]: https://github.com/czernous/monadic-types-dotnet/compare/v0.3.0-preview.2...v0.4.0-preview.1
+[0.3.0-preview.2]: https://github.com/czernous/monadic-types-dotnet/compare/v0.3.0-preview.1...v0.3.0-preview.2
+[0.3.0-preview.1]: https://github.com/czernous/monadic-types-dotnet/compare/v0.2.0-preview.2...v0.3.0-preview.1
 [0.2.0-preview.2]: https://github.com/czernous/monadic-types-dotnet/compare/v0.2.0-preview.1...v0.2.0-preview.2
 [0.2.0-preview.1]: https://github.com/czernous/monadic-types-dotnet/compare/v0.1.0-preview.1...v0.2.0-preview.1
