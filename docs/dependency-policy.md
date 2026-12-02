@@ -17,6 +17,8 @@ Current development dependencies use licenses permitting commercial use:
   OpenTelemetry runtime package is required.
 - BenchmarkDotNet: MIT, benchmarks only.
 - xUnit: Apache-2.0, tests only.
+- Stryker.NET (`dotnet-stryker`): Apache-2.0, a local tool for manual mutation
+  testing, pinned in `.config/dotnet-tools.json`; it never enters a build.
 - Meziantou.Analyzer: MIT, private build-time analysis only.
 - Microsoft.CodeAnalysis.BannedApiAnalyzers: MIT, private build-time architecture
   enforcement for shipping source projects only.

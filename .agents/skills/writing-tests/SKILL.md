@@ -54,6 +54,14 @@ inspection, and any new check.
 Confirm the probe actually compiled: if the probe breaks the build, `--no-build` runs the previous assembly and
 reports a pass. Confirm the restore recompiled too (touch the file or rebuild).
 
+## Mutation testing
+When you add or change tests for a package, run Stryker over the file you changed and confirm the new cases
+kill their mutants: `eng/run-mutation-tests.sh MonadicTypes -m "**/Option.cs"`. Use the script, never a bare
+`dotnet stryker` from the repository root, which switches to solution mode and ignores the scope. Read that
+file's statuses in the JSON report, not the headline score. A survivor means the test executes the code
+without asserting its behaviour: tighten the assertion. Manual and on demand; never a gate
+(`docs/development.md`).
+
 ## Running
 - One project: `dotnet test tests/MonadicTypes.Tests -c Release`.
 - One test: `dotnet test tests/MonadicTypes.Tests -c Release --filter "FullyQualifiedName~MapSkips"`.
