@@ -135,7 +135,7 @@ internal static class Pack
             });
     }
 
-    private static int VerifyPackage(string package, string packageId)
+    internal static int VerifyPackage(string package, string packageId)
     {
         using ZipArchive archive = ZipFile.OpenRead(package);
         int requiredResult = RequireEntry(archive, packageId, "README.md");
