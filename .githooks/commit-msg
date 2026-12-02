@@ -1,0 +1,4 @@
+#!/usr/bin/env bash
+# Rejects a commit whose message or identity breaks the public-repository rules (eng/commit-hygiene.sh).
+# Enabled by eng/install-hooks.sh. Never bypass it with --no-verify; CI runs the same checks.
+exec "$(git rev-parse --show-toplevel)/eng/commit-hygiene.sh" message "$1"

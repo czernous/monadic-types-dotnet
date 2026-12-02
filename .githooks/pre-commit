@@ -1,0 +1,19 @@
+#!/usr/bin/env bash
+# Checks staged changes before a commit is created: private terms (eng/commit-hygiene.sh), the agent skill
+# mirror, and whitespace formatting of staged C#, the same checks CI runs. Enabled by eng/install-hooks.sh.
+set -euo pipefail
+root="$(git rev-parse --show-toplevel)"
+
+"$root/eng/commit-hygiene.sh" staged
+
+staged="$(git diff --cached --name-only --diff-filter=ACMR)"
+
+if grep -qE '^\.(agents|claude)/skills/' <<<"$staged"; then
+    "$root/eng/sync-agent-skills.sh" --check
+fi
+
+mapfile -t csharp < <(grep -E '\.cs$' <<<"$staged" || true)
+if ((${#csharp[@]} > 0)); then
+    dotnet format whitespace "$root/MonadicTypes.slnx" --verify-no-changes --no-restore --include "${csharp[@]}" ||
+        { echo "pre-commit: run 'dotnet format whitespace MonadicTypes.slnx --no-restore' and stage the result" >&2; exit 1; }
+fi
