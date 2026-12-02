@@ -17,6 +17,8 @@ new member must not blur.
   that duplicates a two-call composition needs a measured or readability reason.
 - **The narrowest package.** Core takes nothing a smaller package can carry. ASP.NET Core, OpenAPI and
   diagnostics types never move inward. A new package is a design decision for the maintainer.
+- **Settled decisions.** Read the relevant record in `docs/adr/` before proposing to change a design it covers
+  (overload shape, allocation targets, package boundaries); a new consequential decision gets a record.
 - **Union-type redesign.** Ask whether the member survives the planned redesign. If it only exists to work
   around the current representation, say so in the pull request.
 

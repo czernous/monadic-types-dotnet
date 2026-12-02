@@ -14,10 +14,14 @@ does not justify a context map or a glossary per package.
 - [Benchmarks](../benchmarks.md): performance evidence for hot-path changes.
 - [Documentation architecture](../documentation-architecture.md): authoritative
   sources and generated outputs.
+- [Architecture decision records](../adr/README.md): why each settled design
+  was chosen and what should reopen it. Read the relevant record before
+  proposing to change a design it covers.
 
-If root `CONTEXT.md` or `docs/adr/` exists, read the material relevant to the task.
-Their absence does not block work. Create a glossary or ADR when an actual term
-or consequential decision is settled, rather than adding empty scaffolding.
+A new consequential decision gets a record in `docs/adr/`, numbered and added
+to its index. If root `CONTEXT.md` exists, read the material relevant to the
+task; its absence does not block work. Create a glossary when an actual term is
+settled, rather than adding empty scaffolding.
 
 ## Preserve existing distinctions
 

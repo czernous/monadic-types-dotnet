@@ -22,6 +22,7 @@ reviewed Markdown owns concepts and guidance, and generated output is never edit
 | Dependencies and licences | `docs/dependency-policy.md` |
 | Integration boundaries and tested versions | `docs/compatibility.md` |
 | Benchmark policy / accepted numbers | `docs/benchmarks.md` / `benchmarks/baseline.md` |
+| Why a settled design was chosen, and what reopens it | `docs/adr/NNNN-title.md` (read the relevant record before proposing to change a settled design; a new consequential decision gets a record) |
 
 Never maintain a second exhaustive member list in prose. The README guide covers the common members and links
 the generated reference for the rest.

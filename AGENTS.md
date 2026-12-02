@@ -13,6 +13,10 @@ Detail lives in the documents linked below and in the repo-local skills under
 document is wrong: fix the document. When a document and the code disagree, the
 code is authoritative: fix the document in the same change.
 
+**Decision records.** Read the relevant record in [`docs/adr`](docs/adr/README.md)
+before proposing to change a settled design; a new consequential decision gets
+a record.
+
 **Direction.** A redesign around C# 15 union types is planned for a later .NET 11
 release. Until then, change existing implementation only as far as the task
 requires; do not refactor working code toward a shape the redesign will replace.
