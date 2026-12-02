@@ -52,4 +52,29 @@ public sealed class AffectedProjectsTests
     [InlineData(".github/workflows/ci.yml")]
     public void RepositoryWideInputsRebuildEveryProject(string path) =>
         Assert.True(AffectedProjects.IsGlobalChange(System.Text.Encoding.UTF8.GetBytes(path)));
+
+    // MSBuild and the compiler read these from any directory above a project, so a copy below the root
+    // changes every project under it while belonging to none of them. Matching only root names left such
+    // a change with zero affected projects, and the pull request built nothing.
+    [Theory]
+    [InlineData("src/Directory.Build.targets")]
+    [InlineData("tests/Directory.Build.props")]
+    [InlineData("src/MonadicTypes/Directory.Packages.props")]
+    [InlineData("src/MonadicTypes/.editorconfig")]
+    [InlineData(".globalconfig")]
+    [InlineData("src/.globalconfig")]
+    [InlineData("Directory.Build.rsp")]
+    [InlineData("NuGet.Config")]
+    [InlineData("tests/nuget.config")]
+    [InlineData("tests/global.json")]
+    public void BuildConfigurationAtAnyDepthRebuildsEveryProject(string path) =>
+        Assert.True(AffectedProjects.IsGlobalChange(System.Text.Encoding.UTF8.GetBytes(path)));
+
+    [Theory]
+    [InlineData("src/MonadicTypes/Result.cs")]
+    [InlineData("src/MonadicTypes/MonadicTypes.csproj")]
+    [InlineData("docs/Directory.Build.props.md")]
+    [InlineData("src/MonadicTypes/NotDirectory.Build.props")]
+    public void SourceFilesAndLookalikesAreNotRepositoryWide(string path) =>
+        Assert.False(AffectedProjects.IsGlobalChange(System.Text.Encoding.UTF8.GetBytes(path)));
 }

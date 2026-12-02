@@ -648,19 +648,28 @@ internal static class AffectedProjects
 
     internal static bool IsGlobalChange(ReadOnlySpan<byte> path) => path switch
     {
-        _ when path.SequenceEqual(".editorconfig"u8)
-            || path.SequenceEqual(".gitattributes"u8)
+        _ when path.SequenceEqual(".gitattributes"u8)
             || path.SequenceEqual("BannedSymbols.txt"u8)
-            || path.SequenceEqual("Directory.Build.props"u8)
-            || path.SequenceEqual("Directory.Build.targets"u8)
-            || path.SequenceEqual("Directory.Packages.props"u8)
-            || path.SequenceEqual("global.json"u8)
-            || path.SequenceEqual("MonadicTypes.slnx"u8)
-            || path.SequenceEqual("src/Directory.Build.props"u8) => true,
+            || path.SequenceEqual("MonadicTypes.slnx"u8) => true,
         _ when path.StartsWith(".github/"u8)
             || path.StartsWith("docs/package-readmes/"u8) => true,
-        _ => false
+        _ => IsBuildConfiguration(FileName(path))
     };
+
+    // MSBuild, NuGet and the compiler read these from every directory above a project, so a copy at any
+    // depth changes each project beneath it while belonging to none of them.
+    private static bool IsBuildConfiguration(ReadOnlySpan<byte> name) =>
+        name.SequenceEqual(".editorconfig"u8)
+        || name.SequenceEqual(".globalconfig"u8)
+        || name.SequenceEqual("Directory.Build.props"u8)
+        || name.SequenceEqual("Directory.Build.targets"u8)
+        || name.SequenceEqual("Directory.Build.rsp"u8)
+        || name.SequenceEqual("Directory.Packages.props"u8)
+        || name.SequenceEqual("global.json"u8)
+        || Ascii.EqualsIgnoreCase(name, "nuget.config"u8);
+
+    private static ReadOnlySpan<byte> FileName(ReadOnlySpan<byte> path) =>
+        path[(path.LastIndexOf((byte)'/') + 1)..];
 
     private static bool StartsWithAscii(ReadOnlySpan<byte> utf8, ReadOnlySpan<char> ascii)
     {
