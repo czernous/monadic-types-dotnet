@@ -60,6 +60,16 @@ boundary; theoretical completeness alone is insufficient.
   retaining one-array ownership and improving the measured NativeAOT path.
 - Direct packed OpenAPI catalog locations, removing collision-validation
   re-enumeration without adding request-path allocation.
+- Eager and caller-state `RequireSome`, and caller-state `Recover` and
+  `ValueOrElse`, so lazy failure paths need no captured delegate.
+- Generated `ValueFunction` overloads for Option, list, and span traversal.
+- Nullable Option projections through `MapNullable` and `MapNullableValue`.
+- Explicit 400-599 HTTP status overrides for problem responses and catalog
+  metadata, and twelve additional HTTP-oriented error categories.
+- An explicit telemetry message policy whose default omits private messages.
+- Framework-neutral testing helpers and the `MT0001` and `MT0002` analyzers.
+- `net11.0` assets beside `net10.0`, and analyzer and generator builds for both
+  supported Roslyn versions.
 
 ## Decision Matrix
 

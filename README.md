@@ -19,7 +19,9 @@ Broader adoption is welcome but is not an objective, and the API will not expand
 to maximize popularity or cover every functional-programming abstraction. The
 intended endpoint is a small, dependable set of documented workflows that has
 been exercised in real applications and meets the repository's correctness,
-NativeAOT, allocation, performance, and compatibility gates.
+NativeAOT, allocation, performance, and compatibility gates. Accepted, deferred,
+and rejected additions are tracked in the
+[release closure plan](docs/extension-roadmap.md).
 
 ## Packages
 

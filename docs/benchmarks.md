@@ -26,8 +26,14 @@
 - NativeAOT benchmarks are local or manually dispatched by default. Hosted CI
   should require tests and AOT smoke publication, and only gate timings on
   stable self-hosted hardware or a deliberately budgeted scheduled job.
+- Benchmarks build for `net10.0` only. Every recorded figure was measured on
+  .NET 10; none has yet been measured on .NET 11.
 
-Run the complete suite with:
+Results are recorded in [the benchmark baseline](../benchmarks/baseline.md) and,
+for the consumer composition and HTTP families, in
+[consumer API performance](consumer-performance.md).
+
+Run the accepted primitive suite with:
 
 ```powershell
 dotnet run -c Release --project benchmarks\MonadicTypes.Benchmarks -- --filter "*PrimitiveBenchmarks*"

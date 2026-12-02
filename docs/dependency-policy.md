@@ -8,6 +8,10 @@ library.
 Current development dependencies use licenses permitting commercial use:
 
 - FluentValidation: Apache-2.0, compatibility tests only.
+- Vogen: Apache-2.0, compatibility tests only.
+- Microsoft.CodeAnalysis.CSharp: MIT, compile-time reference for the
+  repository's analyzers and source generator; not a runtime dependency.
+- Microsoft.NET.Test.Sdk: MIT, tests only.
 - Microsoft ASP.NET Core, TestHost, and OpenAPI: MIT, framework/test boundary.
 - OpenTelemetry-compatible diagnostics use BCL `Activity` and `Meter`; no
   OpenTelemetry runtime package is required.

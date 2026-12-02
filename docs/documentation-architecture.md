@@ -29,19 +29,29 @@ emits:
 
 - one canonical API reference with package, type, member-family, and exact-overload sections;
 - a machine-readable navigation and search manifest containing exact validated targets;
-- API inventory blocks embedded between generated markers in the root README;
-- API inventory blocks embedded in each NuGet package README;
+- an API index block, a link to the reference and the documented member count,
+  embedded between generated markers in the root README;
+- the same block, with that package's count, embedded in each NuGet package
+  README;
 - a report for undocumented, unresolved, or orphaned members and links.
 
 Output must contain no timestamps, absolute paths, machine names, generated
-temporary names, or environment-specific ordering. The tool will support:
+temporary names, or environment-specific ordering. The tool (`mt-docs`) has
+these modes:
 
 - `generate`, which updates committed outputs;
 - `verify`, which generates in memory and fails when committed output differs;
-- `manifest`, which emits the static-site input without rewriting prose.
+- `manifest`, which emits the static-site input without rewriting prose;
+- `benchmark`, which times the documentation model, merge, and rendering (see
+  [tooling performance](tooling-performance.md)).
 
-`verify` belongs in pull-request and release validation. Package creation must
-depend on successful verification so NuGet cannot publish stale member lists.
+`verify` runs in pull-request and package validation, and package creation
+depends on it so NuGet cannot publish stale member lists. `verify` also checks
+that relative links and heading anchors resolve in the root README, the
+changelog, and `docs/`.
+
+The hand-written API guide in the root README covers commonly used members only;
+it is not an exhaustive list and must not claim to be one.
 
 ## Manual Outputs
 
@@ -71,9 +81,11 @@ prerequisite for local library builds, tests, NativeAOT checks, or packaging.
 
 ## Delivery Order
 
+Steps 1 to 4 are done; 5 and 6 remain.
+
 1. Complete the current API and XML documentation audit.
 2. Implement metadata/XML extraction and deterministic member identities.
-3. Generate the canonical package-grouped reference and README inventory regions.
+3. Generate the canonical package-grouped reference and README index regions.
 4. Add `verify` to CI and package validation.
 5. Convert representative code fences to compile-smoke examples.
 6. Build the Bun static site and GitHub Pages workflow.
