@@ -48,10 +48,14 @@ the host is constrained.
   finding: fix it, or accept it with a stated reason.
 
 ## 5. Land it
+- Once per clone, before the first commit: `eng/install-hooks.sh` (git hooks, noreply identity check, private
+  term list). Never bypass a hook; fix what it reports.
 - Branch from current `master`; name it `<type>/<short-topic>` (`fix/`, `feat/`, `docs/`, `ci/`, `build/`).
 - Conventional commit subjects (`fix:`, `feat:`, `docs:`, `test:`, `ci:`, `build:`), a body that says why.
   No AI co-author trailers. Stage files explicitly; never `git add -A`.
 - Documentation ships in the same pull request. The `CHANGELOG.md` Unreleased section records any change a
   consumer can observe.
+- Merge a pull request locally (`git merge --no-ff`, then push), never with GitHub's merge button or
+  `gh pr merge`, which stamp the merging account's email on the merge commit.
 - The pull request body states what changed, which gates ran with their results, and what remains. ASCII
   text, generic examples, nothing private (`AGENTS.md`, "Public repository").

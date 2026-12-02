@@ -31,9 +31,28 @@ This repository, its issues, and its pull requests are public.
   generic domains (orders, receipts, users) and invented values.
 - A comment never points at something a reader cannot open: no private tickets,
   internal documents, or other repositories' internals. State the reason instead.
-- Commits use the maintainer's configured identity. Commits carry no AI
-  co-author trailers, and pull request descriptions carry no tool-generated
-  footers.
+- Commits use a GitHub noreply identity
+  (`<id>+<login>@users.noreply.github.com`). Commits carry no AI co-author
+  trailers, and pull request descriptions carry no tool-generated footers.
+- **Merge pull requests locally** (`git merge --no-ff` under the noreply
+  identity, then push), never with GitHub's merge button or `gh pr merge`: GitHub
+  stamps the merging account's email on the merge commit it creates.
+
+These rules are enforced, not only stated ([decision 0014](docs/adr/0014-public-repository-rules-are-enforced-mechanically.md)):
+
+- **Run `eng/install-hooks.sh` before your first commit in a clone.** It enables
+  the git hooks and creates `.git/info/sensitive-terms`, the clone's private list
+  of terms that must never appear here; it is never committed.
+- The `commit-msg` hook rejects a non-noreply identity, AI co-author trailers,
+  tool-generated footers and private terms. The `pre-commit` hook rejects private
+  terms in staged additions, a stale skill mirror, and unformatted C#.
+- CI's **Commit hygiene** job runs the same rules over every commit a pull request
+  or push adds, merge commits included, and is part of the required check.
+- Claude Code's hook (`.claude/hooks/guard-commands.sh`) blocks `gh pr merge`,
+  `git add -A`/`.` and `--no-verify`. Other agents follow the same rules here.
+- **Never bypass a hook** (`--no-verify`, `-n`, unsetting `core.hooksPath`). Fix
+  what it reports. If a leak reaches a pushed branch anyway, stop and tell the
+  maintainer: removing it means rewriting history, which is their decision.
 
 ## Build and verify (non-negotiable)
 

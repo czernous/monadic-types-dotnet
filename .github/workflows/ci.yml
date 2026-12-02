@@ -66,6 +66,37 @@ jobs:
             dotnet artifacts/tools/mt-affected/mt-affected.dll --stdin-z \
               --ci-output "$GITHUB_OUTPUT"
 
+  commit-hygiene:
+    name: Commit hygiene
+    if: github.event_name != 'workflow_dispatch'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+      - name: Test the guardrails
+        shell: bash
+        run: eng/guardrails.test.sh
+      - name: Check every commit in the change
+        shell: bash
+        env:
+          EVENT_NAME: ${{ github.event_name }}
+          PR_BASE: ${{ github.event.pull_request.base.sha }}
+          PR_HEAD: ${{ github.event.pull_request.head.sha }}
+          PUSH_BEFORE: ${{ github.event.before }}
+          PUSH_AFTER: ${{ github.event.after }}
+        # A pull request is checked at its own head, not GitHub's synthetic merge commit. A push checks
+        # what it added, merge commits included, which is where a merge made with the merging account's
+        # email would appear.
+        run: |
+          if [[ "$EVENT_NAME" == "pull_request" ]]; then
+            eng/commit-hygiene.sh range "$PR_BASE..$PR_HEAD"
+          elif [[ -n "${PUSH_BEFORE:-}" && ! "$PUSH_BEFORE" =~ ^0+$ ]]; then
+            eng/commit-hygiene.sh range "$PUSH_BEFORE..$PUSH_AFTER"
+          else
+            echo "No previous revision to compare against; nothing to check."
+          fi
+
   tooling:
     name: Native tooling (${{ matrix.tool }}, ${{ matrix.rid }})
     needs: changes
@@ -313,7 +344,7 @@ jobs:
 
   required:
     name: Pull request validation
-    needs: [changes, tooling, pull-request, packages, documentation, dependency-review]
+    needs: [changes, commit-hygiene, tooling, pull-request, packages, documentation, dependency-review]
     if: always() && github.event_name == 'pull_request'
     runs-on: ubuntu-latest
     steps:
@@ -323,6 +354,7 @@ jobs:
         run: |
           jq -e '
             .changes.result == "success" and
+            .["commit-hygiene"].result == "success" and
             .["pull-request"].result == "success" and
             .["dependency-review"].result == "success" and
             (if .changes.outputs.tooling == "true" then .tooling.result == "success" else .tooling.result == "skipped" end) and
