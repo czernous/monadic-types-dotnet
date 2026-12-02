@@ -180,7 +180,7 @@ using that bypass still triggers the complete post-push `master` validation.
 
 NuGet dependencies are centrally pinned and lock files are committed. CI restore
 uses locked mode, audits direct and transitive dependencies, and treats moderate
-or higher advisories as build failures. The checked-in `mt-verify-locks` NativeAOT tool rejects
+or higher advisories as build failures. The `mt-verify-locks` tool, built from source in CI, rejects
 runtime-specific targets in shipping lock files before restore; explicit RID
 restores suppress lock writing for shipping projects. Dependabot checks NuGet and GitHub Action
 versions weekly. Packages that define the explicit FluentValidation and OpenAPI
