@@ -90,15 +90,18 @@ internal static class DocumentationTool
         }
     }
 
-    private static bool UpdateReadme(
+    internal static bool UpdateReadme(
         string path,
         string index,
         DocumentationModel? model,
         bool write)
     {
+        // Every documented package ships a README, so a missing one is a broken input rather than nothing to
+        // check: returning success here let verification pass with the file deleted.
         if (!File.Exists(path))
         {
-            return true;
+            Console.Error.WriteLine($"README with a generated API index is missing: {path}");
+            return false;
         }
 
         string existing = File.ReadAllText(path);
@@ -118,7 +121,7 @@ internal static class DocumentationTool
             : content[..start] + replacement + content[(end + GeneratedEnd.Length)..];
     }
 
-    private static bool WriteOrVerify(string path, string expected, bool write)
+    internal static bool WriteOrVerify(string path, string expected, bool write)
     {
         string actual = File.Exists(path) ? File.ReadAllText(path) : string.Empty;
         if (string.Equals(actual, expected, StringComparison.Ordinal))
