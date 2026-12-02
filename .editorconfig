@@ -122,21 +122,18 @@ dotnet_diagnostic.CA1716.severity = none
 dotnet_diagnostic.CA1716.severity = none
 dotnet_diagnostic.MA0048.severity = none
 
+# Result<T, E> is the conventional FP spelling: its static Ok/Fail factories live on the generic type,
+# and the error type parameter is named E rather than a T-prefixed name.
 [src/MonadicTypes/Result.cs]
 dotnet_diagnostic.CA1000.severity = none
 dotnet_diagnostic.CA1715.severity = none
 dotnet_diagnostic.IDE1006.severity = none
 
-# The non-generic Result factory shares its base name with Result<T, E>.
+# The non-generic Result factory shares its base name with Result<T, E> and keeps its E type parameter.
 [src/MonadicTypes/ResultFactory.cs]
 dotnet_diagnostic.CA1715.severity = none
 dotnet_diagnostic.IDE1006.severity = none
 dotnet_diagnostic.MA0048.severity = none
-
-# Mutable callable structs must not be copied through a readonly wrapper field.
-[src/MonadicTypes/ValueFunction.cs]
-dotnet_diagnostic.IDE0044.severity = none
-dotnet_diagnostic.IDE0290.severity = none
 
 # Error is the intentional domain type name; ValidationIssue also owns its enum.
 [src/MonadicTypes.Errors/Error.cs]
@@ -146,6 +143,7 @@ dotnet_diagnostic.CA1716.severity = none
 dotnet_diagnostic.MA0048.severity = none
 
 # Behavior_Expectation test names and co-located fixtures improve test diagnostics.
+# Tests are awaited by the test runner, not by library consumers, so ConfigureAwait(false) adds nothing.
 [tests/**/*.cs]
 dotnet_diagnostic.CA1707.severity = none
 dotnet_diagnostic.MA0004.severity = none
@@ -159,7 +157,8 @@ dotnet_diagnostic.CA2012.severity = none
 [tests/MonadicTypes.Errors.Tests/ErrorTests.cs]
 dotnet_diagnostic.MA0011.severity = none
 
-# These benchmarks intentionally consume known-completed ValueTasks synchronously.
+# These benchmarks intentionally consume known-completed ValueTasks synchronously,
+# and the generated-callable host class shares the file with the benchmark class.
 [benchmarks/MonadicTypes.Composition.Benchmarks/CompositionBenchmarks.cs]
 dotnet_diagnostic.CA2012.severity = none
 dotnet_diagnostic.MA0048.severity = none
@@ -178,6 +177,7 @@ dotnet_diagnostic.CA1001.severity = none
 dotnet_diagnostic.CA1859.severity = none
 
 # Top-level statements require their generated callable host in the global namespace.
+# The smoke program consumes each ValueTask once through fluent async extensions.
 [tests/MonadicTypes.AotSmoke/Program.cs]
 dotnet_diagnostic.CA1050.severity = none
 dotnet_diagnostic.CA2012.severity = none
