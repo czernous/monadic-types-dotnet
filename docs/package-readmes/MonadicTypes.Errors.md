@@ -65,8 +65,10 @@ the originating validation library. `ValidationErrors` is an immutable owner
 with reference identity; use `AsSpan` for explicit allocation-free sequence
 inspection or comparison.
 
-Successful `Result<T,Error>` paths allocate 0 B. Rich errors allocate only when
-an error is constructed; use compact readonly domain errors on measured failure
+Successful `Result<T,Error>` paths allocate 0 B, and constructing a rich error
+allocates 40 B (NativeAOT on .NET 10; see the
+[benchmark baseline](https://github.com/czernous/monadic-types-dotnet/blob/master/benchmarks/baseline.md#decision)). Rich errors
+allocate only when an error is constructed; use compact readonly domain errors on measured failure
 hot paths when that allocation matters.
 
 ## Related Packages

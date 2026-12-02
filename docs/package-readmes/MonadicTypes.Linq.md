@@ -40,9 +40,12 @@ Result<Invoice, LoadError> invoice =
 Both forms short-circuit Result failure and Option None. Operators do not catch
 callback exceptions, and uninitialized Results throw.
 
-Fluent method syntax is recommended by default. Initial NativeAOT measurements
-were `2.095 ns` fluent versus `2.355 ns` query syntax for `Select`, and
-`4.509 ns` versus `4.952 ns` for `SelectMany`. All rows allocated `0 B`.
+Fluent method syntax is recommended by default. The NativeAOT run of 2026-08-16
+on .NET 10 measured `2.095 ns` fluent versus `2.355 ns` query syntax for
+`Select`, and `4.509 ns` versus `4.952 ns` for `SelectMany`. All rows allocated
+`0 B`. See the
+[benchmark baseline](https://github.com/czernous/monadic-types-dotnet/blob/master/benchmarks/baseline.md#collections-combination-and-opt-in-linq);
+no figure has yet been measured on .NET 11.
 
 Apache-2.0. Developed with AI assistance.
 
