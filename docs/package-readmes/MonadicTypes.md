@@ -56,7 +56,9 @@ int length = name.Map(static value => value.Length).ValueOr(0);
 - Explicit nullable bridges and deconstruction support application boundaries and patterns.
 
 Normal static callbacks and successful pipelines allocate 0 B in the accepted
-benchmarks. Caller-state overloads avoid closures, while struct callables are
+NativeAOT benchmarks, measured on .NET 10 from 2026-08-09 (see the
+[benchmark baseline](https://github.com/czernous/monadic-types-dotnet/blob/master/benchmarks/baseline.md); no figure has yet been
+measured on .NET 11). Caller-state overloads avoid closures, while struct callables are
 available for measured hot paths. Do not use Result or Option inside parsing or
 vectorized inner loops where a simpler branch or `Try*` contract is cheaper.
 

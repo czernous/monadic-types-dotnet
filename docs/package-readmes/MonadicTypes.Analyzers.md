@@ -14,8 +14,10 @@ loads the newest one it supports, so a .NET 10 SDK (Roslyn 5.0 or later) and a
 dotnet add package MonadicTypes.NET.Analyzers --prerelease
 ```
 
-The current rule, `MT0001`, warns when `Option<T>` is compared directly with
-`null`. `Option<T>` is a value type, so that syntax does not test absence; use
+The package has two rules. `MT0001` warns when `Option<T>` is compared directly
+with `null`. That comparison is not a consistent absence test: for a reference
+`T` the null literal converts to `None`, while for a value `T` the comparison is
+lifted to `Nullable<Option<T>>` and a present option never equals null. Use
 `IsNone`, `IsSome`, or compare with `Option<T>.None`. Nullable reference and
 nullable value comparisons remain unaffected.
 
@@ -25,8 +27,9 @@ create nested railway values where `Bind` or `BindError` is usually intended.
 Nested values can be legitimate data; suppress `MT0002` at those explicit
 boundaries.
 
-The diagnostic is intentionally opt-in. Consumers can configure its severity in
-`.editorconfig` or suppress it at a documented boundary.
+Both rules are warnings once the package is referenced; installing the package
+is the opt-in. Consumers can configure their severity in `.editorconfig` or
+suppress them at a documented boundary.
 
 Apache-2.0. Developed with AI assistance.
 

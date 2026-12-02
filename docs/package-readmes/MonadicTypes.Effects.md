@@ -43,7 +43,8 @@ Catch exceptions at narrow dependency boundaries, then return to ordinary
 Result composition. Do not wrap an entire application or hide programmer bugs
 inside a generic unexpected error.
 
-Caller-state overloads avoid closure allocation. Completed async paths avoid an
+`Effect.TryTaskAsync` has caller-state overloads that avoid closure allocation;
+the other entry points take ordinary delegates. Completed async paths avoid an
 adapter Task allocation, but this package cannot remove allocations made by the
 underlying dependency.
 
