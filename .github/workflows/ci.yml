@@ -121,6 +121,8 @@ jobs:
         run: dotnet restore MonadicTypes.slnx --locked-mode
       - name: Verify formatting
         run: dotnet format whitespace MonadicTypes.slnx --verify-no-changes --no-restore
+      - name: Verify the Claude Code skill mirror matches .agents/skills
+        run: eng/sync-agent-skills.sh --check
       - name: Build and test affected projects
         if: needs.changes.outputs.has-projects == 'true'
         env:

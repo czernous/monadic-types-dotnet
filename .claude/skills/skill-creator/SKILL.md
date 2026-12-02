@@ -1,6 +1,6 @@
 ---
 name: skill-creator
-description: Use when adding or editing a repo-local skill under .claude/skills/ in MonadicTypes.NET, so skills stay short, trigger at the right moment, point at the authoritative documents instead of copying them, and agree with AGENTS.md.
+description: Use when adding or editing a repo-local skill under .agents/skills/ (mirrored to .claude/skills/) in MonadicTypes.NET, so skills stay short, trigger at the right moment, point at the authoritative documents instead of copying them, and agree with AGENTS.md.
 ---
 
 # Writing a skill
@@ -9,7 +9,13 @@ A skill tells an agent how to do one kind of task in this repository. Rules belo
 `docs/`; a skill sequences them for a task and names the traps.
 
 ## Shape
-- `.claude/skills/<kebab-name>/SKILL.md` with front matter `name` (matching the folder) and `description`.
+- `.agents/skills/<kebab-name>/SKILL.md` with front matter `name` (matching the folder) and `description`.
+  This is the shared format Codex and Claude Code both read; keep the front matter to those two fields so
+  every agent accepts it.
+- Edit only `.agents/skills/`. Run `eng/sync-agent-skills.sh` to refresh the Claude Code mirror in
+  `.claude/skills/` and commit both; CI runs it with `--check`.
+- Write for any agent: no tool names that only one agent has, and no instruction that assumes a particular
+  agent's features. Say "a fresh reviewer" rather than naming a subagent tool.
 - **The description decides when it loads.** Start with "Use when ...", and name the files, tools, symptoms
   and words that should trigger it. A vague description never fires; an over-broad one fires on everything.
 - **Short.** Aim for one screen. Link `docs/` and `AGENTS.md` rather than restating them; a copied fact goes

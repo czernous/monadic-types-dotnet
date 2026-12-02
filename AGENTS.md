@@ -7,7 +7,7 @@ package boundaries, NativeAOT compatibility, and measured performance contracts.
 **Every agent working in this repository must follow these rules.** They encode
 settled decisions; do not re-argue them in a change that is about something else.
 Detail lives in the documents linked below and in the repo-local skills under
-`.claude/skills/`, which load automatically when their task comes up.
+`.agents/skills/`, which load automatically when their task comes up.
 
 **Precedence.** When this file and a document disagree, this file wins and the
 document is wrong: fix the document. When a document and the code disagree, the
@@ -137,7 +137,13 @@ substitute a weaker check, or report the work as done without it.
 ## Repo-local skills
 
 Load the matching skill before starting the task. Each one is short and points at
-the authoritative documents.
+the authoritative documents. The skills use the shared `SKILL.md` format:
+
+- `.agents/skills/` is canonical. Codex reads it directly (`$skill-name` or
+  `/skills`); any other agent can read `.agents/skills/<name>/SKILL.md` as a file.
+- `.claude/skills/` is a generated mirror for Claude Code, because a symbolic link
+  checks out as a plain file on Windows. Edit only `.agents/skills/`, then run
+  `eng/sync-agent-skills.sh`; CI fails when the mirror differs.
 
 | Task | Skill |
 | --- | --- |
@@ -204,6 +210,6 @@ These were learned the hard way. Do not rediscover them.
   particular) produce CRLF; `.gitattributes` normalizes tracked files, but a
   generated script fed to a shell is not.
 
-Claude Code reads `CLAUDE.md`, which only imports this file. Keep this file as
-the single canonical instruction entry point; do not add instructions to
-`CLAUDE.md`.
+Codex and most agents read this file directly. Claude Code reads `CLAUDE.md`,
+which only imports this file. Keep this file as the single canonical instruction
+entry point; do not add instructions to `CLAUDE.md`.
