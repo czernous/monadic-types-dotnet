@@ -11,7 +11,9 @@ permissions:
 
 concurrency:
   group: ci-${{ github.workflow }}-${{ github.ref }}
-  cancel-in-progress: true
+  # A master run validates only the diff since the previous push, so cancelling it would leave that
+  # push's projects never built. Superseded pull request runs are safe to cancel.
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 env:
   CI: true
@@ -34,6 +36,12 @@ jobs:
       - uses: actions/checkout@v7
         with:
           fetch-depth: 0
+      - uses: actions/setup-dotnet@v6
+        with:
+          global-json-file: global.json
+      - name: Build the affected-project resolver from source
+        shell: bash
+        run: eng/build-tools.sh mt-affected
       - id: affected
         name: Compute reverse dependency closure
         shell: bash
@@ -42,9 +50,8 @@ jobs:
           EVENT_BEFORE: ${{ github.event.before }}
           PR_BASE: ${{ github.event.pull_request.base.sha }}
         run: |
-          chmod +x eng/tools/linux-x64/mt-affected
           if [[ "$EVENT_NAME" == "workflow_dispatch" ]]; then
-            git ls-files -z | eng/tools/linux-x64/mt-affected --stdin-z \
+            git ls-files -z | dotnet artifacts/tools/mt-affected/mt-affected.dll --stdin-z \
               --ci-output "$GITHUB_OUTPUT"
             exit 0
           elif [[ "$EVENT_NAME" == "pull_request" ]]; then
@@ -56,7 +63,7 @@ jobs:
           fi
 
           git diff --no-renames --name-only -z "$base" HEAD | \
-            eng/tools/linux-x64/mt-affected --stdin-z \
+            dotnet artifacts/tools/mt-affected/mt-affected.dll --stdin-z \
               --ci-output "$GITHUB_OUTPUT"
 
   tooling:
@@ -107,7 +114,9 @@ jobs:
           cache: true
           cache-dependency-path: '**/packages.lock.json'
       - name: Verify portable shipping lock files
-        run: eng/tools/linux-x64/mt-verify-locks
+        run: |
+          eng/build-tools.sh mt-verify-locks
+          dotnet artifacts/tools/mt-verify-locks/mt-verify-locks.dll
       - name: Restore and audit locked dependencies
         run: dotnet restore MonadicTypes.slnx --locked-mode
       - name: Verify formatting
@@ -149,10 +158,8 @@ jobs:
           cache-dependency-path: '**/packages.lock.json'
       - name: Verify portable shipping lock files
         run: |
-          case "${{ runner.os }}" in
-            Linux) eng/tools/linux-x64/mt-verify-locks ;;
-            Windows) eng/tools/win-x64/mt-verify-locks.exe ;;
-          esac
+          eng/build-tools.sh mt-verify-locks
+          dotnet artifacts/tools/mt-verify-locks/mt-verify-locks.dll
       - name: Restore and audit locked dependencies
         run: dotnet restore MonadicTypes.slnx --locked-mode
       - name: Report vulnerable dependencies
@@ -222,7 +229,7 @@ jobs:
   packages:
     name: Pack and consume NuGet artifacts
     needs: changes
-    if: github.event_name != 'push' && needs.changes.outputs.packages == 'true'
+    if: needs.changes.outputs.packages == 'true'
     runs-on: ubuntu-latest
     defaults:
       run:
@@ -239,15 +246,19 @@ jobs:
           cache: true
           cache-dependency-path: '**/packages.lock.json'
       - name: Verify portable shipping lock files
-        run: eng/tools/linux-x64/mt-verify-locks
+        run: |
+          eng/build-tools.sh mt-verify-locks
+          dotnet artifacts/tools/mt-verify-locks/mt-verify-locks.dll
       - name: Restore locked dependencies
         run: dotnet restore MonadicTypes.slnx --locked-mode
       - name: Build and verify packages
-        run: eng/tools/linux-x64/mt-pack 0.1.0-ci.${{ github.run_number }}
+        run: |
+          eng/build-tools.sh mt-pack mt-test-packages
+          dotnet artifacts/tools/mt-pack/mt-pack.dll 0.1.0-ci.${{ github.run_number }}
       - name: Verify generated documentation
         run: dotnet run --project eng/MonadicTypes.Docs.Tool/MonadicTypes.Docs.Tool.csproj -c Release --no-restore -- verify .
       - name: Consume packages under NativeAOT
-        run: eng/tools/linux-x64/mt-test-packages 0.1.0-ci.${{ github.run_number }} linux-x64
+        run: dotnet artifacts/tools/mt-test-packages/mt-test-packages.dll 0.1.0-ci.${{ github.run_number }} linux-x64
       - uses: actions/upload-artifact@v7
         with:
           name: packages-${{ github.sha }}
@@ -259,7 +270,7 @@ jobs:
   documentation:
     name: Verify generated documentation
     needs: changes
-    if: github.event_name != 'push' && needs.changes.outputs.documentation == 'true' && needs.changes.outputs.packages != 'true'
+    if: needs.changes.outputs.documentation == 'true' && needs.changes.outputs.packages != 'true'
     runs-on: ubuntu-latest
     defaults:
       run:

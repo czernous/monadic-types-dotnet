@@ -58,13 +58,17 @@ dotnet publish tests\MonadicTypes.AotSmoke\MonadicTypes.AotSmoke.csproj `
 
 Explicit RID restores disable lock-file writing with global MSBuild properties,
 so every project in the restore graph receives the policy and cannot add
-host-specific targets to committed portable locks. The precompiled
-`mt-verify-locks` NativeAOT tool parses every shipping lock before CI and release
-restores. Linux uses the matching executable under `eng/tools/linux-x64`. Use
-the appropriate runtime identifier and temporary path for AOT restores.
+host-specific targets to committed portable locks. The
+`mt-verify-locks` tool parses every shipping lock before CI and release restores.
+Use the appropriate runtime identifier and temporary path for AOT restores.
 
-Ordinary development and CI execute checked-in NativeAOT tools without SDK
-startup or script compilation. A tooling-source change incrementally rebuilds
+Ordinary development executes the checked-in NativeAOT tools without SDK
+startup or script compilation. Workflows never run them: CI and the release build
+each tool they need from source with `eng/build-tools.sh <tool>` and run
+`dotnet artifacts/tools/<tool>/<tool>.dll`. A committed binary cannot be reviewed
+in a diff, and the affected-project resolver decides what a pull request builds
+while the packer produces what a release attests, so neither may come from an
+opaque file the branch carries. A tooling-source change incrementally rebuilds
 only its affected command on `win-x64` and `linux-x64`; changing
 `eng/NativeTool.props` rebuilds all five commands for both supported tooling
 hosts. NativeAOT requires each binary to be linked on its target operating
@@ -74,11 +78,10 @@ deferred until the project has a macOS maintainer.
 
 NativeAOT output is not byte-reproducible across build hosts. CI therefore does
 not compare locally produced executables byte for byte. It compiles every
-affected command from source for Windows and Linux, runs the tooling unit tests,
-and exercises the committed commands in affected-project, lock, package, and
-package-consumption jobs. Regenerate the committed executable whenever its
-source changes; generated binary changes intentionally trigger the same source
-compilation and behavioral gates.
+affected command with NativeAOT for Windows and Linux, runs the tooling unit
+tests, and runs the source-built commands in the affected-project, lock, package,
+and package-consumption jobs. Regenerate the committed executable whenever its
+source changes so local runs match CI; nothing checks that it was regenerated.
 
 The five commands have deliberately separate binaries:
 

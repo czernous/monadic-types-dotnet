@@ -105,8 +105,9 @@ Run the same checks locally when investigating a release or package change:
 dotnet restore MonadicTypes.slnx
 dotnet build MonadicTypes.slnx -c Release --no-restore
 dotnet test MonadicTypes.slnx -c Release --no-build --no-restore
-eng/tools/linux-x64/mt-pack 0.1.0-preview.1
-eng/tools/linux-x64/mt-test-packages 0.1.0-preview.1 linux-x64
+eng/build-tools.sh mt-pack mt-test-packages
+dotnet artifacts/tools/mt-pack/mt-pack.dll 0.0.0-local.1
+dotnet artifacts/tools/mt-test-packages/mt-test-packages.dll 0.0.0-local.1 linux-x64
 ```
 
 The workflow performs formatting, restore auditing, build, tests, package
