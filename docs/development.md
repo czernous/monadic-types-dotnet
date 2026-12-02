@@ -159,14 +159,20 @@ Exceptions belong in the narrowest applicable EditorConfig path and require a
 comment explaining the semantic, test, generator, or benchmark constraint. The
 current exceptions preserve:
 
-- conventional C# FP names such as `Option`, `Error`, and `Result<T, E>`;
+- conventional C# FP names such as `Option`, `Error`, and `Result<T, E>`,
+  including the unprefixed `E` type parameter;
 - static generic construction APIs such as `Option<T>.Some` and
-  `Result<T, E>.Ok`;
-- mutable callable-struct behavior without defensive copies;
-- underscore-separated behavioral test names;
-- source-generator test metadata construction; and
-- synchronous consumption of known-completed `ValueTask` instances in isolated
-  benchmarks.
+  `Result<T, E>.Ok`, and non-generic factories that share their generic type's
+  name in a differently named file;
+- underscore-separated behavioral test names, co-located test fixtures, and no
+  `ConfigureAwait(false)` requirement in tests;
+- tests that deliberately exercise a public interface or a framework fallback;
+- fluent consumption of each `ValueTask` once in async tests and the NativeAOT
+  smoke program, and synchronous consumption of known-completed `ValueTask`
+  instances in isolated benchmarks;
+- BenchmarkDotNet-owned benchmark lifecycles and legacy control factories; and
+- the global-namespace generated-callable host required by top-level statements
+  in the NativeAOT smoke program.
 
 Do not suppress a diagnostic repository-wide merely to make a build pass. Fix
 the finding unless the rule conflicts with a documented public contract,
