@@ -52,7 +52,8 @@ one by-value parameter. An optional attribute name controls the generated token
 name. Invalid shapes produce `MTGEN001` through `MTGEN004` compile-time errors.
 
 Do not annotate every Result-related method. Cached static delegates already
-allocate 0 B per invocation. Generated generic callables can improve dispatch
+allocate 0 B per invocation (NativeAOT on .NET 10; see the
+[benchmark baseline](https://github.com/czernous/monadic-types-dotnet/blob/master/benchmarks/baseline.md#primitive-benchmark)). Generated generic callables can improve dispatch
 and inlining in measured hot paths, but each distinct callable can increase
 NativeAOT generic instantiation count and binary size.
 

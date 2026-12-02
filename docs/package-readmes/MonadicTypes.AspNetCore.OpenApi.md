@@ -88,7 +88,8 @@ execution.
 - `ErrorProblemDetails.CreateExample(...)` produces the deterministic,
   trace-free problem shape used by examples.
 
-Entries are grouped by the HTTP status derived from `ErrorType`. Each response
+Entries are grouped by their explicit HTTP status, or by the status derived
+from `ErrorType` when none was given. Each response
 receives an ordinal code enum and one named problem example per code. Duplicate
 codes across the complete endpoint are rejected rather than merged ambiguously,
 including codes attached to different statuses. Catalog metadata is a cold

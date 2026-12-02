@@ -11,6 +11,16 @@ public sealed class DocumentationOutputTests
     public void DocumentationSkipsAnalyzerAndRoslynGenerationProjects(string projectName, bool documented) =>
         Assert.Equal(documented, DocumentationModel.IsDocumentedProject(projectName));
 
+    // Links are written for GitHub's renderer, which keeps hyphens and underscores in a heading's anchor. The
+    // validator dropped them, so a correct link to "Opt-In" or "AI-Assisted" was reported as broken.
+    [Theory]
+    [InlineData("AI-Assisted Development", "ai-assisted-development")]
+    [InlineData("Collections, Combination, And Opt-In LINQ", "collections-combination-and-opt-in-linq")]
+    [InlineData("snake_case Name", "snake_case-name")]
+    [InlineData("Result<T, E>.Map", "resultt-emap")]
+    public void MarkdownAnchorsMatchGitHubForHyphensAndUnderscores(string heading, string anchor) =>
+        Assert.Equal(anchor, DocumentationOutput.CreateMarkdownAnchor(heading));
+
     [Fact]
     public void PublicApiReaderExcludesNestedTypesHiddenByContainingType()
     {

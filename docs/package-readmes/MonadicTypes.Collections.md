@@ -47,15 +47,18 @@ intentional exception boundary. Uninitialized Result values throw.
 
 ## Performance
 
-The initial list NativeAOT benchmark measured delegate and caller-state traversal
-within 2% of an allocation-equivalent manual loop. Struct-callable traversal was
-13% faster. Every row allocated the same `88 B` eight-element output array and
-no wrapper allocation.
+The NativeAOT list benchmark of 2026-08-16 on .NET 10 measured delegate and
+caller-state traversal within 2.3% of an allocation-equivalent manual loop, with
+overlapping confidence intervals. Struct-callable traversal was 13% faster. Every
+row allocated the same `88 B` eight-element output array and no wrapper
+allocation.
 
-The subsequent span benchmark retained the same `88 B` owned array and measured
-the struct-callable path at 19.918 ns, 47.1% faster than the same-run list
-struct-callable path. Measurements are host-specific regression evidence rather
-than universal throughput guarantees.
+The span recheck of 2026-08-28 on .NET 10 retained the same `88 B` owned array
+and measured the struct-callable path at 19.918 ns, 47.1% faster than the
+same-run list struct-callable path. Both runs are recorded in the
+[benchmark baseline](https://github.com/czernous/monadic-types-dotnet/blob/master/benchmarks/baseline.md#collections-combination-and-opt-in-linq).
+Measurements are host-specific regression evidence rather than universal
+throughput guarantees, and none has yet been taken on .NET 11.
 
 Apache-2.0. Developed with AI assistance.
 

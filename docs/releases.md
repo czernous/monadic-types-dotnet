@@ -57,13 +57,13 @@ To release with the GitHub UI:
 2. Select the **Release** workflow in the left sidebar.
 3. Select **Run workflow** and choose `master`.
 4. Enter a semantic version without a leading `v`, such as
-   `0.1.0-preview.1`.
+   `0.5.0-preview.1`. Never enter a version that is already published.
 5. Select **Run workflow** and monitor every job until completion.
 
 The same action can be started from an authenticated GitHub CLI:
 
 ```bash
-gh workflow run release.yml --ref master -f version=0.1.0-preview.1
+gh workflow run release.yml --ref master -f version=<version>
 gh run list --workflow release.yml --limit 1
 gh run watch <run-id> --exit-status
 ```
@@ -180,7 +180,7 @@ using that bypass still triggers the complete post-push `master` validation.
 
 NuGet dependencies are centrally pinned and lock files are committed. CI restore
 uses locked mode, audits direct and transitive dependencies, and treats moderate
-or higher advisories as build failures. A file-based C# verifier rejects
+or higher advisories as build failures. The `mt-verify-locks` tool, built from source in CI, rejects
 runtime-specific targets in shipping lock files before restore; explicit RID
 restores suppress lock writing for shipping projects. Dependabot checks NuGet and GitHub Action
 versions weekly. Packages that define the explicit FluentValidation and OpenAPI

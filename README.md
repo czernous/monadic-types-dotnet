@@ -19,7 +19,9 @@ Broader adoption is welcome but is not an objective, and the API will not expand
 to maximize popularity or cover every functional-programming abstraction. The
 intended endpoint is a small, dependable set of documented workflows that has
 been exercised in real applications and meets the repository's correctness,
-NativeAOT, allocation, performance, and compatibility gates.
+NativeAOT, allocation, performance, and compatibility gates. Accepted, deferred,
+and rejected additions are tracked in the
+[release closure plan](docs/extension-roadmap.md).
 
 ## Packages
 
@@ -81,10 +83,13 @@ dotnet add package MonadicTypes.NET.Generators --prerelease
 - [ASP.NET Core](#aspnet-core)
 - [OpenAPI error catalogs](#openapi-error-catalogs)
 - [Diagnostics](#diagnostics)
+- [Testing helpers](#testing-helpers)
+- [Analyzers](#analyzers)
 - [Complete application flow](#complete-application-flow)
 - [Hot paths and generated callables](#hot-paths)
 - [Performance contract](#performance-contract)
 - [Status and licensing](#status-and-licensing)
+- [AI-assisted development](#ai-assisted-development)
 
 FluentValidation, OpenAPI test packages, and telemetry exporters are not runtime
 dependencies. Compatibility is pinned and tested separately.
@@ -107,7 +112,9 @@ invalid, uninitialized state and throws when observed; always construct it with
 Both values support positional patterns. Result exposes
 `(isSuccess, value, error)` and Option exposes `(hasValue, value)`, allowing
 property and relational patterns without delegate callbacks. Pattern paths are
-allocation-free and beat `Match` in the isolated NativeAOT measurements.
+allocation-free and beat `Match` in the isolated NativeAOT measurements
+(measured 2026-08-16 on .NET 10; see
+[positional patterns](benchmarks/baseline.md#positional-patterns)).
 
 If the individual operators are familiar but structuring an application around
 them is not, start with [Designing Pipelines](#designing-pipelines) before using
@@ -115,10 +122,11 @@ the member-by-member reference.
 
 ## API Guide
 
-Every authored public member is indexed below. Each member links to its exact
-contract in the [API behavior reference](docs/api-reference.md), while the
-chapters after the index explain composition, performance implications, and
-larger examples. An overload family is one conceptual member when every overload
+The tables below cover the commonly used public members. The generated
+[API behavior reference](docs/api-reference.md) is the complete index of every
+documented public member and overload; each row here links to its exact
+contract there, while the chapters after the index explain composition,
+performance implications, and larger examples. An overload family is one conceptual member when every overload
 has identical branch semantics.
 
 ### Core Result API
@@ -142,7 +150,7 @@ has identical branch semantics.
 | [`Result<T,E>.MapError`](docs/api-reference.md#member-resultt-emaperror) | delegate; caller-state | Transform failure without changing success. |
 | [`Result<T,E>.BindError`](docs/api-reference.md#member-resultt-ebinderror) | delegate; caller-state; struct callable | Continue failure and optionally change its type. |
 | [`Result<T,E>.BiMap`](docs/api-reference.md#member-resultt-ebimap) | success and failure delegates | Transform both branch types in one operation. |
-| [`Result<T,E>.Recover`](docs/api-reference.md#member-resultt-erecover) | Result-returning failure delegate | Recover while retaining the same error type. |
+| [`Result<T,E>.Recover`](docs/api-reference.md#member-resultt-erecover) | Result-returning failure delegate; caller-state | Recover while retaining the same error type. |
 | [`Result<T,E>.Ensure`](docs/api-reference.md#member-resultt-eensure) | predicate/error factory; caller-state | Turn success into failure when a guard is false. |
 | [`Result<T,E>.Tap`](docs/api-reference.md#member-resultt-etap) | action; caller-state; struct action; generated token | Observe success and return the original Result. |
 | [`Result<T,E>.TapAsync`](docs/api-reference.md#member-resultt-etapasync) | `Func<T,ValueTask>` | Await a success observation and return the original Result. |
@@ -152,14 +160,14 @@ has identical branch semantics.
 | [`Result<T,E>.Match`](docs/api-reference.md#member-resultt-ematch) | delegates; caller-state; two struct callables | Exhaustively reduce both branches to one type. |
 | [`Result<T,E>.Switch`](docs/api-reference.md#member-resultt-eswitch) | two actions | Execute exactly one terminal branch action. |
 | [`Result<T,E>.ValueOr`](docs/api-reference.md#member-resultt-evalueor) | eager fallback | Discard failure and return a fallback value. |
-| [`Result<T,E>.ValueOrElse`](docs/api-reference.md#member-resultt-evalueorelse) | lazy failure callback | Lazily derive a fallback from the error. |
+| [`Result<T,E>.ValueOrElse`](docs/api-reference.md#member-resultt-evalueorelse) | lazy failure callback; caller-state | Lazily derive a fallback from the error. |
 | [`Result<T,E>.ToString`](docs/api-reference.md#member-resultt-etostring) | diagnostic representation | Format `Ok(...)`, `Fail(...)`, or `Uninitialized`. |
 | [`Result<T,E>.Equals`](docs/api-reference.md#member-resultt-eequals) | another Result | Compare state and only the active payload. |
 | [`Result<T,E>.GetHashCode`](docs/api-reference.md#member-resultt-egethashcode) | none | Hash state and only the active payload. |
 | [`Result<T,E>` implicit conversions](docs/api-reference.md#member-resultt-eimplicit-operator) | from `T`; from `E` | Construct a typed Result where target context is unambiguous. |
 | [`Result<T,E>.Flatten`](docs/api-reference.md#member-resultcompositionextensionsflatten) | nested Result | Remove one same-error Result layer. |
 | [`Result<Option<T>,E>.Transpose`](docs/api-reference.md#member-resultcompositionextensionstranspose) | Result to Option | Convert to `Option<Result<T,E>>`. |
-| [`Result<Option<T>,E>.RequireSome`](docs/api-reference.md#member-resultcompositionextensionsrequiresome) | lazy error factory | Require a present success value. |
+| [`Result<Option<T>,E>.RequireSome`](docs/api-reference.md#member-resultcompositionextensionsrequiresome) | eager error; lazy error factory; caller-state factory | Require a present success value. |
 | [`Option<Result<T,E>>.Transpose`](docs/api-reference.md#member-resultcompositionextensionstranspose) | Option to Result | Convert to `Result<Option<T>,E>`. |
 | [`ResultCombination.Combine`](docs/api-reference.md#member-resultcombinationcombine) | two Results; `ReadOnlySpan<Result<Unit,E>>` | Return the first existing failure or `Unit` success. |
 | [`ResultCombination.Zip`](docs/api-reference.md#member-resultcombinationzip) | two heterogeneous Results | Combine successes into a named tuple. |
@@ -181,7 +189,7 @@ has identical branch semantics.
 | [`Option<T>.TryGetValue`](docs/api-reference.md#member-optionttrygetvalue) | `out T` | Read presence at an imperative boundary. |
 | [`Option<T>.Deconstruct`](docs/api-reference.md#member-optiontdeconstruct) | `out bool`, `out T` | Expose presence to positional patterns. |
 | [`Option<T>.Map`](docs/api-reference.md#member-optiontmap) | delegate; caller-state; struct callable; generated token | Transform a present value. |
-| [`Option<T>.MapNullable`](docs/api-reference.md#member-optiontmapnullable) | nullable reference/value projection | Turn a null projection into `None` without changing `Map`'s null-rejection contract. |
+| [`Option<T>.MapNullable`](docs/api-reference.md#member-optiontmapnullable), [`MapNullableValue`](docs/api-reference.md#member-optiontmapnullablevalue) | nullable reference projection; nullable value projection | Turn a null projection into `None` without changing `Map`'s null-rejection contract. |
 | [`Option<T>.Bind`](docs/api-reference.md#member-optiontbind) | delegate; caller-state; struct callable; generated token | Continue presence without nesting Options. |
 | [`Option<T>.Tap`](docs/api-reference.md#member-optionttap) | action; caller-state; struct action; generated action | Observe `Some` and return the original Option. |
 | [`Option<T>.Zip`](docs/api-reference.md#member-optiontzip) | another Option | Pair two present values or return `None`. |
@@ -285,6 +293,7 @@ has identical branch semantics.
 | [`ErrorType.RateLimited`](docs/api-reference.md#member-errortyperatelimited) | enum value | Categorize quota or rate exhaustion. |
 | [`ErrorType.Cancelled`](docs/api-reference.md#member-errortypecancelled) | enum value | Categorize cancellation. |
 | [`ErrorType.Custom`](docs/api-reference.md#member-errortypecustom) | enum value | Categorize an application-defined numeric type. |
+| [`ErrorType` HTTP-oriented categories](docs/api-reference.md#type-errortype) | `PaymentRequired`, `NotAcceptable`, `RequestTimeout`, `Gone`, `PreconditionFailed`, `ContentTooLarge`, `UnsupportedMediaType`, `UnprocessableContent`, `Locked`, `PreconditionRequired`, `NotImplemented`, `BadGateway` | Categorize precise request and upstream conditions; see [structured errors](#structured-errors). |
 | [`ValidationIssue.ValidationIssue`](docs/api-reference.md#member-validationissuevalidationissue) | path/code/message/severity | Construct one immutable validation issue. |
 | [`ValidationIssue.Path`](docs/api-reference.md#member-validationissuepath) | `string` | Read the affected member path. |
 | [`ValidationIssue.Code`](docs/api-reference.md#member-validationissuecode) | `string` | Read stable issue identity. |
@@ -316,32 +325,34 @@ has identical branch semantics.
 | [`Result<T,E>.ToHttpResult`](docs/api-reference.md#member-resulthttpextensionstohttpresult) | Error; ValidationErrors; convertible error; custom delegates; struct mappers | Convert to strongly typed Minimal API results. |
 | [`IHttpResultMapper<TError,TResult>.Map`](docs/api-reference.md#member-ihttpresultmapperterror-tresultmap) | error/context | Define an allocation-free caller-owned HTTP failure mapper. |
 | [`DefaultErrorHttpResultMapper.Map`](docs/api-reference.md#member-defaulterrorhttpresultmappermap) | error/context | Apply the default Error problem policy. |
-| [`ErrorProblemDetails.Create`](docs/api-reference.md#member-errorproblemdetailscreate) | error/context | Create RFC ProblemDetails without executing it. |
-| [`ErrorProblemDetails.CreateExample`](docs/api-reference.md#member-errorproblemdetailscreateexample) | error | Create deterministic documentation output without ambient trace data. |
-| [`ErrorProblemDetails.ToHttpResult`](docs/api-reference.md#member-errorproblemdetailstohttpresult) | error/context | Create an executable ProblemHttpResult. |
-| [`ErrorProblemDetails.GetStatusCode`](docs/api-reference.md#member-errorproblemdetailsgetstatuscode) | `ErrorType` | Read default category-to-status mapping. |
+| [`ErrorProblemDetails.Create`](docs/api-reference.md#member-errorproblemdetailscreate) | error/context; error/status/context | Create RFC ProblemDetails without executing it. |
+| [`ErrorProblemDetails.CreateExample`](docs/api-reference.md#member-errorproblemdetailscreateexample) | error; error/status | Create deterministic documentation output without ambient trace data. |
+| [`ErrorProblemDetails.ToHttpResult`](docs/api-reference.md#member-errorproblemdetailstohttpresult) | error/context; error/status/context | Create an executable ProblemHttpResult. |
+| [`ErrorProblemDetails.GetStatusCode`](docs/api-reference.md#member-errorproblemdetailsgetstatuscode) | `ErrorType`; `Error` | Read the category default, or an error's effective status including a custom 400-599 value. |
 | [`ValidationErrorProblemDetails.ToHttpResult`](docs/api-reference.md#member-validationerrorproblemdetailstohttpresult) | errors/context | Create typed validation problem output. |
 | [`ProducesErrors`](docs/api-reference.md#member-errorendpointconventionextensionsproduceserrors) | `ReadOnlySpan<ErrorType>` | Add Minimal API response metadata without reflection. |
-| [`ErrorCatalogEntry.ErrorCatalogEntry`](docs/api-reference.md#member-errorcatalogentryerrorcatalogentry) | type/code/description | Define one initialized public documentation entry. |
+| [`ErrorCatalogEntry.ErrorCatalogEntry`](docs/api-reference.md#member-errorcatalogentryerrorcatalogentry) | type/code/description; type/code/description/status | Define one initialized public documentation entry. |
 | [`ErrorCatalogEntry.Type`](docs/api-reference.md#member-errorcatalogentrytype) | `ErrorType` | Read the documented response category. |
 | [`ErrorCatalogEntry.Code`](docs/api-reference.md#member-errorcatalogentrycode) | `string` | Read the stable documented code. |
 | [`ErrorCatalogEntry.Description`](docs/api-reference.md#member-errorcatalogentrydescription) | `string` | Read the public documentation text. |
+| [`ErrorCatalogEntry.StatusCode`](docs/api-reference.md#member-errorcatalogentrystatuscode) | `int?` | Read the explicit HTTP status, or `null` for the category default. |
 | [`ErrorCatalogMetadata.ErrorCatalogMetadata`](docs/api-reference.md#member-errorcatalogmetadataerrorcatalogmetadata) | `ReadOnlySpan<ErrorCatalogEntry>` | Copy and validate endpoint-owned catalog metadata. |
 | [`ErrorCatalogMetadata.Count`](docs/api-reference.md#member-errorcatalogmetadatacount) | `int` | Read the owned entry count. |
 | [`ErrorCatalogMetadata.AsSpan`](docs/api-reference.md#member-errorcatalogmetadataasspan) | `ReadOnlySpan<ErrorCatalogEntry>` | Read entries without allocation. |
 | [`ProducesErrorCatalog`](docs/api-reference.md#member-errorendpointconventionextensionsproduceserrorcatalog) | `ReadOnlySpan<ErrorCatalogEntry>` | Attach a copied catalog and unique status metadata to a Minimal API endpoint. |
-| [`ProducesErrorAttribute.ProducesErrorAttribute`](docs/api-reference.md#member-produceserrorattributeproduceserrorattribute) | `ErrorType` | Add one controller response category. |
+| [`ProducesErrorAttribute.ProducesErrorAttribute`](docs/api-reference.md#member-produceserrorattributeproduceserrorattribute) | `ErrorType`; `ErrorType`/status | Add one controller response category. |
 | [`ProducesErrorAttribute.ErrorType`](docs/api-reference.md#member-produceserrorattributeerrortype) | enum | Read configured category. |
 | [`ProducesErrorAttribute.Type`](docs/api-reference.md#member-produceserrorattributetype) | ProblemDetails type | Expose OpenAPI response body metadata. |
 | [`ProducesErrorAttribute.StatusCode`](docs/api-reference.md#member-produceserrorattributestatuscode) | `int` | Expose mapped status metadata. |
 | [`ProducesErrorAttribute.Description`](docs/api-reference.md#member-produceserrorattributedescription) | `null` | Leave description to the OpenAPI pipeline. |
 | [`ProducesErrorAttribute.ContentTypes`](docs/api-reference.md#member-produceserrorattributecontenttypes) | problem media types | Expose supported response content types. |
-| [`ProducesErrorCatalogAttribute.ProducesErrorCatalogAttribute`](docs/api-reference.md#member-produceserrorcatalogattributeproduceserrorcatalogattribute) | type/code/description | Attach one catalog entry to a controller or endpoint. |
+| [`ProducesErrorCatalogAttribute.ProducesErrorCatalogAttribute`](docs/api-reference.md#member-produceserrorcatalogattributeproduceserrorcatalogattribute) | type/code/description; type/code/description/status | Attach one catalog entry to a controller or endpoint. |
 | [`ProducesErrorCatalogAttribute.Entry`](docs/api-reference.md#member-produceserrorcatalogattributeentry) | `ErrorCatalogEntry` | Read the validated documented entry. |
 | [`ProducesErrorCatalogAttribute.Type`](docs/api-reference.md#member-produceserrorcatalogattributetype) | ProblemDetails type | Expose OpenAPI response body metadata. |
-| [`ProducesErrorCatalogAttribute.StatusCode`](docs/api-reference.md#member-produceserrorcatalogattributestatuscode) | `int` | Expose the category's mapped status. |
+| [`ProducesErrorCatalogAttribute.StatusCode`](docs/api-reference.md#member-produceserrorcatalogattributestatuscode) | `int` | Expose the explicit status, or the category's mapped status when none was given. |
 | [`ProducesErrorCatalogAttribute.Description`](docs/api-reference.md#member-produceserrorcatalogattributedescription) | `null` | Leave response description to the document pipeline. |
 | [`ProducesErrorCatalogAttribute.ContentTypes`](docs/api-reference.md#member-produceserrorcatalogattributecontenttypes) | problem media types | Expose supported response content types. |
+| [`MonadicAssertions`](docs/api-reference.md#type-monadicassertions) | `ShouldBeOk`, `ShouldBeError`, `ShouldBeSome`, `ShouldBeNone`, `ValueOrFail`, `ErrorOrFail` | Framework-neutral test assertions; see [testing helpers](#testing-helpers). |
 | [`IServiceCollection.AddErrorCatalogOpenApi`](docs/api-reference.md#member-openapiservicecollectionextensionsadderrorcatalogopenapi) | service extension | Register the default document transformer and package-owned `ProblemHttpResult` JSON metadata. |
 | [`OpenApiOptions.AddErrorCatalogs`](docs/api-reference.md#member-openapioptionsextensionsadderrorcatalogs) | options extension | Register the singleton reflection-free operation transformer. |
 | [`MTAPI001`](#openapi-error-catalogs) | informational analyzer | Identify documented handlers that need explicit metadata or intentional XML projection. |
@@ -356,8 +367,11 @@ Prefer pipelines for ordinary flow. Reserve `TryGetValue`, `TryGetError`, and
 
 ## Efficient Use
 
-Current NativeAOT benchmarks measure 0 B managed allocation for successful
-synchronous pipelines that use pre-created or static delegates. Keep domain
+The recorded NativeAOT benchmarks measure 0 B managed allocation for successful
+synchronous pipelines that use pre-created or static delegates (measured on
+.NET 10.0.10, Windows 11 x64, from 2026-08-09; see the
+[primitive baseline](benchmarks/baseline.md#primitive-benchmark)). No figure has
+yet been measured on .NET 11. Keep domain
 values and errors small, use static callbacks when no state is required, pass
 captured state explicitly, and convert to richer framework objects only at an
 application boundary.
@@ -365,7 +379,8 @@ application boundary.
 ```csharp
 Result<Receipt, CheckoutError> receipt = ParseOrder(input)
     .Bind(ReserveInventory)
-    .Map(static reservation => Receipt.From(reservation));
+    .Bind(ChargePayment)
+    .Map(static payment => Receipt.From(payment));
 
 Result<Receipt, CheckoutError> named = receipt.Map(
     prefix,
@@ -374,7 +389,9 @@ Result<Receipt, CheckoutError> named = receipt.Map(
 
 The first pipeline can reuse static delegate instances. The second passes
 `prefix` as caller state instead of allocating a closure. Benchmarked completed
-ValueTask paths allocate 0 B, and failure callbacks do not run on success.
+ValueTask paths allocate 0 B (measured 2026-08-11 under NativeAOT on .NET 10;
+see [async, composition, and effects](benchmarks/baseline.md#async-composition-and-effects)),
+and failure callbacks do not run on success.
 
 These abstractions are not universally zero-cost in the Rust sense. A delegate
 operator still performs delegate dispatch, every operator copies its small
@@ -635,7 +652,7 @@ if (saved.TryGetError(out SaveError error))
 
 Implicit conversion from `T` or `E` is available when the target Result type is
 already explicit. Prefer `Ok` and `Fail` when both types could be confused at a
-call site. Value equality is structural because Result is a record struct.
+call site. Equality compares the state and only the active payload.
 `ToString` returns `Ok(value)`, `Fail(error)`, or `Uninitialized`; use `Match`
 for user-facing formatting rather than depending on that diagnostic form.
 
@@ -1029,8 +1046,10 @@ Result<Invoice, LoadError> invoice =
     select new Invoice(user, account);
 ```
 
-Fluent syntax is the default recommendation. In the initial NativeAOT run it
-measured `2.095 ns` versus `2.355 ns` for query `Select`, and `4.509 ns` versus
+Fluent syntax is the default recommendation. In the NativeAOT run of
+2026-08-16 on .NET 10
+([collections, combination, and LINQ](benchmarks/baseline.md#collections-combination-and-opt-in-linq))
+it measured `2.095 ns` versus `2.355 ns` for query `Select`, and `4.509 ns` versus
 `4.952 ns` for query `SelectMany`; every row allocated `0 B`. The LINQ members
 do not catch callbacks, so exceptions propagate unchanged. Convert exceptions
 to typed failures only through an explicit Effects boundary.
@@ -1055,9 +1074,11 @@ The returned ValueTask must also be consumed once.
 using MonadicTypes;
 using MonadicTypes.Async;
 
+// ChargePaymentAsync is a Task-returning variant of ChargeAsync.
 Result<Receipt, CheckoutError> result = await ParseOrder(input)
+    .Bind(ValidateOrder)
+    .Map(CreateOrder)
     .BindAsync(ReserveInventoryAsync)       // ValueTask callback
-    .Map(static reservation => reservation.Order)
     .BindTaskAsync(ChargePaymentAsync)      // Task callback
     .Map(CreateReceipt);
 ```
@@ -1134,8 +1155,10 @@ ValueTask merely to call `MapAsync`; use `MapTaskAsync`. Conversely, do not
 convert a naturally synchronous operation to an awaitable. Callable structs and
 caller-state overloads are performance tools and should be selected from
 benchmark evidence, not used mechanically throughout application code. In the
-current NativeAOT Effects benchmark, the typed caller-state completed Task path
-is 13.156 ns and 0 B versus 16.366 ns and 0 B for the non-state path.
+NativeAOT Effects run of 2026-08-11 on .NET 10, the typed caller-state completed
+Task path measured 13.156 ns and 0 B versus 16.366 ns and 0 B for the same-run
+non-state path (see
+[async, composition, and effects](benchmarks/baseline.md#async-composition-and-effects)).
 
 ## Exception Boundaries
 
@@ -1218,7 +1241,9 @@ static Result<AppSettings, Error> LoadSettings(string path) => Effect.Try(
             "Settings could not be read.",
             cause: exception))
     .TryMap(
-        static json => (Option<AppSettings>)JsonSerializer.Deserialize<AppSettings>(json),
+        static json => (Option<AppSettings>)JsonSerializer.Deserialize(
+            json,
+            AppJsonContext.Default.AppSettings),
         static exception => Error.Failure(
             "SETTINGS_JSON_INVALID",
             "Settings contain invalid JSON.",
@@ -1226,6 +1251,9 @@ static Result<AppSettings, Error> LoadSettings(string path) => Effect.Try(
     .RequireSome(static () =>
         Error.Validation("SETTINGS_EMPTY", "The settings document was empty."));
 ```
+
+`AppJsonContext` is an application-owned source-generated `JsonSerializerContext`,
+so the sample stays reflection-free under NativeAOT.
 
 File and JSON exceptions become typed failures. A valid JSON `null` becomes
 `Option.None`, then `RequireSome` gives absence its own domain meaning.
@@ -1254,7 +1282,7 @@ static async ValueTask<Result<Customer, Error>> FetchCustomerAsync(
     int id)
 {
     Result<Customer?, Error> fetched = await Effect.TryTaskAsync(
-        () => client.GetFromJsonAsync<Customer>($"customers/{id}"),
+        () => client.GetFromJsonAsync($"customers/{id}", AppJsonContext.Default.Customer),
         static exception => Error.Unavailable(
             "CUSTOMER_SERVICE_UNAVAILABLE",
             "Customer service is temporarily unavailable.",
@@ -1415,7 +1443,7 @@ ValidationErrors errors = ValidationErrors.Create(
         }));
 ```
 
-The compatibility suite currently pins FluentValidation 12.1.1. Consumers own
+The compatibility suite currently pins FluentValidation 12.2.0. Consumers own
 their mapping policy; no version-coupled runtime adapter is required.
 
 ## ASP.NET Core
@@ -1457,7 +1485,7 @@ default category policy. The existing failure callback composes with the adapter
 ```csharp
 Results<Ok<Customer>, ProblemHttpResult> response = result.ToHttpResult(
     static customer => TypedResults.Ok(customer),
-    static error => ErrorProblemDetails.ToHttpResult(error, StatusCodes.Status402PaymentRequired));
+    static error => ErrorProblemDetails.ToHttpResult(error, StatusCodes.Status451UnavailableForLegalReasons));
 ```
 
 `Create`, `CreateExample`, and `ToHttpResult` accept an explicit status from 400
@@ -1472,8 +1500,9 @@ message visibility, and request tracing. Unknown reason phrases use `HTTP error`
 boundary, a custom numeric value from 400 through 599 is also honored as its HTTP
 error status. Other custom numeric values retain the generic 500 mapping. Use an
 explicit override when transport policy differs from the stored category.
-`Cancelled` retains its existing nonstandard 499 default; choose 408 explicitly
-only when the request-timeout meaning is appropriate.
+`Cancelled` retains its existing nonstandard 499 default; use
+`ErrorType.RequestTimeout` (408) only when the request-timeout meaning is
+appropriate.
 
 Endpoints remain responsible for status-specific protocol behavior and headers,
 such as `Allow` for 405, authentication challenges for 401/407, and precondition
@@ -1555,7 +1584,7 @@ public static class ControllerResults
         Error error = result.Error;
         return new ObjectResult(ErrorProblemDetails.Create(error, controller.HttpContext))
         {
-            StatusCode = ErrorProblemDetails.GetStatusCode(error.Type)
+            StatusCode = ErrorProblemDetails.GetStatusCode(error)
         };
     }
 }
@@ -1586,9 +1615,11 @@ Minimal APIs can use the supplied strongly typed adapter directly.
 `MonadicTypes.NET.AspNetCore` can attach stable public error metadata without an
 OpenAPI runtime dependency. Each `ErrorCatalogEntry` requires an initialized
 defined category, a non-empty machine code, and a non-empty public description.
-Minimal API registration copies the entries, rejects duplicate codes across the
-complete endpoint regardless of HTTP status, and adds one problem response per
-distinct HTTP status:
+Minimal API registration copies the entries, rejects duplicate codes within the
+supplied catalog regardless of HTTP status, and adds one problem response per
+distinct HTTP status. Codes repeated across several catalogs or attributes on
+one endpoint are rejected by the OpenAPI transformer when the document is
+generated:
 
 ```csharp
 app.MapGet("/customers/{id:int}", GetCustomer)
@@ -1610,12 +1641,12 @@ Catalog entries and attributes accept the same explicit HTTP status policy:
 ```csharp
 app.MapPut("/customers/{id:int}", UpdateCustomer)
     .ProducesErrorCatalog(
-        new(ErrorType.Conflict, "STALE_VERSION", "Reload the resource.", 412),
-        new(ErrorType.Conflict, "PRECONDITION_REQUIRED", "Supply If-Match.", 428));
+        new ErrorCatalogEntry(ErrorType.Conflict, "STALE_VERSION", "Reload the resource.", 412),
+        new ErrorCatalogEntry(ErrorType.Conflict, "PRECONDITION_REQUIRED", "Supply If-Match.", 428));
 
 // Controller equivalent:
-// [ProducesErrorCatalog(ErrorType.Validation, "INVALID_CONTENT", "Invalid content.", 422)]
-// [ProducesError(ErrorType.Validation, 422)]
+// [ProducesErrorCatalog(ErrorType.Conflict, "STALE_VERSION", "Reload the resource.", 412)]
+// [ProducesError(ErrorType.Conflict, 412)]
 ```
 
 Runtime mapping and declared metadata must use the same status. OpenAPI groups
@@ -1702,7 +1733,7 @@ logs, traces, or records metrics automatically.
 | API | Behavior |
 | --- | --- |
 | `ErrorTelemetry.Record(activity, error)` | Adds standard error tags, an exception/event, and status according to policy |
-| `ErrorActivityStatusPolicy.Automatic` | Marks failure, unexpected, unavailable, timeout, and custom errors |
+| `ErrorActivityStatusPolicy.Automatic` | Marks failure, unexpected, bad-gateway, not-implemented, unavailable, timeout, and custom errors |
 | `ErrorActivityStatusPolicy.Preserve` | Records data without changing Activity status |
 | `ErrorActivityStatusPolicy.MarkError` | Always marks the Activity as error |
 | `new ErrorMetrics(meter, includeErrorCode, name)` | Creates a caller-owned error counter |
@@ -2067,7 +2098,8 @@ normally and do not depend on the generated token.
 Do not annotate every method that happens to consume or return a Result. Use
 ordinary static method groups and delegates first: they are easier to debug,
 avoid extra generic NativeAOT instantiations, and already allocate 0 B per call
-when cached by the runtime. Add `[GenerateValueFunction]` when a representative
+when cached by the runtime (measured under NativeAOT on .NET 10; see the
+[primitive baseline](benchmarks/baseline.md#primitive-benchmark)). Add `[GenerateValueFunction]` when a representative
 benchmark shows callback dispatch is material, or when a library intentionally
 offers a pre-measured hot-path token. The generated member is additive: callers
 that do not use `Functions.<Method>` keep calling the original method and do not
@@ -2080,9 +2112,10 @@ genuinely pending operation. Compare the generated token with the static
 delegate under the application's actual completion pattern before accepting
 the additional native code size.
 
-The current full NativeAOT composition run measured a generated completed
-`MapAsync` at 6.3249 ns versus 11.7515 ns for the same-run static delegate, both
-at 0 B. That result supports generated wrappers for repeatedly executed,
+The 16-method NativeAOT composition run of 2026-08-11 on .NET 10 measured a
+generated completed `MapAsync` at 6.3249 ns versus 11.7515 ns for the same-run
+static delegate, both at 0 B (see
+[async, composition, and effects](benchmarks/baseline.md#async-composition-and-effects)). That result supports generated wrappers for repeatedly executed,
 completed-async hot paths. It does not justify annotating unmeasured I/O-bound
 methods, where dependency latency dominates and every distinct wrapper can add
 a generic instantiation to the native binary.
@@ -2097,11 +2130,16 @@ a generic instantiation to the native binary.
 - Accepted success/composition paths must allocate 0 B.
 - New operations must beat an architectural target derived from an analogous
   optimized primitive before their first measurement becomes a baseline.
-- Primitive, composition, and Switch NativeAOT runners have isolated output
+- Each NativeAOT benchmark family has its own runner with isolated output
   directories so build order cannot contaminate code layout or execute the
   wrong harness.
+- Every recorded figure was measured under NativeAOT on .NET 10 (runtime
+  patches 10.0.10 through 10.0.12; each run records its own date and host
+  details). No figure has yet been measured on .NET 11, so the `net11.0`
+  assets carry no performance evidence of their own.
 
 See [benchmark policy](docs/benchmarks.md), [accepted baselines](benchmarks/baseline.md),
+[consumer API measurements](docs/consumer-performance.md),
 [compatibility](docs/compatibility.md), [development policy](docs/development.md),
 [dependency policy](docs/dependency-policy.md), and the
 [documentation architecture](docs/documentation-architecture.md).

@@ -15,9 +15,12 @@ dotnet add package MonadicTypes.NET.Testing --prerelease
 ```csharp
 using MonadicTypes.Testing;
 
-Result<User, LookupError> result = LoadUser();
-User user = result.ShouldBeOk("load user").ValueOrFail();
-LookupError error = result.ShouldBeError().ErrorOrFail();
+Result<User, LookupError> loaded = LoadUser();
+User user = loaded.ShouldBeOk("load user").ValueOrFail();
+
+Result<User, LookupError> missing = LoadUser(UnknownUserId);
+LookupError error = missing.ShouldBeError().ErrorOrFail();
+
 Option<User> optional = FindUser();
 User present = optional.ShouldBeSome().ValueOrFail();
 ```

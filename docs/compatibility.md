@@ -10,6 +10,7 @@ core results, structured errors, diagnostics, and typed ASP.NET Core results.
 | --- | --- | --- |
 | .NET and ASP.NET Core | 10.0 and 11.0 (`net10.0` and `net11.0` assets) | Framework only in `MonadicTypes.AspNetCore` |
 | FluentValidation | 12.2.0 | None; compatibility-test only |
+| Vogen-generated value objects | Vogen 8.0.7 | None; compatibility-test only |
 | OpenAPI endpoint metadata | ASP.NET Core 10.0 and 11.0 | Framework only in `MonadicTypes.AspNetCore` |
 | OpenAPI error-catalog transformation, `net10.0` | Microsoft.AspNetCore.OpenApi 10.0.15; Microsoft.OpenApi 2.13.1 | Explicit `MonadicTypes.AspNetCore.OpenApi` package only |
 | OpenAPI error-catalog transformation, `net11.0` | Microsoft.AspNetCore.OpenApi 11.0.0; Microsoft.OpenApi 3.11.1 | Explicit `MonadicTypes.AspNetCore.OpenApi` package only |
@@ -57,6 +58,10 @@ application metadata instead of silently introducing reflection.
 Version changes are deliberate maintenance work. They require compatibility
 tests, trim analysis, NativeAOT publication, and benchmark review before the
 tested matrix changes.
+
+The `net11.0` assets are covered by the test suites and package-consumption
+smoke tests, but no performance or allocation figure has yet been measured on
+.NET 11: every benchmark result was recorded on .NET 10.
 
 ## Custom Integrations
 

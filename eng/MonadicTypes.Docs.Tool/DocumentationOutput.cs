@@ -668,7 +668,8 @@ internal static class DocumentationOutput
     {
         foreach (char character in value)
         {
-            if (character is >= 'a' and <= 'z' or >= 'A' and <= 'Z' or >= '0' and <= '9')
+            // GitHub keeps hyphens and underscores in a heading anchor; README links are written for it.
+            if (character is >= 'a' and <= 'z' or >= 'A' and <= 'Z' or >= '0' and <= '9' or '-' or '_')
             {
                 if (separator && written is not 0)
                 {
