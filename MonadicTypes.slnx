@@ -37,6 +37,7 @@
   <Folder Name="/tests/">
     <Project Path="tests/MonadicTypes.AspNetCore.ColdAotSmoke/MonadicTypes.AspNetCore.ColdAotSmoke.csproj" />
     <Project Path="tests/MonadicTypes.Analyzers.Tests/MonadicTypes.Analyzers.Tests.csproj" />
+    <Project Path="tests/MonadicTypes.Architecture.Tests/MonadicTypes.Architecture.Tests.csproj" />
     <Project Path="tests/MonadicTypes.AspNetCore.OpenApi.Analyzers.Tests/MonadicTypes.AspNetCore.OpenApi.Analyzers.Tests.csproj" />
     <Project Path="tests/MonadicTypes.AspNetCore.OpenApi.AotSmoke/MonadicTypes.AspNetCore.OpenApi.AotSmoke.csproj" />
     <Project Path="tests/MonadicTypes.Async.Tests/MonadicTypes.Async.Tests.csproj" />
