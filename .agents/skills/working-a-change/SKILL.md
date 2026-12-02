@@ -16,10 +16,13 @@ If either is missing, say so and give the install command; a suite you could not
 - Read the issue, the relevant source, its XML documentation and its tests. A reported behaviour is a defect
   only once it contradicts a documented contract; otherwise it is a design question (`docs/agents/domain.md`).
 - Read the nearest existing member and mirror its shape: overload set, caller-state form, XML layout, tests.
+  `docs/coding-style.md` states the conventions with their reasons; run its checklist before opening the
+  pull request.
 - The library is heading for a union-type redesign. Change existing implementation only as far as the task
   needs.
-- Pick the sub-skill: `public-api-design` (new or changed public surface), `analyzers-and-generators`,
-  `performance` (anything on a success or composition path), `dependency-change`, `native-tooling`.
+- Pick the sub-skill: `modern-dotnet` (any C#), `public-api-design` (new or changed public surface),
+  `analyzers-and-generators`, `performance` (anything on a success or composition path),
+  `guarded-simplify` (refactoring for clarity), `dependency-change`, `native-tooling`.
 
 ## 2. Build it test-first
 - Write the failing test first and watch it fail for the right reason (`writing-tests`). Overload and inference

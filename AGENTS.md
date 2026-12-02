@@ -100,6 +100,11 @@ Analyzers and generators depend on no runtime package. Check each project's
 
 ## Code conventions
 
+The full guide, with the reason and an example for each rule, the efficient
+.NET 10 and .NET 11 APIs to prefer, and what enforces each rule, is the
+[coding style and engineering ethos](docs/coding-style.md). The rules below are
+the load-bearing ones.
+
 - Match the nearest existing member before inventing a shape. `.editorconfig` is
   authoritative for style and is enforced at build.
 - Lambdas that capture nothing are `static`. Where a callback needs ambient
@@ -171,6 +176,8 @@ the authoritative documents. The skills use the shared `SKILL.md` format:
 | Task | Skill |
 | --- | --- |
 | Any non-trivial change: flow and gates end to end | `working-a-change` |
+| Writing or reviewing C#: idioms, efficient .NET 10/11 APIs | `modern-dotnet` |
+| Simplifying or refactoring for clarity without losing a guarantee | `guarded-simplify` |
 | Adding or changing a public member, overload, or package | `public-api-design` |
 | Adding or changing tests | `writing-tests` |
 | Analyzer or source-generator work, Roslyn versions | `analyzers-and-generators` |

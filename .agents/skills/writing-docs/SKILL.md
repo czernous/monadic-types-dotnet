@@ -17,6 +17,7 @@ reviewed Markdown owns concepts and guidance, and generated output is never edit
 | Concepts, choosing between members, worked flows | `README.md` |
 | What one package is for, install, quick start | `docs/package-readmes/<Package>.md` (shipped inside the package) |
 | What changed in a version | `CHANGELOG.md` |
+| How code is written here: ethos, conventions, efficient APIs, what enforces each rule | `docs/coding-style.md` |
 | Toolchain, analyzers, formatting, exceptions | `docs/development.md` |
 | Versions, publishing | `docs/releases.md` |
 | Dependencies and licences | `docs/dependency-policy.md` |

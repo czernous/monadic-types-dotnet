@@ -11,6 +11,9 @@ does not justify a context map or a glossary per package.
   source XML and implementation when changing behavior.
 - [Compatibility](../compatibility.md): integration boundaries.
 - [Development policy](../development.md): implementation and verification rules.
+- [Coding style and engineering ethos](../coding-style.md): how code is written
+  here, the efficient APIs to prefer on each target framework, and what enforces
+  each rule.
 - [Benchmarks](../benchmarks.md): performance evidence for hot-path changes.
 - [Documentation architecture](../documentation-architecture.md): authoritative
   sources and generated outputs.
