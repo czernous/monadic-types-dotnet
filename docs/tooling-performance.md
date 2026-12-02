@@ -8,6 +8,13 @@ No machine name, user path, processor model, or other host identifier is stored.
 
 ## Accepted Measurements
 
+The timings below were recorded with the .NET 10 NativeAOT tools and committed
+on 2026-08-17; the documentation-model row was added on 2026-08-30. The exact
+SDK, runtime patch, and operating system of those runs were not recorded. At
+the time the repository shipped ten packages for `net10.0` only; it now ships
+twelve packages for `net10.0` and `net11.0`, and the pack and consumption
+timings have not been re-measured since.
+
 | Operation | Previous implementation | Current implementation | Change |
 | --- | ---: | ---: | ---: |
 | Git diff plus affected-project resolution | 345.94 ms Bash pipeline | 80.88 ms NativeAOT pipeline | -265.06 ms (-76.6%) |
@@ -18,11 +25,12 @@ No machine name, user path, processor model, or other host identifier is stored.
 | Pack plus changed-identity consumption | 65.26 s | 38.04 s | -27.22 s (-41.7%) |
 | Documentation model, merge, and rendering | n/a | 32.04 ms; 4,569,448 B allocated | Initial NativeAOT baseline |
 
-Final `win-x64` executable sizes were 1,064,448 bytes for `mt-affected`,
-1,828,864 bytes for `mt-pack`, 1,537,024 bytes for `mt-test-packages`, and
-1,042,944 bytes for `mt-verify-locks`. The documentation generator is 5,391,360
-bytes because it includes the metadata and XML processing surface. These values
-are tracked as footprint observations rather than cross-SDK regression gates.
+The committed `win-x64` executables, as regenerated on 2026-11-30, are
+1,065,984 bytes for `mt-affected`, 1,832,960 bytes for `mt-pack`, 1,537,536
+bytes for `mt-test-packages`, and 1,043,456 bytes for `mt-verify-locks`. The
+documentation generator is 5,392,896 bytes because it includes the metadata and
+XML processing surface. These values are tracked as footprint observations
+rather than cross-SDK regression gates.
 
 Three unique-identity consumption samples measured 23.28 s, 25.09 s, and
 26.82 s; the table uses the 25.09 s median. The final runner intentionally

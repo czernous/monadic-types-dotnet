@@ -3,7 +3,8 @@
 Measured on 2026-09-11 using BenchmarkDotNet 0.15.8 on Windows 11 x64,
 AMD Ryzen 7 4800H. The measured NativeAOT runtime reported .NET 10.0.11;
 the benchmark host reported .NET 10.0.12. These benchmark runs used SDK
-10.0.303; the repository now pins serviced SDK 10.0.401.
+10.0.303. The repository has since moved its SDK pin to 10.0.401 and then to
+11.0.100 (`global.json`); none of these figures was measured on .NET 11.
 Each job uses one launch, three warmups, ten measurements, and 250 ms target
 iterations. These are local observations, not replacements for the accepted
 [primitive baselines](../benchmarks/baseline.md).
@@ -115,7 +116,8 @@ baselines.
 The initial nullable status field grew `ErrorCatalogEntry` from 24 to 32 bytes
 on x64. A regression test reproduced that increase. A compact validated status
 field restores the 24-byte stride while retaining the nullable public property;
-all 45 ASP.NET Core tests pass. The full 18-method catalog run completed with
+the ASP.NET Core test suite passed at the time. The full 18-method catalog run
+completed with
 the following ownership results:
 
 | Operation | Mean | Error | Allocated |
@@ -189,7 +191,8 @@ remaining operation is cold, bounded, and already below its allocation target.
 ## Toolchain servicing finding
 
 The benchmark runs above used SDK 10.0.303 and NativeAOT runtime 10.0.11.
-The repository pin has since moved to SDK 10.0.401. Microsoft's
+At the time of this finding the repository pin moved to SDK 10.0.401; it has
+since moved again, to SDK 11.0.100. Microsoft's
 [release metadata](https://builds.dotnet.microsoft.com/dotnet/release-metadata/10.0/releases.json)
 confirms that association. Its
 [September servicing notes](https://github.com/dotnet/core/blob/main/release-notes/10.0/10.0.12/10.0.12.md)

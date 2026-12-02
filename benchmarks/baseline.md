@@ -1,5 +1,10 @@
 # Primitive Benchmark
 
+Every run in this file used NativeAOT on .NET 10 (runtime patch 10.0.10 or
+10.0.11 where the run recorded it). No figure has yet been measured on .NET 11.
+Host details are given where they were recorded; the processor model was not
+recorded.
+
 ## Run Metadata
 
 - Recorded: 2026-08-09
@@ -106,9 +111,10 @@ cost from entering results and static readonly inputs from being constant-folded
 
 Delegate overloads remain the ergonomic default. Hot paths should use readonly
 struct implementations of `IValueFunction<TIn, TOut>`: callable `Result.Map`
-is 3.95x faster, `Result.Bind` is 12.38x faster, `Result.Match` is 5.34x faster,
+is 3.95x faster, `Result.Bind` is 12.38x faster, `Result.Match` is 5.01x faster,
 and `Option.Map` is 5.35x faster than their delegate equivalents in the accepted
-run.
+run (callable rows divided into `MapResult`, `BindResult`, `MatchResult`, and
+`MapOption`).
 The managed function-pointer experiment did not outperform callable structs and
 does not justify an unsafe public API.
 
@@ -117,7 +123,7 @@ construction and mapping allocate 0 B, while constructing an actual error costs
 40 B on the failure path. Modules with high-rate failures can retain compact
 struct error carriers and convert at a boundary through `IErrorConvertible<T>`.
 Activity recording exits at harness-overhead speed when no sampled activity
-exists; the disabled `Meter` counter check costs 1.51 ns. Existing Error and
+exists; the disabled `Meter` counter check costs 1.47 ns. Existing Error and
 metric inputs are created in `GlobalSetup`, outside measured operations.
 
 Constructor timings close to the harness resolution are retained primarily to
@@ -181,7 +187,9 @@ separate code regressions from CPU power and thermal state.
 
 The 2026-08-11 full-suite confirmation passed every target. These full-suite
 measurements are the accepted stable regression baseline; focused-filter runs
-are diagnostic only because NativeAOT code layout differs.
+are diagnostic only because NativeAOT code layout differs. The `CombineTwo` row
+was replaced by the 2026-08-29 full-layout run on .NET 10.0.11 described below;
+every other row is from 2026-08-11.
 
 | Method | Accepted mean | Allocated |
 |---|---:|---:|
