@@ -13,6 +13,10 @@ separate: `docs/development.md`. Accepted measurements: `docs/tooling-performanc
   project, a linked file such as `eng/Pack.cs`, or `eng/NativeTool.props`), regenerate the affected executables
   for **both** `win-x64` and `linux-x64` as `docs/development.md` describes. NativeAOT links on the target OS,
   so the Linux binary comes from Linux or a container. Never hand-copy or edit a binary.
+- **Workflows never run the committed binaries.** CI and the release build each tool from the commit's source
+  with `eng/build-tools.sh <tool>` and run `dotnet artifacts/tools/<tool>/<tool>.dll`, so a binary cannot
+  decide what a pull request builds or what a release attests. The committed executables serve local use; keep
+  them current so local runs match CI.
 - If you cannot produce one of the platforms, say so in the pull request; do not ship a source change with a
   stale binary silently.
 - **Windows**: NativeAOT links with MSVC and locates it through `vswhere.exe`. If publish fails with
