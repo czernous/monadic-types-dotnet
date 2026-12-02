@@ -116,10 +116,13 @@ the load-bearing ones.
 - Accepted success and composition paths allocate 0 B. An allocation on such a
   path is a failure, not a trade-off.
 - Comments explain why, never what.
-- Every public member has XML documentation (`CS1591` is an error) with a
-  summary, parameters, return value, and an `<example><code>` block. Compiler
-  XML is the canonical API contract; generated reference output is never edited
-  by hand.
+- Every public member has XML documentation; `CS1591` makes a missing summary a
+  build error. A new member, and an existing one you change, also documents every
+  parameter, the return value and the exceptions, and carries an
+  `<example><code>` block; many older members still lack examples
+  ([coding style](docs/coding-style.md#13-comments-and-xml-documentation)).
+  Compiler XML is the canonical API contract; generated reference output is
+  never edited by hand.
 
 ## Evidence
 

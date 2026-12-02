@@ -667,21 +667,24 @@ benefit has to be measured before it is claimed.
 
 ### New in .NET 11 (`net11.0` only)
 
-Each compiled on `net11.0` and failed on `net10.0` in the scratch probe. None is
-used in `src/`; how each would be used here, if a measured need appears:
+Every row is in the 11.0.0 reference assemblies and absent from 10.0.11's
+(metadata diff). Rows marked **compiled** were also built against both target
+frameworks in a scratch project: they compiled on `net11.0` and failed on
+`net10.0`. None is used in `src/`; how each would be used here, if a measured
+need appears:
 
 | API | Replaces | Use here |
 | --- | --- | --- |
-| `MemoryExtensions.Min` / `Max` on `ReadOnlySpan<T>` | a manual loop (LINQ does not accept spans) | none today |
-| `MemoryExtensions.ContainsAnyWhiteSpace`, `IndexOfAnyWhiteSpace`, `IndexOfAnyExceptWhiteSpace` and the `LastIndexOf` forms | a `SearchValues<char>` of whitespace | the docs tool's `Whitespace` search values, behind `#if`, if `eng/` ever multi-targets |
-| `MemoryExtensions.ToLowerOrdinal` / `ToUpperOrdinal` (span to span), `string.ToLowerOrdinal` / `ToUpperOrdinal` | `ToLowerInvariant` | ordinal case folding of codes; none today |
-| `System.Text.Unicode.Utf16.IsValid`, `Utf16.IndexOfInvalidSubsequence`, `Utf8.IndexOfInvalidSubsequence` | a manual surrogate check | validating text crossing a boundary; none today |
-| `Base64.EncodeToString`, `EncodeToChars`, `DecodeFromChars` and their `Try` forms | `Convert.ToBase64String` | none today |
-| `EqualityComparer<T>.Create(keySelector, ...)` | a hand-written comparer class | a comparer by key, if a public API ever needs one |
+| `MemoryExtensions.Min` / `Max` on `ReadOnlySpan<T>` (**compiled**) | a manual loop (LINQ does not accept spans) | none today |
+| (**compiled**) `MemoryExtensions.ContainsAnyWhiteSpace`, `IndexOfAnyWhiteSpace`, `IndexOfAnyExceptWhiteSpace` and the `LastIndexOf` forms | a `SearchValues<char>` of whitespace | the docs tool's `Whitespace` search values, behind `#if`, if `eng/` ever multi-targets |
+| `MemoryExtensions.ToLowerOrdinal` / `ToUpperOrdinal` (span to span), `string.ToLowerOrdinal` / `ToUpperOrdinal` (**compiled**) | `ToLowerInvariant` | ordinal case folding of codes; none today |
+| (**compiled**) `System.Text.Unicode.Utf16.IsValid`, `Utf16.IndexOfInvalidSubsequence`, `Utf8.IndexOfInvalidSubsequence` | a manual surrogate check | validating text crossing a boundary; none today |
+| (**compiled**) `Base64.EncodeToString`, `EncodeToChars`, `DecodeFromChars` and their `Try` forms | `Convert.ToBase64String` | none today |
+| `EqualityComparer<T>.Create(keySelector, ...)` (**compiled**) | a hand-written comparer class | a comparer by key, if a public API ever needs one |
 | `Interlocked.And<T>` / `Or<T>` (generic) | casts to `int` | atomic flag enums; none today |
 | `BitArray(ReadOnlySpan<...>)`, `BitArray.PopCount` | building from an array | none today |
 | `RunePosition.EnumerateUtf16` / `EnumerateUtf8` | `EnumerateRunes` with manual index tracking | none today |
-| `INumberBase<T>.TryParsePartial` | parse then slice | none today |
+| `TryParsePartial` on the numeric types (for example `byte.TryParsePartial`) | parse then slice | none today |
 
 The .NET 11 reference pack also carries the `Microsoft.Extensions.*`
 abstractions (dependency injection, configuration, caching, options) that .NET
