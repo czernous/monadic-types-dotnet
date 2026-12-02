@@ -1,82 +1,215 @@
-# Repository guidance
+# MonadicTypes.NET — agent instructions
 
 MonadicTypes.NET is an experimental .NET library for the maintainer's applications.
 Keep its API small and driven by demonstrated application needs. Preserve explicit
 package boundaries, NativeAOT compatibility, and measured performance contracts.
 
-## Before changing code
+**Every agent working in this repository must follow these rules.** They encode
+settled decisions; do not re-argue them in a change that is about something else.
+Detail lives in the documents linked below and in the repo-local skills under
+`.agents/skills/`, which load automatically when their task comes up.
 
-- Read [development policy](docs/development.md) for toolchain, formatting,
-  analyzers, lockfiles, and native tooling requirements.
-- Inspect the working tree and preserve unrelated changes. Read the relevant
-  issue, source, and tests before treating a reported behavior as a defect.
-- Read [domain guidance](docs/agents/domain.md) for contracts and context pointers.
-- For dependency changes, read [dependency policy](docs/dependency-policy.md).
-  Update dependencies and portable lockfiles together; keep CI locked restores.
-- For public API or documentation changes, read
-  [documentation architecture](docs/documentation-architecture.md). Compiler XML
-  owns API contracts. Regenerate API outputs; do not edit generated regions by hand.
-- For packaging or publishing work, read [release policy](docs/releases.md).
+**Precedence.** When this file and a document disagree, this file wins and the
+document is wrong: fix the document. When a document and the code disagree, the
+code is authoritative: fix the document in the same change.
 
-## Verification
+**Direction.** A redesign around C# 15 union types is planned for a later .NET 11
+release. Until then, change existing implementation only as far as the task
+requires; do not refactor working code toward a shape the redesign will replace.
+Guardrails, tests, documentation, and tooling are always in scope.
 
-Use the commands in the development policy. For behavior changes, reproduce the
-reported case and run the relevant tests. Add regression coverage for the public
-behavior, including natural consumer syntax when overload inference is involved.
-Verify affected builds with analyzers enabled. Public API changes also require
-documentation regeneration and verification; packaging, NativeAOT, and performance
-changes require their corresponding documented checks.
+## Public repository
 
-Changes to native tooling source require regeneration of the affected committed
-Windows and Linux executables as described in the development policy. Report any
-host limitation explicitly. Do not claim completion from source tests alone when
-required generated outputs or platform checks remain outstanding.
+This repository, its issues, and its pull requests are public.
 
-In the handoff, state what changed, which checks ran and their results, and any
-remaining limitations. Keep issue completion tied to its acceptance criteria.
+- Never write private, employer, client, or personal information into code,
+  comments, examples, commit messages, issues, or pull requests. Examples use
+  generic domains (orders, receipts, users) and invented values.
+- A comment never points at something a reader cannot open: no private tickets,
+  internal documents, or other repositories' internals. State the reason instead.
+- Commits use the maintainer's configured identity. Commits carry no AI
+  co-author trailers, and pull request descriptions carry no tool-generated
+  footers.
 
-Existing allocation and timing targets are acceptance constraints. Record a
-failed candidate and investigate its cause; do not relax a target or replace a
-baseline to accept the change. New APIs need comparable controls and documented
-targets before their measurements are accepted. Disclose cold initialization,
-owned-output allocations, and unverified platforms separately from hot-path
-claims. Release readiness requires the established gates, not just passing tests.
+## Build and verify (non-negotiable)
 
-## Agent skills
+Commands: [development policy](docs/development.md). The gates, all of which must
+pass before a change is called done:
 
-Use the narrowest applicable skill available in the current session and read its
-instructions before applying it. The names below refer to optional installed
-skills, not repository scripts. If unavailable, follow the repository policies
-directly and disclose any material capability gap. Agents may recommend skills
-to install when they would materially help: name the skill and its source,
-explain the task-specific benefit and any overlap with existing skills, and
-request installation approval unless already authorized. A recommendation does
-not itself authorize installation. Explicit user instructions take precedence.
+- `dotnet build MonadicTypes.slnx -c Release` with **0 warnings and 0 errors**.
+  Warnings are errors; analyzers run during build. Confirm a clean build with
+  `--no-incremental`, because incremental builds hide warnings.
+- Tests for every affected project, on **both** target frameworks (`net10.0` and
+  `net11.0`). Running `net10.0` tests needs the .NET 10 shared runtimes beside the
+  pinned 11.0.100 SDK.
+- `dotnet format whitespace MonadicTypes.slnx --verify-no-changes --no-restore`.
+- Public API or XML documentation changed: regenerate and verify the generated
+  documentation ([documentation architecture](docs/documentation-architecture.md)).
+- Packaging, analyzer, generator, or dependency changes: the package build and
+  package-consumption checks ([release policy](docs/releases.md)).
+- NativeAOT-relevant changes: publish and run the AOT smoke applications.
 
-| Task | Skill | Boundary |
-| --- | --- | --- |
-| Assess an incoming issue | `matt-skills-curated:triage` | Validate the report and scope before prescribing a fix. |
-| Diagnose broken behavior or CI | `matt-skills-curated:diagnosing-bugs` | Establish the cause before implementation. |
-| Clarify an unresolved API decision | `matt-skills-curated:grill-me` | Use when a consequential decision needs user input, not for routine implementation choices. |
-| Record agreed terminology or architecture | `matt-skills-curated:domain-modeling` | Capture settled contracts and decisions. |
-| Implement an agreed change | `matt-skills-curated:implement` | Use a concrete issue or specification with acceptance criteria. |
-| Add behavior or fix a regression | `matt-skills-curated:tdd` | Exercise public behavior; avoid tests that only mirror implementation. |
-| Review a diff or PR | `matt-skills-curated:code-review` | Review scope, contracts, and verification evidence. |
-| Change agent instructions | `matt-skills-curated:writing-for-agents` | Keep shared instructions short and link task-specific policy. |
-| Change tracker/workflow conventions | `matt-skills-curated:setup-engineering-workflows` | Inspect existing conventions before modifying them. |
+A gate you could not run is a gate that did not pass. Say which ones you ran,
+with their output, and which you did not.
 
-Avoid stacking equivalent skills for the same purpose unless the task needs both.
-Delegation is optional; this guide does not require subagents.
+**Never** relax an analyzer rule, add `NoWarn`, or `#pragma`-suppress to make code
+compile. Fix the code. A genuine exception goes in the narrowest `.editorconfig`
+path with a comment stating the constraint that forces it.
+
+## Package boundaries
+
+The core package `MonadicTypes` depends on nothing. `Errors`, `Async`, `Effects`,
+`Collections`, `Linq`, and `Testing` depend only on core. `Diagnostics` and
+`AspNetCore` depend on `Errors`, and `AspNetCore.OpenApi` on `AspNetCore`.
+Analyzers and generators depend on no runtime package. Check each project's
+`ProjectReference` items for the current graph.
+
+- A feature belongs in the narrowest package that can carry it. Moving a
+  dependency inward (for example, ASP.NET Core types into `Errors`) is a design
+  decision, not a refactor.
+- Shipping projects use BCL and framework APIs only; a third-party runtime
+  dependency needs a measured, documented reason
+  ([dependency policy](docs/dependency-policy.md)).
+- No reflection, runtime code generation, or dynamic dispatch in shipping code.
+  `BannedSymbols.txt` bans the types; the trim and AOT analyzers catch members
+  of `Type` that it does not list. Write as if every line must survive NativeAOT
+  trimming, because it must.
+
+## Code conventions
+
+- Match the nearest existing member before inventing a shape. `.editorconfig` is
+  authoritative for style and is enforced at build.
+- Lambdas that capture nothing are `static`. Where a callback needs ambient
+  values, the API offers a caller-state overload
+  (`Map(state, static (value, state) => ...)`) so no closure is allocated; a new
+  delegate-taking operation gets one too.
+- Value wrappers are small `readonly` structs. `default(Result<T, E>)` is an
+  invalid state; `default(Option<T>)` is `None`; `Some(null)` throws.
+- Accepted success and composition paths allocate 0 B. An allocation on such a
+  path is a failure, not a trade-off.
+- Comments explain why, never what.
+- Every public member has XML documentation (`CS1591` is an error) with a
+  summary, parameters, return value, and an `<example><code>` block. Compiler
+  XML is the canonical API contract; generated reference output is never edited
+  by hand.
+
+## Evidence
+
+- **Every performance or allocation claim carries its evidence**: measured (with
+  runtime, OS, CPU where known, date, and where the run is recorded), cited, or
+  reasoned. An unlabelled claim reads as measured to the next person. Allocation
+  and timing targets are acceptance constraints: record a failed candidate and
+  investigate it; never relax a target or replace a baseline to accept a change.
+- **A claim about behaviour is executable.** "This overload is chosen", "this
+  path does not allocate", "callers cannot reach this" each come with the input
+  or test that shows it. Overload inference is proved with natural consumer
+  syntax, not explicit type arguments.
+- **A claim about a dependency's behaviour is probed**, not read from a member
+  listing: a signature shows that a member exists, never what it does.
+- **Negative-test every guard you write or rely on**: break the guarded thing,
+  watch it fail, restore it. Confirm the probe compiled (a broken build makes a
+  later `--no-build` run the previous assembly and report a pass) and that the
+  restore recompiled.
+
+## Testing
+
+- A behaviour change ships with its tests in the same change. A bug fix lands
+  with a test that fails without it.
+- Test the public behaviour, at the lowest level that exercises it fully. Avoid
+  tests that mirror the implementation.
+- Tests target both frameworks; a failure on either is a failure.
+- Analyzer and generator rules are tested in both directions: the code that must
+  report, with its exact count and location, and the code that must not.
+
+## Documentation ships with the change
+
+Documentation describes the branch it sits on. Update the README, package
+README, changelog, and policy documents in the same change as the behaviour,
+and regenerate generated output rather than editing it. Do not document
+unmerged work as if it exists.
+
+## Missing tooling
+
+If a step needs a tool, SDK, runtime, or service that is not available, stop and
+say what is missing and the command that installs it. Do not skip the step,
+substitute a weaker check, or report the work as done without it.
+
+## Repo-local skills
+
+Load the matching skill before starting the task. Each one is short and points at
+the authoritative documents. The skills use the shared `SKILL.md` format:
+
+- `.agents/skills/` is canonical. Codex reads it directly (`$skill-name` or
+  `/skills`); any other agent can read `.agents/skills/<name>/SKILL.md` as a file.
+- `.claude/skills/` is a generated mirror for Claude Code, because a symbolic link
+  checks out as a plain file on Windows. Edit only `.agents/skills/`, then run
+  `eng/sync-agent-skills.sh`; CI fails when the mirror differs.
+
+| Task | Skill |
+| --- | --- |
+| Any non-trivial change: flow and gates end to end | `working-a-change` |
+| Adding or changing a public member, overload, or package | `public-api-design` |
+| Adding or changing tests | `writing-tests` |
+| Analyzer or source-generator work, Roslyn versions | `analyzers-and-generators` |
+| Hot paths, allocations, benchmarks, performance claims | `performance` |
+| README, package READMEs, changelog, policy documents, generated docs | `writing-docs` |
+| Reviewing a diff or pull request | `deep-review` |
+| Investigating a bug, failing test, or CI failure | `diagnosing-bugs` |
+| Package, SDK, or lockfile changes | `dependency-change` |
+| Changes under `eng/`: native tools, packing, package tests | `native-tooling` |
+| Cutting a release | `cutting-a-release` |
+| Writing or editing a skill | `skill-creator` |
+
+General-purpose skills installed in a session (triage, planning, and so on) may
+be used alongside these; where they conflict with this file, this file wins.
 
 ### Issue tracker
 
-Use GitHub issues and pull requests for `czernous/monadic-types-dotnet`.
-See [issue-tracker conventions](docs/agents/issue-tracker.md).
+Use GitHub issues and pull requests for `czernous/monadic-types-dotnet`. See
+[issue-tracker conventions](docs/agents/issue-tracker.md). Reading an issue
+authorizes reading, not commenting, relabelling, closing, merging, or publishing.
 
-### Domain docs
+### Domain
 
-Use one shared domain context across the solution's feature packages.
-See [domain documentation rules](docs/agents/domain.md).
+One shared domain context covers every package. See
+[domain documentation rules](docs/agents/domain.md) for the distinctions that
+must be preserved.
 
-Maintain this file as the canonical repository agent entry point; do not add a
-second parallel `CLAUDE.md` instruction file.
+## Known gotchas
+
+These were learned the hard way. Do not rediscover them.
+
+- **Analyzers and generators are built twice.** A component compiled against a
+  newer Roslyn than the consumer's compiler is refused (`CS9057`), so each is
+  built against the Roslyn the oldest supported SDK band ships (5.0) and the
+  latest (5.12), and packed under `analyzers/dotnet/roslyn<version>/cs`. Never
+  raise the baseline `Microsoft.CodeAnalysis.CSharp` without moving the oldest
+  supported SDK. See [compatibility](docs/compatibility.md).
+- **Microsoft.OpenApi differs per target framework.** ASP.NET Core 10 uses
+  Microsoft.OpenApi 2.x and ASP.NET Core 11 requires 3.x. An assembly compiled
+  against 2.x throws `MissingMethodException` on .NET 11, so these packages are
+  versioned per framework in `Directory.Packages.props`. Never collapse them.
+- **`Option<T> == null` depends on `T`.** For a reference `T`, `null` converts to
+  `None` and the comparison tests absence. For a value `T`, the operator lifts and
+  a present option never equals null. Write `IsNone` or `IsSome`; analyzer
+  `MT0001` reports the comparison.
+- **Lockfiles are portable.** A runtime-identifier restore must disable lockfile
+  writing, or host-specific targets leak into committed locks. Update the SDK
+  and lockfiles together; CI restores in locked mode.
+- **A full `dotnet format` pass is not the gate.** Design-time formatting does not
+  run the source-generator attribute injection the consumer tests rely on, so
+  only the whitespace pass is verified; the build enforces style.
+- **Benchmark families live in separate executables** so a new reference cannot
+  change the NativeAOT code layout of an accepted baseline. Do not add references
+  to the primitive benchmark project to host a new benchmark.
+- **The committed tool executables under `eng/tools` are generated.** Change the
+  source and regenerate both the Windows and Linux binaries as
+  [development policy](docs/development.md) describes; never edit or hand-copy
+  them.
+- **Files use LF line endings.** Scripts written on Windows (Python in
+  particular) produce CRLF; `.gitattributes` normalizes tracked files, but a
+  generated script fed to a shell is not.
+
+Codex and most agents read this file directly. Claude Code reads `CLAUDE.md`,
+which only imports this file. Keep this file as the single canonical instruction
+entry point; do not add instructions to `CLAUDE.md`.
