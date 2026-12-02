@@ -87,7 +87,9 @@ jobs:
           cache: true
           cache-dependency-path: '**/packages.lock.json'
       - name: Verify portable shipping lock files
-        run: eng/tools/linux-x64/mt-verify-locks
+        run: |
+          eng/build-tools.sh mt-verify-locks mt-pack mt-test-packages
+          dotnet artifacts/tools/mt-verify-locks/mt-verify-locks.dll
       - name: Validate release tag
         id: version
         shell: bash
@@ -127,9 +129,9 @@ jobs:
       - name: Test
         run: dotnet test MonadicTypes.slnx -c Release --no-build --no-restore
       - name: Pack and inspect
-        run: eng/tools/linux-x64/mt-pack ${{ steps.version.outputs.version }}
+        run: dotnet artifacts/tools/mt-pack/mt-pack.dll ${{ steps.version.outputs.version }}
       - name: Consume packages under NativeAOT
-        run: eng/tools/linux-x64/mt-test-packages ${{ steps.version.outputs.version }} linux-x64
+        run: dotnet artifacts/tools/mt-test-packages/mt-test-packages.dll ${{ steps.version.outputs.version }} linux-x64
       - name: Attest package provenance
         uses: actions/attest-build-provenance@v4
         with:
