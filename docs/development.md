@@ -114,6 +114,28 @@ dotnet publish eng\MonadicTypes.AffectedProjects.Tool\MonadicTypes.AffectedProje
 The same project accepts `linux-x64` when run on Linux. Replace the project path
 to rebuild `mt-docs`, `mt-pack`, `mt-test-packages`, or `mt-verify-locks`.
 
+## Mutation Testing
+
+Mutation testing checks whether tests assert behaviour rather than merely execute
+it. Stryker.NET, pinned in `.config/dotnet-tools.json`, changes the library (an
+operator, a condition, a removed statement) and expects a test to fail. A
+surviving mutant is a missing assertion; a `NoCoverage` mutant is code no test
+reaches.
+
+It is manual and on demand, never a pull request gate. Run it when adding or
+changing tests for a package, scoped to the file you changed:
+
+```bash
+eng/run-mutation-tests.sh MonadicTypes -m "**/Option.cs"
+```
+
+Always use the script. It runs Stryker from the package's test project, because
+started from the repository root Stryker finds `MonadicTypes.slnx`, switches to
+solution mode and ignores the requested scope. Reports land in
+`tests/<package>.Tests/StrykerOutput/` (git-ignored). Read the statuses of the
+mutants in the file you changed in the JSON report, not the headline score, and
+kill a survivor with a real assertion; never by excluding the mutation.
+
 ## Formatting
 
 EditorConfig is authoritative for Rider, Visual Studio, the .NET CLI, and other
