@@ -1,4 +1,5 @@
 using System.IO.Compression;
+using System.Text;
 
 namespace MonadicTypes.Tooling.Tests;
 
@@ -56,12 +57,52 @@ public sealed class PackageVerificationTests : IDisposable
             0,
             Pack.VerifyPackage(Package([.. AnalyzerAssets, stray]), "MonadicTypes.NET.Analyzers"));
 
+    [Theory]
+    [InlineData("MonadicTypes.NET.Async", "MonadicTypes.NET")]
+    [InlineData("MonadicTypes.NET.Diagnostics", "MonadicTypes.NET.Errors")]
+    [InlineData("MonadicTypes.NET.AspNetCore.OpenApi", "MonadicTypes.NET.AspNetCore", "Microsoft.AspNetCore.OpenApi", "Microsoft.OpenApi")]
+    public void AllowedDependenciesPass(string packageId, params string[] dependencies) =>
+        Assert.Null(Pack.FindUnlistedDependency(Nuspec(dependencies), packageId));
+
+    [Theory]
+    [InlineData("MonadicTypes.NET", "MonadicTypes.NET.Errors")]
+    [InlineData("MonadicTypes.NET.Async", "MonadicTypes.NET.Errors")]
+    [InlineData("MonadicTypes.NET.Errors", "Microsoft.Extensions.Logging")]
+    [InlineData("MonadicTypes.NET.AspNetCore", "MonadicTypes.NET.Async")]
+    [InlineData("MonadicTypes.NET.Analyzers", "MonadicTypes.NET")]
+    [InlineData("MonadicTypes.NET.Generators", "Microsoft.CodeAnalysis.CSharp")]
+    public void RejectsAnUnlistedDependency(string packageId, string dependency) =>
+        Assert.Equal(dependency, Pack.FindUnlistedDependency(Nuspec([dependency]), packageId));
+
+    [Fact]
+    public void ARuntimePackageWithAnUnlistedDependencyFails() =>
+        Assert.NotEqual(
+            0,
+            Pack.VerifyPackage(Package(RuntimeAssets, "MonadicTypes.NET", ["MonadicTypes.NET.Errors"]), "MonadicTypes.NET"));
+
+    [Fact]
+    public void APackageWithoutANuspecFails() =>
+        Assert.NotEqual(0, Pack.VerifyPackage(Package(RuntimeAssets, nuspecId: null, []), "MonadicTypes.NET"));
+
     public void Dispose() => Directory.Delete(_root, recursive: true);
+
+    // Two groups, as pack writes one per target framework, so a dependency in the second group is read too.
+    private static byte[] Nuspec(string[] dependencies)
+    {
+        string group = string.Concat(dependencies.Select(static id => $"<dependency id=\"{id}\" version=\"1.0.0\" exclude=\"Build,Analyzers\" />"));
+        return Encoding.UTF8.GetBytes(
+            "<?xml version=\"1.0\" encoding=\"utf-8\"?><package><metadata><id>Fixture</id><dependencies>" +
+            $"<group targetFramework=\"net10.0\" /><group targetFramework=\"net11.0\">{group}</group>" +
+            "</dependencies><frameworkReferences><group targetFramework=\"net10.0\">" +
+            "<frameworkReference name=\"Microsoft.AspNetCore.App\" /></group></frameworkReferences></metadata></package>");
+    }
 
     private static string[] Without(string[] entries, string excluded) =>
         [.. entries.Where(entry => !string.Equals(entry, excluded, StringComparison.Ordinal))];
 
-    private string Package(string[] entries)
+    private string Package(string[] entries) => Package(entries, InferPackageId(entries), []);
+
+    private string Package(string[] entries, string? nuspecId, string[] dependencies)
     {
         string path = Path.Combine(_root, $"{Guid.NewGuid():N}.nupkg");
         using ZipArchive archive = ZipFile.Open(path, ZipArchiveMode.Create);
@@ -70,6 +111,17 @@ public sealed class PackageVerificationTests : IDisposable
             _ = archive.CreateEntry(entry);
         }
 
+        if (nuspecId is not null)
+        {
+            using Stream nuspec = archive.CreateEntry($"{nuspecId}.nuspec").Open();
+            nuspec.Write(Nuspec(dependencies));
+        }
+
         return path;
     }
+
+    private static string InferPackageId(string[] entries) =>
+        entries.Any(static entry => entry.Contains("MonadicTypes.Analyzers", StringComparison.Ordinal))
+            ? "MonadicTypes.NET.Analyzers"
+            : "MonadicTypes.NET";
 }

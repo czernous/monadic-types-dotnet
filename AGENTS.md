@@ -87,8 +87,10 @@ path with a comment stating the constraint that forces it.
 The core package `MonadicTypes` depends on nothing. `Errors`, `Async`, `Effects`,
 `Collections`, `Linq`, and `Testing` depend only on core. `Diagnostics` and
 `AspNetCore` depend on `Errors`, and `AspNetCore.OpenApi` on `AspNetCore`.
-Analyzers and generators depend on no runtime package. Check each project's
-`ProjectReference` items for the current graph.
+Analyzers and generators depend on no runtime package. Two checks enforce it:
+`PackageBoundaryTests` reads each runtime assembly's compiled references against
+`PackageBoundaries`, and `mt-pack` refuses a package whose nuspec names a
+dependency its boundary does not allow. A new dependency changes both lists.
 
 - A feature belongs in the narrowest package that can carry it. Moving a
   dependency inward (for example, ASP.NET Core types into `Errors`) is a design
