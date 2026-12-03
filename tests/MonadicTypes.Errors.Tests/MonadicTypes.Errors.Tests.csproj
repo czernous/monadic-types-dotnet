@@ -2,6 +2,8 @@
   <PropertyGroup>
     <IsPackable>false</IsPackable>
     <IsAotCompatible>false</IsAotCompatible>
+    <!-- These suites share the MonadicTypes.Tests namespace with the core test suite. -->
+    <RootNamespace>MonadicTypes.Tests</RootNamespace>
   </PropertyGroup>
   <ItemGroup>
     <ProjectReference Include="..\..\src\MonadicTypes.Errors\MonadicTypes.Errors.csproj" />

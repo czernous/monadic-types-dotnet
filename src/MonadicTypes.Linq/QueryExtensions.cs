@@ -8,12 +8,26 @@ public static class QueryExtensions
     extension<T, TError>(in Result<T, TError> source) where TError : notnull
     {
         /// <summary>Projects a successful result; this is query syntax's map operation.</summary>
-        /// <example><code>Result&lt;int, LoadError&gt; id = from user in result select user.Id;</code></example>
+        /// <example>
+        /// <code language="csharp">
+        /// Result&lt;int, LoadError&gt; id = from user in result select user.Id;
+        /// </code>
+        /// </example>
+        /// <typeparam name="TResult">Mapped success type.</typeparam>
+        /// <param name="selector">Projection invoked only for success.</param>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public Result<TResult, TError> Select<TResult>(Func<T, TResult> selector) => source.Map(selector);
 
         /// <summary>Binds and projects successful results for multi-from query expressions.</summary>
-        /// <example><code>Result&lt;Invoice, LoadError&gt; invoice = from user in userResult from account in LoadAccount(user) select new Invoice(user, account);</code></example>
+        /// <example>
+        /// <code language="csharp">
+        /// Result&lt;Invoice, LoadError&gt; invoice = from user in userResult from account in LoadAccount(user) select new Invoice(user, account);
+        /// </code>
+        /// </example>
+        /// <typeparam name="TIntermediate">Success type produced by <paramref name="bind"/>.</typeparam>
+        /// <typeparam name="TResult">Projected success type.</typeparam>
+        /// <param name="bind">Continuation invoked only for success.</param>
+        /// <param name="project">Projection of the source and intermediate values, invoked only when both succeed.</param>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public Result<TResult, TError> SelectMany<TIntermediate, TResult>(
             Func<T, Result<TIntermediate, TError>> bind,
@@ -35,10 +49,16 @@ public static class QueryExtensions
     extension<T>(in Option<T> source)
     {
         /// <summary>Projects a present option; this is query syntax's map operation.</summary>
+        /// <typeparam name="TResult">Mapped value type.</typeparam>
+        /// <param name="selector">Projection invoked only for <c language="csharp">Some</c>.</param>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public Option<TResult> Select<TResult>(Func<T, TResult> selector) => source.Map(selector);
 
         /// <summary>Binds and projects present options for multi-from query expressions.</summary>
+        /// <typeparam name="TIntermediate">Value type produced by <paramref name="bind"/>.</typeparam>
+        /// <typeparam name="TResult">Projected value type.</typeparam>
+        /// <param name="bind">Continuation invoked only for <c language="csharp">Some</c>.</param>
+        /// <param name="project">Projection of the source and intermediate values, invoked only when both are present.</param>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public Option<TResult> SelectMany<TIntermediate, TResult>(
             Func<T, Option<TIntermediate>> bind,
@@ -57,7 +77,12 @@ public static class QueryExtensions
         }
 
         /// <summary>Keeps a present option only when its predicate succeeds.</summary>
-        /// <example><code>Option&lt;User&gt; active = from user in option where user.IsActive select user;</code></example>
+        /// <example>
+        /// <code language="csharp">
+        /// Option&lt;User&gt; active = from user in option where user.IsActive select user;
+        /// </code>
+        /// </example>
+        /// <param name="predicate">Predicate invoked only for a present value.</param>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public Option<T> Where(Func<T, bool> predicate) => source.Filter(predicate);
     }

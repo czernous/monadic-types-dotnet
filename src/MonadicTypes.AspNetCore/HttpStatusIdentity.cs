@@ -1,7 +1,9 @@
 namespace MonadicTypes.AspNetCore;
 
-// HTTP status identity is deliberately kept at the ASP.NET boundary. ErrorType
-// remains a domain category and does not become a protocol registry.
+/// <summary>
+/// HTTP status identity is deliberately kept at the ASP.NET boundary. ErrorType
+/// remains a domain category and does not become a protocol registry.
+/// </summary>
 internal static class HttpStatusIdentity
 {
     private const string TypePrefix = "urn:problem-type:http-";
@@ -48,22 +50,24 @@ internal static class HttpStatusIdentity
         508 => "Loop Detected",
         510 => "Not Extended",
         511 => "Network Authentication Required",
-        _ => "HTTP error"
+        _ => "HTTP error",
     };
 
     internal static string GetTypeUri(int statusCode) => HttpStatusTypeUris.Get(statusCode);
 
-    // The bounded array is initialized only when an HTTP identity is requested.
-    // Each URI is then created independently so an application pays only for
-    // statuses it actually emits.
+    /// <summary>
+    /// The bounded array is initialized only when an HTTP identity is requested.
+    /// Each URI is then created independently so an application pays only for
+    /// statuses it actually emits.
+    /// </summary>
     private static class HttpStatusTypeUris
     {
         private static readonly string?[] Values = new string[200];
 
-        // Prevent beforefieldinit from moving cache initialization onto the
-        // category-only path. HTTP-specific responses own this cold cost.
         static HttpStatusTypeUris()
         {
+            // Prevent beforefieldinit from moving cache initialization onto the
+            // category-only path. HTTP-specific responses own this cold cost.
         }
 
         internal static string Get(int statusCode)
@@ -79,7 +83,7 @@ internal static class HttpStatusIdentity
             {
                 TypePrefix.AsSpan().CopyTo(destination);
                 destination[^3] = (char)('0' + (value / 100));
-                destination[^2] = (char)('0' + ((value / 10) % 10));
+                destination[^2] = (char)('0' + (value / 10 % 10));
                 destination[^1] = (char)('0' + (value % 10));
             });
             return Interlocked.CompareExchange(ref location, created, comparand: null) ?? created;

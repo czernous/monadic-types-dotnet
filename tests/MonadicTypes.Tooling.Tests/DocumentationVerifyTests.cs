@@ -58,7 +58,7 @@ public sealed class DocumentationVerifyTests : IDisposable
     {
         string path = Write("README.md", "# Package\n\n<!-- BEGIN GENERATED API INDEX -->\nno end marker\n");
 
-        Assert.Throws<InvalidDataException>(
+        _ = Assert.Throws<InvalidDataException>(
             () => DocumentationTool.UpdateReadme(path, Index, model: null, write: false));
     }
 

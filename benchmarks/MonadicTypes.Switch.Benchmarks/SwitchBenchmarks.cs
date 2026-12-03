@@ -1,3 +1,4 @@
+using System.Diagnostics.CodeAnalysis;
 using BenchmarkDotNet.Attributes;
 using BenchmarkDotNet.Jobs;
 using MonadicTypes;
@@ -11,6 +12,7 @@ namespace Benchmarks;
     iterationCount: 10,
     invocationCount: 100_000_000)]
 [MemoryDiagnoser]
+[SuppressMessage("Maintainability", "CA1515:Consider making public types internal", Justification = "BenchmarkDotNet discovers and generates code only for public benchmark types and the public types their benchmark methods return.")]
 public class SwitchBenchmarks
 {
     private Result<int, BenchmarkError> _successful;
@@ -62,5 +64,5 @@ public class SwitchBenchmarks
         return _sink;
     }
 
-    public readonly record struct BenchmarkError(int Code);
+    internal readonly record struct BenchmarkError(int Code);
 }

@@ -1,3 +1,4 @@
+using System.Diagnostics.CodeAnalysis;
 namespace MonadicTypes.Tooling.Tests;
 
 public sealed class PackParserTests
@@ -55,6 +56,7 @@ public sealed class PackParserTests
         Assert.False(Pack.ContainsAnalyzersIgnoreCase(System.Text.Encoding.ASCII.GetBytes(value)));
 
     [Fact]
+    [SuppressMessage("Usage", "MA0136:Raw String contains an implicit end of line character", Justification = ".gitattributes checks every source file out with LF endings, so the test source and its expected positions are identical on every machine.")]
     public void OpenApiExclusionRequiresEveryFrameworkGroupToExcludeAnalyzers()
     {
         const string BothGroups = """
@@ -73,6 +75,7 @@ public sealed class PackParserTests
     }
 
     [Fact]
+    [SuppressMessage("Usage", "MA0136:Raw String contains an implicit end of line character", Justification = ".gitattributes checks every source file out with LF endings, so the test source and its expected positions are identical on every machine.")]
     public void OpenApiExclusionRejectsAGroupThatKeepsAnalyzers()
     {
         const string OneGroupMissing = """

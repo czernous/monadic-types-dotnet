@@ -1,5 +1,4 @@
 using System.Collections.Immutable;
-using System;
 using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CSharp;
 using Microsoft.CodeAnalysis.CSharp.Syntax;
@@ -7,7 +6,7 @@ using Microsoft.CodeAnalysis.Diagnostics;
 
 namespace MonadicTypes.Analyzers;
 
-/// <summary>Reports null comparisons whose operands are <c>Option&lt;T&gt;</c> values.</summary>
+/// <summary>Reports null comparisons whose operands are <c language="csharp">Option&lt;T&gt;</c> values.</summary>
 [DiagnosticAnalyzer(LanguageNames.CSharp)]
 public sealed class OptionNullComparisonAnalyzer : DiagnosticAnalyzer
 {
@@ -29,6 +28,11 @@ public sealed class OptionNullComparisonAnalyzer : DiagnosticAnalyzer
     /// <inheritdoc />
     public override void Initialize(AnalysisContext context)
     {
+        if (context is null)
+        {
+            throw new ArgumentNullException(nameof(context));
+        }
+
         context.ConfigureGeneratedCodeAnalysis(GeneratedCodeAnalysisFlags.None);
         context.EnableConcurrentExecution();
         context.RegisterSyntaxNodeAction(AnalyzeComparison, SyntaxKind.EqualsExpression);
@@ -38,9 +42,12 @@ public sealed class OptionNullComparisonAnalyzer : DiagnosticAnalyzer
     private static void AnalyzeComparison(SyntaxNodeAnalysisContext context)
     {
         var comparison = (BinaryExpressionSyntax)context.Node;
-        ExpressionSyntax? optionOperand = IsNull(comparison.Left)
-            ? comparison.Right
-            : IsNull(comparison.Right) ? comparison.Left : null;
+        ExpressionSyntax? optionOperand = (IsNull(comparison.Left), IsNull(comparison.Right)) switch
+        {
+            (true, _) => comparison.Right,
+            (false, true) => comparison.Left,
+            _ => null,
+        };
 
         if (optionOperand is null
             || !IsOption(context.SemanticModel.GetTypeInfo(optionOperand, context.CancellationToken).Type))

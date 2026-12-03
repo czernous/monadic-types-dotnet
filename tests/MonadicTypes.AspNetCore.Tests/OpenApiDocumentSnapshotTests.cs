@@ -1,7 +1,6 @@
 using System.Text.Json;
 using System.Text.Json.Nodes;
 using Microsoft.AspNetCore.Builder;
-using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.TestHost;
 using Microsoft.Extensions.DependencyInjection;
@@ -82,33 +81,34 @@ public sealed class OpenApiDocumentSnapshotTests
         {
             ApplicationName = typeof(OpenApiDocumentSnapshotTests).Assembly.GetName().Name,
         });
-        builder.WebHost.UseTestServer();
-        builder.Services.AddErrorCatalogOpenApi();
-        builder.Services.AddControllers().AddApplicationPart(typeof(OpenApiCompatibilityController).Assembly);
+        _ = builder.WebHost.UseTestServer();
+        _ = builder.Services.AddErrorCatalogOpenApi();
+        _ = builder.Services.AddControllers().AddApplicationPart(typeof(OpenApiCompatibilityController).Assembly);
         await using WebApplication app = builder.Build();
-        app.MapOpenApi();
-        app.MapGet("/catalog/{id:int}", static (int id) => TypedResults.Ok(id))
+        _ = app.MapOpenApi();
+        _ = app.MapGet("/catalog/{id:int}", static (int id) => TypedResults.Ok(id))
             .ProducesErrorCatalog(
                 new(ErrorType.NotFound, "ITEM_NOT_FOUND", "The item was not found."),
                 new(ErrorType.Conflict, "ITEM_CONFLICT", "The item conflicts with existing state."),
                 new(ErrorType.Validation, "ITEM_INVALID", "The item is invalid."));
-        app.MapGet("/explicit", static () => ErrorProblemDetails.ToHttpResult(
+        _ = app.MapGet("/explicit", static () => ErrorProblemDetails.ToHttpResult(
                 Error.Conflict("STALE", "Reload the resource."), 412))
             .ProducesErrorCatalog(
                 new(ErrorType.Conflict, "STALE", "Reload the resource.", 412),
                 new(ErrorType.Conflict, "PRECONDITION_REQUIRED", "Supply If-Match.", 428));
-        app.MapGet("/custom", static () => TypedResults.Ok(1))
+        _ = app.MapGet("/custom", static () => TypedResults.Ok(1))
             .ProducesErrorCatalog(new ErrorCatalogEntry(ErrorType.Custom, "CUSTOM_FAILURE", "A custom failure."));
-        app.MapGet("/attributes", static () => TypedResults.Ok(1))
+        _ = app.MapGet("/attributes", static () => TypedResults.Ok(1))
             .WithMetadata(
                 new ProducesErrorCatalogAttribute(ErrorType.Unauthorized, "SIGN_IN", "Sign in first."),
                 new ProducesErrorCatalogAttribute(ErrorType.Forbidden, "NOT_ALLOWED", "Not allowed."));
-        app.MapGet("/uncatalogued", static () => TypedResults.Ok(1))
+        _ = app.MapGet("/uncatalogued", static () => TypedResults.Ok(1))
             .ProducesErrors(ErrorType.NotFound);
-        app.MapControllers();
+        _ = app.MapControllers();
         await app.StartAsync(TestContext.Current.CancellationToken);
 
-        string document = await app.GetTestClient().GetStringAsync("/openapi/v1.json", TestContext.Current.CancellationToken);
+        using HttpClient client = app.GetTestClient();
+        string document = await client.GetStringAsync(new Uri("/openapi/v1.json", UriKind.Relative), TestContext.Current.CancellationToken);
         return JsonNode.Parse(document)!;
     }
 }

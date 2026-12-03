@@ -1,3 +1,4 @@
+using System.Diagnostics.CodeAnalysis;
 using System.Diagnostics.Metrics;
 using System.Runtime.CompilerServices;
 using BenchmarkDotNet.Attributes;
@@ -13,6 +14,7 @@ namespace Benchmarks;
     iterationCount: 10,
     invocationCount: 100_000_000)]
 [MemoryDiagnoser]
+[SuppressMessage("Maintainability", "CA1515:Consider making public types internal", Justification = "BenchmarkDotNet discovers and generates code only for public benchmark types and the public types their benchmark methods return.")]
 public class PrimitiveBenchmarks
 {
     private Result<int, BenchmarkError> _successful;
@@ -117,6 +119,7 @@ public class PrimitiveBenchmarks
         _successful.Match<int, IncrementCallable, ErrorCodeCallable>(default, default);
 
     [Benchmark]
+    [SuppressMessage("Security Hotspot", "S6640:Using unsafe code blocks is security-sensitive", Justification = "The function-pointer benchmark measures the unmanaged call path the library is compared against; the unsafe block is the measured subject.")]
     public unsafe Result<int, BenchmarkError> FunctionPointerMap() =>
         MapWithPointer(_successful, &Transform);
 
@@ -134,7 +137,7 @@ public class PrimitiveBenchmarks
     public string ReadErrorCode() => _error.Code;
 
     [Benchmark]
-    public void RecordErrorWithoutActivity() => ErrorTelemetry.Record(null, _error);
+    public void RecordErrorWithoutActivity() => ErrorTelemetry.Record(activity: null, _error);
 
     [Benchmark]
     public void RecordErrorWithoutMetricsListener() => _errorMetrics.Record(_error);
@@ -143,7 +146,7 @@ public class PrimitiveBenchmarks
     public bool FormatErrorToSpan()
     {
         Span<char> destination = stackalloc char[64];
-        return _error.TryFormat(destination, out _, default, null);
+        return _error.TryFormat(destination, out _, default, provider: null);
     }
 
     private static int Transform(int value) => value + 1;
@@ -159,6 +162,8 @@ public class PrimitiveBenchmarks
         LegacyValueResult<int, BenchmarkError>.Success(value + 1);
 
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
+    [SuppressMessage("Security Hotspot", "S6640:Using unsafe code blocks is security-sensitive", Justification = "The function-pointer benchmark measures the unmanaged call path the library is compared against; the unsafe block is the measured subject.")]
+    [SuppressMessage("Style", "IDE0046:Convert to conditional expression", Justification = "The legacy shape is a same-job control measured as written; adding a guard or an arm would change the baseline it is compared against (benchmarks/baseline.md).")]
     private static unsafe Result<int, BenchmarkError> MapWithPointer(
         in Result<int, BenchmarkError> result,
         delegate* managed<int, int> map)
@@ -171,28 +176,34 @@ public class PrimitiveBenchmarks
         return Result<int, BenchmarkError>.Fail(result.Error);
     }
 
+    [SuppressMessage("Design", "CA1034:Nested types should not be visible", Justification = "BenchmarkDotNet requires public benchmark methods, and their results carry this type, so it must be public; nesting keeps each benchmark family self-contained in one executable.")]
+    [SuppressMessage("Maintainability", "CA1515:Consider making public types internal", Justification = "BenchmarkDotNet discovers and generates code only for public benchmark types and the public types their benchmark methods return.")]
     public readonly record struct BenchmarkError(int Code);
 
-    public readonly struct IncrementCallable : IValueFunction<int, int>
+    internal readonly struct IncrementCallable : IValueFunction<int, int>
     {
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public int Invoke(int value) => value + 1;
     }
 
-    public readonly struct IncrementResultCallable : IValueFunction<int, Result<int, BenchmarkError>>
+    internal readonly struct IncrementResultCallable : IValueFunction<int, Result<int, BenchmarkError>>
     {
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public Result<int, BenchmarkError> Invoke(int value) =>
             Result<int, BenchmarkError>.Ok(value + 1);
     }
 
-    public readonly struct ErrorCodeCallable : IValueFunction<BenchmarkError, int>
+    internal readonly struct ErrorCodeCallable : IValueFunction<BenchmarkError, int>
     {
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        public int Invoke(BenchmarkError error) => error.Code;
+        public int Invoke(BenchmarkError value) => value.Code;
     }
 
-    // Compact unmanaged comparison shape used as a same-job control.
+    /// <summary>Compact unmanaged comparison shape used as a same-job control.</summary>
+    /// <typeparam name="T">Success value type.</typeparam>
+    /// <typeparam name="TError">Error value type.</typeparam>
+    [SuppressMessage("Design", "CA1034:Nested types should not be visible", Justification = "BenchmarkDotNet requires public benchmark methods, and their results carry this type, so it must be public; nesting keeps each benchmark family self-contained in one executable.")]
+    [SuppressMessage("Maintainability", "CA1515:Consider making public types internal", Justification = "BenchmarkDotNet discovers and generates code only for public benchmark types and the public types their benchmark methods return.")]
     public readonly record struct LegacyValueResult<T, TError>
         where T : unmanaged
         where TError : unmanaged
@@ -218,26 +229,32 @@ public class PrimitiveBenchmarks
             new(LegacyState.Failure, default, error);
 
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
+        [SuppressMessage("Design", "CA1062:Validate arguments of public methods", Justification = "The legacy shape is a same-job control measured as written; adding a guard or an arm would change the baseline it is compared against (benchmarks/baseline.md).")]
+        [SuppressMessage("Style", "IDE0072:Add missing cases to switch expression", Justification = "The legacy shape is a same-job control measured as written; adding a guard or an arm would change the baseline it is compared against (benchmarks/baseline.md).")]
         public TResult Match<TResult>(Func<T, TResult> success, Func<TError, TResult> failure) => Kind switch
         {
             LegacyState.Success => success(_value),
             LegacyState.Failure => failure(_error),
-            _ => throw new InvalidOperationException("Result is uninitialized.")
+            _ => throw new InvalidOperationException("Result is uninitialized."),
         };
 
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
+        [SuppressMessage("Design", "CA1062:Validate arguments of public methods", Justification = "The legacy shape is a same-job control measured as written; adding a guard or an arm would change the baseline it is compared against (benchmarks/baseline.md).")]
         public LegacyValueResult<T, TError> Map(Func<T, T> map) =>
             Kind == LegacyState.Success ? Success(map(_value)) : this;
 
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
+        [SuppressMessage("Design", "CA1062:Validate arguments of public methods", Justification = "The legacy shape is a same-job control measured as written; adding a guard or an arm would change the baseline it is compared against (benchmarks/baseline.md).")]
         public LegacyValueResult<T, TError> Bind(Func<T, LegacyValueResult<T, TError>> bind) =>
             Kind == LegacyState.Success ? bind(_value) : this;
     }
 
+    [SuppressMessage("Design", "CA1034:Nested types should not be visible", Justification = "BenchmarkDotNet requires public benchmark methods, and their results carry this type, so it must be public; nesting keeps each benchmark family self-contained in one executable.")]
+    [SuppressMessage("Maintainability", "CA1515:Consider making public types internal", Justification = "BenchmarkDotNet discovers and generates code only for public benchmark types and the public types their benchmark methods return.")]
     public enum LegacyState
     {
-        Uninitialized,
-        Success,
-        Failure
+        Uninitialized = 0,
+        Success = 1,
+        Failure = 2,
     }
 }

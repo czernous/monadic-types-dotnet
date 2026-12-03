@@ -5,6 +5,8 @@
     <Description>Optional Activity and Meter instrumentation for structured MonadicTypes.NET errors.</Description>
     <GenerateDocumentationFile>true</GenerateDocumentationFile>
     <WarningsAsErrors>$(WarningsAsErrors);CS1591</WarningsAsErrors>
+    <!-- The instrumentation types extend the core error vocabulary in the root MonadicTypes namespace. -->
+    <RootNamespace>MonadicTypes</RootNamespace>
   </PropertyGroup>
   <ItemGroup>
     <ProjectReference Include="..\MonadicTypes.Errors\MonadicTypes.Errors.csproj" />

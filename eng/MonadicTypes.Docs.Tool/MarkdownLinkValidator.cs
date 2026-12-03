@@ -17,12 +17,11 @@ internal static class MarkdownLinkValidator
             return;
         }
 
-        foreach (string path in Directory.EnumerateFiles(docs, "*.md", SearchOption.AllDirectories))
+        string excluded = Path.DirectorySeparatorChar + "superpowers" + Path.DirectorySeparatorChar;
+        foreach (string path in Directory.EnumerateFiles(docs, "*.md", SearchOption.AllDirectories)
+                     .Where(path => !path.Contains(excluded, StringComparison.Ordinal)))
         {
-            if (!path.Contains(Path.DirectorySeparatorChar + "superpowers" + Path.DirectorySeparatorChar, StringComparison.Ordinal))
-            {
-                ValidateFile(path, fullRoot, repositoryUrl, anchors);
-            }
+            ValidateFile(path, fullRoot, repositoryUrl, anchors);
         }
     }
 
@@ -44,8 +43,7 @@ internal static class MarkdownLinkValidator
         string? repositoryUrl,
         Dictionary<string, HashSet<string>> anchors)
     {
-        string content = File.ReadAllText(sourcePath);
-        ReadOnlySpan<char> document = content;
+        ReadOnlySpan<char> document = File.ReadAllText(sourcePath);
         bool fenced = false;
         foreach (Range range in document.Split('\n'))
         {
@@ -126,15 +124,14 @@ internal static class MarkdownLinkValidator
             fragment = fragmentSeparator < 0 ? [] : target[(fragmentSeparator + 1)..];
         }
 
+        string targetDirectory = repositoryTarget ? root : Path.GetDirectoryName(sourcePath)!;
         string targetPath = relative.IsEmpty
             ? sourcePath
-            : Path.GetFullPath(Path.Combine(
-                repositoryTarget ? root : Path.GetDirectoryName(sourcePath)!,
-                NormalizePath(relative)));
+            : Path.GetFullPath(Path.Combine(targetDirectory, NormalizePath(relative)));
         if (!IsWithinRoot(targetPath, root) || !File.Exists(targetPath))
         {
             throw new InvalidDataException(
-                $"Local Markdown link target does not exist: {Relative(root, sourcePath)} -> {target.ToString()}.");
+                $"Local Markdown link target does not exist: {Relative(root, sourcePath)} -> {target}.");
         }
 
         if (fragment.IsEmpty)
@@ -146,7 +143,7 @@ internal static class MarkdownLinkValidator
         if (!targetAnchors.GetAlternateLookup<ReadOnlySpan<char>>().Contains(fragment))
         {
             throw new InvalidDataException(
-                $"Local Markdown fragment does not exist: {Relative(root, sourcePath)} -> {target.ToString()}.");
+                $"Local Markdown fragment does not exist: {Relative(root, sourcePath)} -> {target}.");
         }
     }
 
@@ -208,8 +205,7 @@ internal static class MarkdownLinkValidator
         }
 
         anchors = new HashSet<string>(StringComparer.Ordinal);
-        string content = File.ReadAllText(path);
-        ReadOnlySpan<char> document = content;
+        ReadOnlySpan<char> document = File.ReadAllText(path);
         foreach (Range range in document.Split('\n'))
         {
             ReadOnlySpan<char> line = document[range].TrimEnd('\r');
@@ -275,15 +271,15 @@ internal static class MarkdownLinkValidator
         ['h' or 'H', 't' or 'T', 't' or 'T', 'p' or 'P', ':', ..] => true,
         ['h' or 'H', 't' or 'T', 't' or 'T', 'p' or 'P', 's' or 'S', ':', ..] => true,
         ['m' or 'M', 'a' or 'A', 'i' or 'I', 'l' or 'L', 't' or 'T', 'o' or 'O', ':', ..] => true,
-        _ => false
+        _ => false,
     };
 
     private static string NormalizePath(ReadOnlySpan<char> path)
     {
-        char[]? rented = null;
-        Span<char> buffer = path.Length <= 256
+        char[]? rented = path.Length <= 256 ? null : ArrayPool<char>.Shared.Rent(path.Length);
+        Span<char> buffer = rented is null
             ? stackalloc char[path.Length]
-            : (rented = ArrayPool<char>.Shared.Rent(path.Length));
+            : rented.AsSpan();
         try
         {
             for (int index = 0; index < path.Length; index++)

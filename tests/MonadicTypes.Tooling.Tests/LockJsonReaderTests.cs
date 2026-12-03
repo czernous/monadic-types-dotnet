@@ -1,5 +1,4 @@
 using System.Text;
-using MonadicTypes.Tooling;
 
 namespace MonadicTypes.Tooling.Tests;
 
@@ -65,10 +64,7 @@ public sealed class LockJsonReaderTests
     [InlineData("{\"dependencies\":{},}")]
     [InlineData("{\"dependencies\":{},\"number\":01}")]
     [InlineData("{\"dependencies\":{},\"text\":\"unterminated}")]
-    public void MalformedJsonIsRejected(string json)
-    {
-        Assert.False(Parse(json, out _, out _));
-    }
+    public void MalformedJsonIsRejected(string json) => Assert.False(Parse(json, out _, out _));
 
     [Fact]
     public void MissingDependenciesIsReportedSeparately()

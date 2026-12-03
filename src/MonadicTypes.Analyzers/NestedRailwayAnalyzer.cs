@@ -1,8 +1,7 @@
-using System;
 using System.Collections.Immutable;
 using Microsoft.CodeAnalysis;
-using Microsoft.CodeAnalysis.Operations;
 using Microsoft.CodeAnalysis.Diagnostics;
+using Microsoft.CodeAnalysis.Operations;
 
 namespace MonadicTypes.Analyzers;
 
@@ -28,6 +27,11 @@ public sealed class NestedRailwayAnalyzer : DiagnosticAnalyzer
     /// <inheritdoc />
     public override void Initialize(AnalysisContext context)
     {
+        if (context is null)
+        {
+            throw new ArgumentNullException(nameof(context));
+        }
+
         context.ConfigureGeneratedCodeAnalysis(GeneratedCodeAnalysisFlags.None);
         context.EnableConcurrentExecution();
         context.RegisterOperationAction(AnalyzeInvocation, OperationKind.Invocation);
@@ -63,7 +67,8 @@ public sealed class NestedRailwayAnalyzer : DiagnosticAnalyzer
     }
 
     private static bool IsMonadicType(INamedTypeSymbol type) =>
-        type.Name is "Result" or "Option"
+        (string.Equals(type.Name, "Result", StringComparison.Ordinal)
+            || string.Equals(type.Name, "Option", StringComparison.Ordinal))
         && type.Arity is 1 or 2
         && string.Equals(type.ContainingNamespace.ToDisplayString(), "MonadicTypes", StringComparison.Ordinal);
 

@@ -9,6 +9,10 @@ indent_style = space
 indent_size = 4
 
 [*.{cs,csx}]
+# Every analyzer diagnostic, from every analyzer package and the IDE code-style rules, is an error.
+# A rule is relaxed only below, at the narrowest scope that covers it, with the reason it protects.
+dotnet_analyzer_diagnostic.severity = error
+roslynator_analyzers.enabled_by_default = true
 dotnet_sort_system_directives_first = true
 dotnet_separate_import_directive_groups = false
 csharp_using_directive_placement = outside_namespace:warning
@@ -39,6 +43,16 @@ csharp_style_prefer_readonly_struct_member = true:warning
 csharp_prefer_static_local_function = true:warning
 csharp_style_prefer_static_anonymous_function = true:warning
 csharp_style_prefer_method_group_conversion = true:suggestion
+
+# Members, operators and accessors are written as expression bodies wherever one expression is the body.
+csharp_style_expression_bodied_methods = true:error
+csharp_style_expression_bodied_constructors = true:error
+csharp_style_expression_bodied_operators = true:error
+csharp_style_expression_bodied_properties = true:error
+csharp_style_expression_bodied_indexers = true:error
+csharp_style_expression_bodied_accessors = true:error
+csharp_style_expression_bodied_lambdas = true:error
+csharp_style_expression_bodied_local_functions = true:error
 
 dotnet_style_coalesce_expression = true:warning
 dotnet_style_null_propagation = true:warning
@@ -112,9 +126,22 @@ indent_size = 2
 [*.md]
 trim_trailing_whitespace = false
 
+# Runtime packages. Analyzer and generator projects under src/ are compiler-time code and are not covered here.
+# CA1062: per-call composition operators do not null-check their callbacks; a null delegate surfaces only on the
+# branch that would invoke it, and boundary members validate explicitly (docs/coding-style.md section 8).
+# S3267: runtime packages call no System.Linq; loops stay explicit because LINQ allocates enumerators and delegates
+# on paths that must not allocate (docs/coding-style.md section 10, "No LINQ in runtime packages").
+[src/{MonadicTypes,MonadicTypes.AspNetCore,MonadicTypes.AspNetCore.OpenApi,MonadicTypes.Async,MonadicTypes.Collections,MonadicTypes.Diagnostics,MonadicTypes.Effects,MonadicTypes.Errors,MonadicTypes.Linq,MonadicTypes.Testing}/**.cs]
+dotnet_diagnostic.CA1062.severity = none
+dotnet_diagnostic.S3267.severity = none
+
 # Option and generic static factories are intentional C# FP API shapes.
+# Some, None and the implicit conversion from T are the documented public API; a named alternative to the
+# conversion would add a second spelling and lengthen natural call sites (do not erode the developer surface).
 [src/MonadicTypes/Option.cs]
 dotnet_diagnostic.CA1000.severity = none
+dotnet_diagnostic.MA0018.severity = none
+dotnet_diagnostic.CA2225.severity = none
 dotnet_diagnostic.CA1716.severity = none
 
 # The non-generic Option factory shares its base name with Option<T>.
@@ -124,8 +151,12 @@ dotnet_diagnostic.MA0048.severity = none
 
 # Result<T, E> is the conventional FP spelling: its static Ok/Fail factories live on the generic type,
 # and the error type parameter is named E rather than a T-prefixed name.
+# Ok, Fail and the implicit conversions from T and E are the documented public API; named alternatives to the
+# conversions would add a second spelling and lengthen natural call sites (do not erode the developer surface).
 [src/MonadicTypes/Result.cs]
 dotnet_diagnostic.CA1000.severity = none
+dotnet_diagnostic.MA0018.severity = none
+dotnet_diagnostic.CA2225.severity = none
 dotnet_diagnostic.CA1715.severity = none
 dotnet_diagnostic.IDE1006.severity = none
 
@@ -143,13 +174,23 @@ dotnet_diagnostic.CA1716.severity = none
 dotnet_diagnostic.MA0048.severity = none
 
 # Behavior_Expectation test names and co-located fixtures improve test diagnostics.
-# Tests are awaited by the test runner, not by library consumers, so ConfigureAwait(false) adds nothing.
+# Tests are awaited by the test runner, not by library consumers, so ConfigureAwait(false) adds nothing
+# (MA0004 and CA2007 are the same rule from two analyzers).
+# CS1591: XML documentation is the contract of shipping packages only (docs/coding-style.md section 13);
+# test code is not published API.
 [tests/**/*.cs]
 dotnet_diagnostic.CA1707.severity = none
 dotnet_diagnostic.MA0004.severity = none
+dotnet_diagnostic.CA2007.severity = none
 dotnet_diagnostic.MA0048.severity = none
+dotnet_diagnostic.CS1591.severity = none
 # A test passes the run's cancellation token on, so an abandoned run stops promptly.
 dotnet_diagnostic.xUnit1051.severity = error
+
+# BenchmarkDotNet discovers only public benchmark types and members; benchmark code is not published API,
+# and XML documentation is the contract of shipping packages only (docs/coding-style.md section 13).
+[benchmarks/**/*.cs]
+dotnet_diagnostic.CS1591.severity = none
 
 # Async pipeline tests consume each ValueTask once through fluent extensions.
 [tests/MonadicTypes.Async.Tests/AsyncResultTests.cs]
@@ -159,28 +200,46 @@ dotnet_diagnostic.CA2012.severity = none
 [tests/MonadicTypes.Errors.Tests/ErrorTests.cs]
 dotnet_diagnostic.MA0011.severity = none
 
-# These benchmarks intentionally consume known-completed ValueTasks synchronously,
+# These benchmarks intentionally consume known-completed ValueTasks synchronously (CA2012, S5034),
 # and the generated-callable host class shares the file with the benchmark class.
 [benchmarks/MonadicTypes.Composition.Benchmarks/CompositionBenchmarks.cs]
 dotnet_diagnostic.CA2012.severity = none
+dotnet_diagnostic.S5034.severity = none
 dotnet_diagnostic.MA0048.severity = none
 
 # The interface-typed input is intentional: it keeps the manual and public collection paths equivalent.
 [benchmarks/MonadicTypes.Extensions.Benchmarks/ExtensionBenchmarks.cs]
 dotnet_diagnostic.CA1859.severity = none
 
-# BDN owns lifecycle through GlobalCleanup; legacy factories are the control API.
+# BDN owns lifecycle through GlobalCleanup (CA1001, IDISP006, IDISP003); legacy factories are the
+# control API (CA1000, MA0018).
 [benchmarks/MonadicTypes.Benchmarks/PrimitiveBenchmarks.cs]
 dotnet_diagnostic.CA1000.severity = none
 dotnet_diagnostic.CA1001.severity = none
+dotnet_diagnostic.IDISP006.severity = none
+dotnet_diagnostic.IDISP003.severity = none
+dotnet_diagnostic.MA0018.severity = none
 
 # This test intentionally verifies the public metadata interface contract.
 [tests/MonadicTypes.AspNetCore.Tests/ProducesErrorMetadataTests.cs]
 dotnet_diagnostic.CA1859.severity = none
 
-# Top-level statements require their generated callable host in the global namespace.
+# Top-level statements require their generated callable host in the global namespace (CA1050, MA0047, S3903).
 # The smoke program consumes each ValueTask once through fluent async extensions.
 [tests/MonadicTypes.AotSmoke/Program.cs]
 dotnet_diagnostic.CA1050.severity = none
 dotnet_diagnostic.CA2012.severity = none
 dotnet_diagnostic.MA0047.severity = none
+dotnet_diagnostic.S3903.severity = none
+
+# The package smoke program consumes each ValueTask once through fluent async extensions. It also maps a
+# documented endpoint without the XML opt-in, so the library's own MTAPI001 fires there at the severity a
+# consumer gets; the opt-in build (eng/TestPackages.proj) treats MTAPI001 as an error to prove it then goes away.
+[tests/MonadicTypes.PackageSmoke/Program.cs]
+dotnet_diagnostic.CA2012.severity = none
+dotnet_diagnostic.MTAPI001.severity = suggestion
+
+# The smoke host binds an ephemeral loopback port; the address is the point of the check, and top-level
+# statements cannot carry a member-level suppression.
+[tests/MonadicTypes.AspNetCore.OpenApi.AotSmoke/Program.cs]
+dotnet_diagnostic.S1075.severity = none

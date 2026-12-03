@@ -1,4 +1,5 @@
 using System.Diagnostics;
+using System.Diagnostics.CodeAnalysis;
 using System.Runtime.CompilerServices;
 
 namespace MonadicTypes;
@@ -10,13 +11,17 @@ namespace MonadicTypes;
 public static class ErrorTelemetry
 {
     /// <summary>Records an error on a sampled activity without creating an activity.</summary>
-    /// <example><code>ErrorTelemetry.Record(Activity.Current, error);</code></example>
+    /// <example>
+    /// <code language="csharp">
+    /// ErrorTelemetry.Record(Activity.Current, error);
+    /// </code>
+    /// </example>
     /// <param name="activity">The caller-owned activity, or null to perform no work.</param>
     /// <param name="error">The initialized error to record.</param>
     /// <param name="statusPolicy">The policy controlling activity status mutation.</param>
     /// <remarks>
     /// The default <see cref="ErrorTelemetryMessagePolicy.PublicOnly"/> policy
-    /// writes only messages marked public to the <c>error.message</c> activity
+    /// writes only messages marked public to the <c language="text">error.message</c> activity
     /// tag. <see cref="Error.IsMessagePublic"/> controls HTTP disclosure only;
     /// use the overload with an explicit policy when telemetry has a different
     /// security boundary.
@@ -38,13 +43,14 @@ public static class ErrorTelemetry
     /// <exception cref="ArgumentNullException">The activity is sampled and <paramref name="error"/> is null.</exception>
     /// <exception cref="ArgumentOutOfRangeException"><paramref name="statusPolicy"/>, <paramref name="messagePolicy"/>, or the error category is invalid.</exception>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
+    [SuppressMessage("Roslynator", "RCS1256:Invalid argument null check", Justification = "The parameter is nullable by contract: a disabled or unsampled recorder accepts null at no cost, and null is refused only once work is required, as the documented ArgumentNullException states. A non-nullable annotation would change the public signature.")]
     public static void Record(
         Activity? activity,
         Error? error,
         ErrorActivityStatusPolicy statusPolicy,
         ErrorTelemetryMessagePolicy messagePolicy)
     {
-        if (activity is null || !activity.IsAllDataRequested)
+        if (activity?.IsAllDataRequested != true)
         {
             return;
         }
@@ -55,31 +61,26 @@ public static class ErrorTelemetry
             or ErrorTelemetryMessagePolicy.Include
             or ErrorTelemetryMessagePolicy.Omit))
         {
-            throw new ArgumentOutOfRangeException(nameof(messagePolicy), messagePolicy, null);
+            throw new ArgumentOutOfRangeException(nameof(messagePolicy), messagePolicy, message: null);
         }
 
         string category = GetCategoryName(error.Type);
-        activity.SetTag("error.type", error.Code);
-        activity.SetTag("error.category", category);
+        _ = activity.SetTag("error.type", error.Code);
+        _ = activity.SetTag("error.category", category);
 
         if (messagePolicy is ErrorTelemetryMessagePolicy.Include
-            || messagePolicy is ErrorTelemetryMessagePolicy.PublicOnly && error.IsMessagePublic)
+            || (messagePolicy is ErrorTelemetryMessagePolicy.PublicOnly && error.IsMessagePublic))
         {
-            activity.SetTag("error.message", error.Message);
+            _ = activity.SetTag("error.message", error.Message);
         }
 
-        if (error.Cause is { } cause)
-        {
-            activity.AddException(cause);
-        }
-        else
-        {
-            activity.AddEvent(new ActivityEvent("error"));
-        }
+        _ = error.Cause is { } cause
+            ? activity.AddException(cause)
+            : activity.AddEvent(new ActivityEvent("error"));
 
         if (ShouldMarkError(error.Type, statusPolicy))
         {
-            activity.SetStatus(ActivityStatusCode.Error, error.Code);
+            _ = activity.SetStatus(ActivityStatusCode.Error, error.Code);
         }
     }
 
@@ -96,7 +97,7 @@ public static class ErrorTelemetry
             ErrorType.Unavailable or
             ErrorType.Timeout or
             ErrorType.Custom,
-        _ => throw new ArgumentOutOfRangeException(nameof(statusPolicy), statusPolicy, null)
+        _ => throw new ArgumentOutOfRangeException(nameof(statusPolicy), statusPolicy, message: null),
     };
 
     internal static string GetCategoryName(ErrorType type) => type switch
@@ -125,6 +126,7 @@ public static class ErrorTelemetry
         ErrorType.RateLimited => "rate_limited",
         ErrorType.Cancelled => "cancelled",
         ErrorType.Custom => "custom",
-        _ => throw new ArgumentOutOfRangeException(nameof(type), type, "Uninitialized error type.")
+        ErrorType.Uninitialized => throw new ArgumentOutOfRangeException(nameof(type), type, "Uninitialized error type."),
+        _ => throw new ArgumentOutOfRangeException(nameof(type), type, "Uninitialized error type."),
     };
 }

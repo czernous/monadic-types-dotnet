@@ -1,3 +1,5 @@
+using System.Diagnostics.CodeAnalysis;
+
 namespace MonadicTypes.Architecture.Tests.CompiledCode;
 
 /// <summary>
@@ -6,8 +8,10 @@ namespace MonadicTypes.Architecture.Tests.CompiledCode;
 /// </summary>
 public sealed class ShippingAssemblyTests
 {
-    // One type from each runtime package locates its compiled assembly; analyzers and generators are not
-    // runtime code and are covered by their own tests.
+    /// <summary>
+    /// One type from each runtime package locates its compiled assembly; analyzers and generators are not
+    /// runtime code and are covered by their own tests.
+    /// </summary>
     public static TheoryData<string> RuntimeAssemblies() =>
     [
         typeof(Result<,>).Assembly.Location,
@@ -22,9 +26,11 @@ public sealed class ShippingAssemblyTests
         typeof(MonadicTypes.AspNetCore.OpenApi.OpenApiServiceCollectionExtensions).Assembly.Location,
     ];
 
-    // Capturing lambdas allowed in shipping code, each with the reason. Keep this empty unless a capture is on
-    // a cold path (registration, document generation, an error path) and removing it would cost clarity for
-    // no measurable gain; a request or composition path never belongs here.
+    /// <summary>
+    /// Capturing lambdas allowed in shipping code, each with the reason. Keep this empty unless a capture is on
+    /// a cold path (registration, document generation, an error path) and removing it would cost clarity for
+    /// no measurable gain; a request or composition path never belongs here.
+    /// </summary>
     private static readonly HashSet<string> AllowedClosures = new(StringComparer.Ordinal)
     {
         // System.Text.Json source-generator output for the OpenAPI problem-details context, not authored code:
@@ -33,9 +39,11 @@ public sealed class ShippingAssemblyTests
         "MonadicTypes.AspNetCore.OpenApi.ErrorCatalogJsonSerializerContext+<>c__DisplayClass3_0 captures [options]",
     };
 
-    // Reflection members allowed per assembly, each with the reason. The rule reads member references, which
-    // belong to an assembly rather than a call site, so an entry here also hides a hand-written call to the
-    // same member in the same assembly. Keep entries to generated code and re-verify them when they change.
+    /// <summary>
+    /// Reflection members allowed per assembly, each with the reason. The rule reads member references, which
+    /// belong to an assembly rather than a call site, so an entry here also hides a hand-written call to the
+    /// same member in the same assembly. Keep entries to generated code and re-verify them when they change.
+    /// </summary>
     private static readonly HashSet<string> AllowedReflection = new(StringComparer.Ordinal)
     {
         // System.Text.Json source-generator output: the AttributeProviderFactory and
@@ -68,7 +76,7 @@ public sealed class ShippingAssemblyTests
         Assert.True(
             calls.Length is 0,
             $"{Path.GetFileName(assemblyPath)} calls reflection members that defeat trimming and NativeAOT:" +
-            $"{Environment.NewLine}{string.Join(Environment.NewLine, calls)}");
+            Environment.NewLine + string.Join(Environment.NewLine, calls));
     }
 
     [Fact]
@@ -87,6 +95,7 @@ public sealed class ShippingAssemblyTests
 }
 
 /// <summary>Deliberate violations the rules above must find in this assembly.</summary>
+[SuppressMessage("Usage", "MA0182:Avoid unused internal types", Justification = "Planted for the compiled-code rules to find; the tests read it from metadata and never call it.")]
 internal static class PlantedViolations
 {
     public static Func<int, int> CapturingLambda(int offset) => value => value + offset;

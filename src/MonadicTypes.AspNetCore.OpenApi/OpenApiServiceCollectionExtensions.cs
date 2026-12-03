@@ -9,14 +9,18 @@ public static class OpenApiServiceCollectionExtensions
     {
         /// <summary>
         /// Adds OpenAPI error-catalog transformation and source-generated JSON metadata for
-        /// the problem payload returned by <c>ProblemHttpResult</c>.
+        /// the problem payload returned by <c language="csharp">ProblemHttpResult</c>.
         /// </summary>
-        /// <example><code>builder.Services.AddErrorCatalogOpenApi();</code></example>
+        /// <example>
+        /// <code language="csharp">
+        /// builder.Services.AddErrorCatalogOpenApi();
+        /// </code>
+        /// </example>
         /// <returns>The same service collection for continued configuration.</returns>
         public IServiceCollection AddErrorCatalogOpenApi()
         {
             ArgumentNullException.ThrowIfNull(services);
-            services.ConfigureHttpJsonOptions(static options =>
+            _ = services.ConfigureHttpJsonOptions(static options =>
                 options.SerializerOptions.TypeInfoResolverChain.Insert(
                     0,
                     ErrorCatalogJsonSerializerContext.Default));

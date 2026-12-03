@@ -1,14 +1,15 @@
 using System.Collections.Immutable;
+using System.Diagnostics.CodeAnalysis;
 using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CSharp;
 using Microsoft.CodeAnalysis.Diagnostics;
-using MonadicTypes.TestAnalyzers;
 
 namespace MonadicTypes.TestAnalyzers.Tests;
 
 public sealed class HostDisposalAnalyzerTests
 {
-    // Stand-ins for the hosting types, so the snippets compile without the ASP.NET Core shared framework.
+    /// <summary>Stand-ins for the hosting types, so the snippets compile without the ASP.NET Core shared framework.</summary>
+    [SuppressMessage("Usage", "MA0136:Raw String contains an implicit end of line character", Justification = ".gitattributes checks every source file out with LF endings, so the test source and its expected positions are identical on every machine.")]
     private const string HostingStubs = """
 namespace Microsoft.Extensions.Hosting
 {
@@ -43,11 +44,12 @@ namespace Microsoft.AspNetCore.TestHost
     {
         ImmutableArray<Diagnostic> diagnostics = await AnalyzeAsync(Snippet(declaration));
 
-        Assert.Single(diagnostics, static diagnostic =>
+        _ = Assert.Single(diagnostics, static diagnostic =>
             string.Equals(diagnostic.Id, HostDisposalAnalyzer.DiagnosticId, StringComparison.Ordinal));
     }
 
     [Fact]
+    [SuppressMessage("Usage", "MA0136:Raw String contains an implicit end of line character", Justification = ".gitattributes checks every source file out with LF endings, so the test source and its expected positions are identical on every machine.")]
     public async Task ReportsATestServerNotDisposedAsynchronously()
     {
         ImmutableArray<Diagnostic> diagnostics = await AnalyzeAsync(HostingStubs + """
@@ -60,7 +62,7 @@ static class Sample
 }
 """);
 
-        Assert.Single(diagnostics, static diagnostic =>
+        _ = Assert.Single(diagnostics, static diagnostic =>
             string.Equals(diagnostic.Id, HostDisposalAnalyzer.DiagnosticId, StringComparison.Ordinal));
     }
 
@@ -74,6 +76,7 @@ static class Sample
     }
 
     [Fact]
+    [SuppressMessage("Usage", "MA0136:Raw String contains an implicit end of line character", Justification = ".gitattributes checks every source file out with LF endings, so the test source and its expected positions are identical on every machine.")]
     public async Task LeavesOtherDisposablesAlone()
     {
         ImmutableArray<Diagnostic> diagnostics = await AnalyzeAsync(HostingStubs + """
@@ -90,6 +93,7 @@ static class Sample
             string.Equals(diagnostic.Id, HostDisposalAnalyzer.DiagnosticId, StringComparison.Ordinal));
     }
 
+    [SuppressMessage("Usage", "MA0136:Raw String contains an implicit end of line character", Justification = ".gitattributes checks every source file out with LF endings, so the test source and its expected positions are identical on every machine.")]
     private static string Snippet(string declaration) => HostingStubs + $$"""
 static class Sample
 {

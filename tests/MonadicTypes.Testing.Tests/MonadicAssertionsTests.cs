@@ -1,5 +1,3 @@
-using MonadicTypes.Testing;
-
 namespace MonadicTypes.Testing.Tests;
 
 public sealed class MonadicAssertionsTests

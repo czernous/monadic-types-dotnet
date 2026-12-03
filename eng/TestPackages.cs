@@ -1,8 +1,10 @@
 using System.Buffers;
 using System.Diagnostics;
+using System.Diagnostics.CodeAnalysis;
 
 namespace MonadicTypes.Tooling;
 
+[SuppressMessage("Usage", "MA0182:Avoid unused internal types", Justification = "The tooling tests compile every eng/ source so a change that breaks a tool fails the test run; only mt-test-packages calls this entry point.")]
 internal static class TestPackages
 {
     private static readonly SearchValues<char> RuntimeIdentifierCharacters = SearchValues.Create(
@@ -168,13 +170,13 @@ internal static class TestPackages
         {
             FileName = executable,
             WorkingDirectory = repositoryRoot,
-            UseShellExecute = false
-        }
+            UseShellExecute = false,
+        },
     };
 
     private static int Run(Process process)
     {
-        process.Start();
+        _ = process.Start();
         process.WaitForExit();
         return process.ExitCode;
     }

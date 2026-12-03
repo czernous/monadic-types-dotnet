@@ -5,6 +5,8 @@
     <Description>Structured, immutable, allocation-conscious errors and validation values for MonadicTypes.NET.</Description>
     <GenerateDocumentationFile>true</GenerateDocumentationFile>
     <WarningsAsErrors>$(WarningsAsErrors);CS1591</WarningsAsErrors>
+    <!-- Error, ErrorType and the validation types are core vocabulary and live in the root MonadicTypes namespace. -->
+    <RootNamespace>MonadicTypes</RootNamespace>
   </PropertyGroup>
   <ItemGroup>
     <ProjectReference Include="..\MonadicTypes\MonadicTypes.csproj" />

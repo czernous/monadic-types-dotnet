@@ -17,7 +17,7 @@ internal static class DocumentationTool
         }
 
         string root = Path.GetFullPath(args.Length is 2 ? args[1] : Environment.CurrentDirectory);
-        if (args[0] is "benchmark")
+        if (string.Equals(args[0], "benchmark", StringComparison.Ordinal))
         {
             return DocumentationPerformance.Run(root);
         }
@@ -38,7 +38,7 @@ internal static class DocumentationTool
             "manifest" => EmitManifest(model),
             "generate" => WriteGenerated(model, root, write: true),
             "verify" => WriteGenerated(model, root, write: false),
-            _ => 2
+            _ => 2,
         };
     }
 

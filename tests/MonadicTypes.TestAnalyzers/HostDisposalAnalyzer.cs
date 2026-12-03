@@ -1,4 +1,3 @@
-using System;
 using System.Collections.Immutable;
 using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CSharp;
@@ -10,9 +9,9 @@ namespace MonadicTypes.TestAnalyzers;
 /// <summary>Requires a test that builds a host or test server to dispose it asynchronously.</summary>
 /// <remarks>
 /// A host owns background services and a server whose shutdown is asynchronous; a synchronous
-/// <c>Dispose</c> blocks on it, and a host never disposed leaks its listeners into the next test. The rule
-/// is syntactic on purpose: a declaration either carries <c>await using</c> or it does not, while the
-/// compiled form cannot say which object a <c>Dispose</c> call releases.
+/// <c language="csharp">Dispose</c> blocks on it, and a host never disposed leaks its listeners into the next test. The rule
+/// is syntactic on purpose: a declaration either carries <c language="csharp">await using</c> or it does not, while the
+/// compiled form cannot say which object a <c language="csharp">Dispose</c> call releases.
 /// </remarks>
 [DiagnosticAnalyzer(LanguageNames.CSharp)]
 public sealed class HostDisposalAnalyzer : DiagnosticAnalyzer
@@ -35,6 +34,11 @@ public sealed class HostDisposalAnalyzer : DiagnosticAnalyzer
     /// <inheritdoc />
     public override void Initialize(AnalysisContext context)
     {
+        if (context is null)
+        {
+            throw new ArgumentNullException(nameof(context));
+        }
+
         context.ConfigureGeneratedCodeAnalysis(GeneratedCodeAnalysisFlags.None);
         context.EnableConcurrentExecution();
         context.RegisterSyntaxNodeAction(AnalyzeLocalDeclaration, SyntaxKind.LocalDeclarationStatement);
@@ -73,23 +77,15 @@ public sealed class HostDisposalAnalyzer : DiagnosticAnalyzer
         }
     }
 
-    private static string? HostKind(ITypeSymbol type) =>
-        IsNamed(type, "Microsoft.AspNetCore.TestHost", "TestServer") ? "test server"
-        : IsNamed(type, "Microsoft.Extensions.Hosting", "IHost") || ImplementsHost(type) ? "host"
-        : null;
-
-    private static bool ImplementsHost(ITypeSymbol type)
+    private static string? HostKind(ITypeSymbol type) => type switch
     {
-        foreach (INamedTypeSymbol contract in type.AllInterfaces)
-        {
-            if (IsNamed(contract, "Microsoft.Extensions.Hosting", "IHost"))
-            {
-                return true;
-            }
-        }
+        _ when IsNamed(type, "Microsoft.AspNetCore.TestHost", "TestServer") => "test server",
+        _ when IsNamed(type, "Microsoft.Extensions.Hosting", "IHost") || ImplementsHost(type) => "host",
+        _ => null,
+    };
 
-        return false;
-    }
+    private static bool ImplementsHost(ITypeSymbol type) =>
+        type.AllInterfaces.Any(static contract => IsNamed(contract, "Microsoft.Extensions.Hosting", "IHost"));
 
     private static bool IsNamed(ITypeSymbol type, string containingNamespace, string name) =>
         string.Equals(type.Name, name, StringComparison.Ordinal)

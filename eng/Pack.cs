@@ -1,6 +1,7 @@
 using System.Buffers;
 using System.Buffers.Binary;
 using System.Diagnostics;
+using System.Globalization;
 using System.IO.Compression;
 
 namespace MonadicTypes.Tooling;
@@ -14,8 +15,10 @@ internal static class Pack
     private static readonly SearchValues<byte> AnalyzerStarts = SearchValues.Create("Aa"u8);
     private static readonly SearchValues<byte> XmlWhitespace = SearchValues.Create(" \t\r\n"u8);
 
-    // Every runtime package ships one library per target framework, and every Roslyn component one
-    // build per supported compiler generation; see Directory.Build.props and Directory.Packages.props.
+    /// <summary>
+    /// Every runtime package ships one library per target framework, and every Roslyn component one
+    /// build per supported compiler generation; see Directory.Build.props and Directory.Packages.props.
+    /// </summary>
     internal static readonly string[] RuntimeFrameworks = ["net10.0", "net11.0"];
     internal static readonly string[] RoslynVersions = ["5.0", "5.12"];
     private static readonly string DotNetHost =
@@ -40,12 +43,7 @@ internal static class Pack
         string output = ResolveOutput(repositoryRoot, args is [_, var suppliedOutput] ? suppliedOutput : null);
         ResetDirectory(output);
         int exitCode = RunPack(repositoryRoot, output, version);
-        if (exitCode != 0)
-        {
-            return exitCode;
-        }
-
-        return VerifyPackages(output, version);
+        return exitCode != 0 ? exitCode : VerifyPackages(output, version);
     }
 
     private static int VerifyPackages(string output, string version)
@@ -54,20 +52,22 @@ internal static class Pack
         int symbolCount = 0;
         foreach (string file in Directory.EnumerateFiles(output, "*.*nupkg", SearchOption.TopDirectoryOnly))
         {
-            ReadOnlySpan<char> extension = Path.GetExtension(file.AsSpan());
-            (packageCount, symbolCount) = extension switch
+            string extension = Path.GetExtension(file);
+            if (string.Equals(extension, ".nupkg", StringComparison.Ordinal))
             {
-                ".nupkg" => (packageCount + 1, symbolCount),
-                ".snupkg" => (packageCount, symbolCount + 1),
-                _ => (packageCount, symbolCount)
-            };
+                packageCount++;
+            }
+            else if (string.Equals(extension, ".snupkg", StringComparison.Ordinal))
+            {
+                symbolCount++;
+            }
         }
 
         if (packageCount != PackageCount || symbolCount != SymbolPackageCount)
         {
-            return Fail(
-                $"Expected {PackageCount} packages and {SymbolPackageCount} symbol packages; " +
-                $"found {packageCount} and {symbolCount}.");
+            return Fail(string.Create(
+                CultureInfo.InvariantCulture,
+                $"Expected {PackageCount} packages and {SymbolPackageCount} symbol packages; found {packageCount} and {symbolCount}."));
         }
 
         for (int index = 0; index < PackageCount; index++)
@@ -104,7 +104,7 @@ internal static class Pack
         9 => "MonadicTypes.NET.Generators",
         10 => "MonadicTypes.NET.Testing",
         11 => "MonadicTypes.NET.Analyzers",
-        _ => throw new ArgumentOutOfRangeException(nameof(index))
+        _ => throw new ArgumentOutOfRangeException(nameof(index)),
     };
 
     private static string BuildPackagePath(string output, string packageId, string version)
@@ -149,55 +149,44 @@ internal static class Pack
             requiredResult = RequireEntry(archive, packageId, "NOTICE");
         }
 
-        if (requiredResult is not 0)
-        {
-            return requiredResult;
-        }
-
-        return packageId switch
-        {
-            "MonadicTypes.NET.Generators" => VerifyAnalyzerPackage(archive, packageId, "MonadicTypes.Generators"),
-            "MonadicTypes.NET.Analyzers" => VerifyAnalyzerPackage(archive, packageId, "MonadicTypes.Analyzers"),
-            "MonadicTypes.NET.AspNetCore.OpenApi" => VerifyOpenApi(archive, packageId),
-            _ => VerifyRuntimeAssembly(archive, packageId)
-        };
+        return requiredResult is not 0
+            ? requiredResult
+            : packageId switch
+            {
+                "MonadicTypes.NET.Generators" => VerifyAnalyzerPackage(archive, packageId, "MonadicTypes.Generators"),
+                "MonadicTypes.NET.Analyzers" => VerifyAnalyzerPackage(archive, packageId, "MonadicTypes.Analyzers"),
+                "MonadicTypes.NET.AspNetCore.OpenApi" => VerifyOpenApi(archive, packageId),
+                _ => VerifyRuntimeAssembly(archive, packageId),
+            };
     }
 
     private static int VerifyAnalyzerPackage(ZipArchive archive, string packageId, string assembly)
     {
-        foreach (string roslyn in RoslynVersions)
+        string? missing = RoslynVersions.FirstOrDefault(roslyn =>
+            archive.GetEntry($"analyzers/dotnet/roslyn{roslyn}/cs/{assembly}.dll") is null
+            || archive.GetEntry($"analyzers/dotnet/roslyn{roslyn}/cs/{assembly}.pdb") is null);
+        return missing switch
         {
-            if (archive.GetEntry($"analyzers/dotnet/roslyn{roslyn}/cs/{assembly}.dll") is null
-                || archive.GetEntry($"analyzers/dotnet/roslyn{roslyn}/cs/{assembly}.pdb") is null)
-            {
-                return Fail($"{packageId} does not contain its Roslyn {roslyn} analyzer assembly and portable PDB.");
-            }
-        }
-
-        foreach (ZipArchiveEntry entry in archive.Entries)
-        {
-            if (entry.FullName.StartsWith("lib/", StringComparison.Ordinal))
-            {
-                return Fail($"{packageId} exposes an unintended runtime library.");
-            }
-        }
-
-        return VerifyNoUnversionedAnalyzers(archive, packageId);
+            not null => Fail($"{packageId} does not contain its Roslyn {missing} analyzer assembly and portable PDB."),
+            _ when archive.Entries.Any(static entry => entry.FullName.StartsWith("lib/", StringComparison.Ordinal)) =>
+                Fail($"{packageId} exposes an unintended runtime library."),
+            _ => VerifyNoUnversionedAnalyzers(archive, packageId),
+        };
     }
 
-    // A compiler loads an unversioned analyzers/dotnet/cs asset alongside the versioned folder it
-    // selects, so a stray copy would run twice or against the wrong Roslyn.
+    /// <summary>
+    /// A compiler loads an unversioned analyzers/dotnet/cs asset alongside the versioned folder it
+    /// selects, so a stray copy would run twice or against the wrong Roslyn.
+    /// </summary>
+    /// <param name="archive">Package archive to inspect.</param>
+    /// <param name="packageId">Package identifier used in the failure message.</param>
     private static int VerifyNoUnversionedAnalyzers(ZipArchive archive, string packageId)
     {
-        foreach (ZipArchiveEntry entry in archive.Entries)
-        {
-            if (entry.FullName.StartsWith("analyzers/dotnet/cs/", StringComparison.Ordinal))
-            {
-                return Fail($"{packageId} contains an analyzer outside a Roslyn-versioned folder: {entry.FullName}");
-            }
-        }
-
-        return 0;
+        ZipArchiveEntry? stray = archive.Entries.FirstOrDefault(static entry =>
+            entry.FullName.StartsWith("analyzers/dotnet/cs/", StringComparison.Ordinal));
+        return stray is null
+            ? 0
+            : Fail($"{packageId} contains an analyzer outside a Roslyn-versioned folder: {stray.FullName}");
     }
 
     private static int VerifyOpenApi(ZipArchive archive, string packageId)
@@ -208,12 +197,11 @@ internal static class Pack
             return assemblyResult;
         }
 
-        foreach (string roslyn in RoslynVersions)
+        string? missing = RoslynVersions.FirstOrDefault(roslyn =>
+            archive.GetEntry($"analyzers/dotnet/roslyn{roslyn}/cs/MonadicTypes.AspNetCore.OpenApi.Analyzers.dll") is null);
+        if (missing is not null)
         {
-            if (archive.GetEntry($"analyzers/dotnet/roslyn{roslyn}/cs/MonadicTypes.AspNetCore.OpenApi.Analyzers.dll") is null)
-            {
-                return Fail($"{packageId} does not contain its Roslyn {roslyn} analyzer.");
-            }
+            return Fail($"{packageId} does not contain its Roslyn {missing} analyzer.");
         }
 
         if (archive.GetEntry("buildTransitive/MonadicTypes.NET.AspNetCore.OpenApi.targets") is null)
@@ -227,14 +215,11 @@ internal static class Pack
             return unversioned;
         }
 
-        foreach (ZipArchiveEntry entry in archive.Entries)
+        if (archive.Entries.Any(static entry => entry.FullName.EndsWith(
+            "Microsoft.AspNetCore.OpenApi.SourceGenerators.dll",
+            StringComparison.Ordinal)))
         {
-            if (entry.FullName.EndsWith(
-                "Microsoft.AspNetCore.OpenApi.SourceGenerators.dll",
-                StringComparison.Ordinal))
-            {
-                return Fail($"{packageId} contains the opt-in Microsoft XML-comment generator.");
-            }
+            return Fail($"{packageId} contains the opt-in Microsoft XML-comment generator.");
         }
 
         if (archive.GetEntry($"{packageId}.nuspec") is not { } nuspec)
@@ -248,8 +233,12 @@ internal static class Pack
             : Fail($"{packageId} does not exclude the Microsoft XML-comment analyzer transitively.");
     }
 
-    // Each target framework's dependency group names Microsoft.AspNetCore.OpenApi separately, and
-    // every one of them must exclude the analyzer; one group missing it reintroduces the generator.
+    /// <summary>
+    /// Each target framework's dependency group names Microsoft.AspNetCore.OpenApi separately, and
+    /// every one of them must exclude the analyzer; one group missing it reintroduces the generator.
+    /// </summary>
+    /// <param name="stream">Nuspec content to read.</param>
+    /// <param name="expectedDependencies">Number of target-framework dependency groups that must each exclude the analyzer.</param>
     internal static bool HasOpenApiAnalyzerExclusion(Stream stream, int expectedDependencies)
     {
         const int InitialCapacity = 4096;
@@ -385,17 +374,13 @@ internal static class Pack
             "MonadicTypes.NET.AspNetCore" => "MonadicTypes.AspNetCore",
             "MonadicTypes.NET.AspNetCore.OpenApi" => "MonadicTypes.AspNetCore.OpenApi",
             "MonadicTypes.NET.Testing" => "MonadicTypes.Testing",
-            _ => throw new ArgumentOutOfRangeException(nameof(packageId))
+            _ => throw new ArgumentOutOfRangeException(nameof(packageId)),
         };
-        foreach (string framework in RuntimeFrameworks)
-        {
-            if (archive.GetEntry($"lib/{framework}/{assembly}.dll") is null)
-            {
-                return Fail($"{packageId} does not contain lib/{framework}/{assembly}.dll.");
-            }
-        }
-
-        return 0;
+        string? missing = RuntimeFrameworks.FirstOrDefault(framework =>
+            archive.GetEntry($"lib/{framework}/{assembly}.dll") is null);
+        return missing is null
+            ? 0
+            : Fail($"{packageId} does not contain lib/{missing}/{assembly}.dll.");
     }
 
     private static int RequireEntry(ZipArchive archive, string packageId, string required) =>
@@ -410,16 +395,13 @@ internal static class Pack
         StringComparison comparison = OperatingSystem.IsWindows()
             ? StringComparison.OrdinalIgnoreCase
             : StringComparison.Ordinal;
-        if (!output.StartsWith(artifacts, comparison)
+        return !output.StartsWith(artifacts, comparison)
             || output.Length <= artifacts.Length
-            || !IsDirectorySeparator(output[artifacts.Length]))
-        {
-            throw new ArgumentException(
+            || !IsDirectorySeparator(output[artifacts.Length])
+            ? throw new ArgumentException(
                 "Package output must be under the repository artifacts directory.",
-                nameof(suppliedOutput));
-        }
-
-        return output;
+                nameof(suppliedOutput))
+            : output;
     }
 
     private static bool IsDirectorySeparator(char value) =>
@@ -446,8 +428,8 @@ internal static class Pack
             {
                 FileName = DotNetHost,
                 WorkingDirectory = repositoryRoot,
-                UseShellExecute = false
-            }
+                UseShellExecute = false,
+            },
         };
         process.StartInfo.ArgumentList.Add("msbuild");
         process.StartInfo.ArgumentList.Add("eng/Pack.proj");
@@ -458,7 +440,7 @@ internal static class Pack
         process.StartInfo.ArgumentList.Add($"-p:PackageOutputPath={output}");
         process.StartInfo.ArgumentList.Add($"-p:Version={version}");
 
-        process.Start();
+        _ = process.Start();
         process.WaitForExit();
         return process.ExitCode;
     }

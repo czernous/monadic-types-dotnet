@@ -1,11 +1,19 @@
 <Project>
   <PropertyGroup>
     <ManagePackageVersionsCentrally>true</ManagePackageVersionsCentrally>
+    <!--
+      The repository analyzers' versions, named once: Directory.Build.props also hands them to a project that
+      opts out of central package management (the package smoke application restores published packages).
+    -->
+    <MeziantouAnalyzerVersion>3.0.343</MeziantouAnalyzerVersion>
+    <RoslynatorAnalyzersVersion>5.0.1</RoslynatorAnalyzersVersion>
+    <SonarAnalyzerVersion>10.37.0.15768</SonarAnalyzerVersion>
+    <IDisposableAnalyzersVersion>4.0.8</IDisposableAnalyzersVersion>
   </PropertyGroup>
   <ItemGroup>
     <PackageVersion Include="BenchmarkDotNet" Version="0.15.8" />
     <PackageVersion Include="FluentValidation" Version="12.2.0" />
-    <PackageVersion Include="Meziantou.Analyzer" Version="3.0.343" />
+    <PackageVersion Include="Meziantou.Analyzer" Version="$(MeziantouAnalyzerVersion)" />
     <PackageVersion Include="Microsoft.CodeAnalysis.BannedApiAnalyzers" Version="5.6.0" />
     <!--
       xunit v3 hosts its runner inside each test assembly and runs on Microsoft.Testing.Platform, which
@@ -14,6 +22,9 @@
       runner discovers the tests and then reports every mutant as surviving.
     -->
     <PackageVersion Include="xunit.v3" Version="4.0.3" />
+    <PackageVersion Include="Roslynator.Analyzers" Version="$(RoslynatorAnalyzersVersion)" />
+    <PackageVersion Include="SonarAnalyzer.CSharp" Version="$(SonarAnalyzerVersion)" />
+    <PackageVersion Include="IDisposableAnalyzers" Version="$(IDisposableAnalyzersVersion)" />
     <PackageVersion Include="Vogen" Version="8.0.7" />
   </ItemGroup>
   <!--

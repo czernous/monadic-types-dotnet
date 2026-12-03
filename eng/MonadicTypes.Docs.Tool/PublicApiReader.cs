@@ -1,13 +1,10 @@
 using System.Collections.Immutable;
-using System.Globalization;
+using System.Diagnostics.CodeAnalysis;
 using System.Reflection;
 using System.Reflection.Metadata;
-using System.Reflection.Metadata.Ecma335;
 using System.Reflection.PortableExecutable;
 
 namespace MonadicTypes.Tooling;
-
-internal readonly record struct PublicApiMember(string DeclaringType, string Signature);
 
 internal static class PublicApiReader
 {
@@ -108,6 +105,7 @@ internal static class PublicApiReader
         AddEvents(metadata, provider, type, documentationName, typeParameters, displayName, members);
     }
 
+    [SuppressMessage("Correctness", "IDISP001:Dispose created", Justification = "The builder is disposed in a finally block; a using declaration cannot be passed by ref to the append helpers.")]
     private static void AddMethods(
         MetadataReader metadata,
         ApiTypeProvider provider,
@@ -134,38 +132,7 @@ internal static class PublicApiReader
             string[] methodParameters = GenericParameterNames(metadata, method.GetGenericParameters());
             GenericContext context = new(typeParameters, methodParameters);
             MethodSignature<ApiType> signature = method.DecodeSignature(provider, context);
-            PooledTextBuilder id = new(idBuffer);
-            string identity;
-            try
-            {
-                id.Append("M:");
-                id.Append(documentationType);
-                id.Append('.');
-                id.Append(metadataName switch
-                {
-                    ".ctor" => "#ctor",
-                    ".cctor" => "#cctor",
-                    _ => metadataName
-                });
-                if (methodParameters.Length is not 0)
-                {
-                    id.Append("``");
-                    id.Append(methodParameters.Length);
-                }
-                AppendDocumentationParameters(ref id, signature.ParameterTypes);
-                if (metadataName is "op_Implicit" or "op_Explicit")
-                {
-                    id.Append('~');
-                    id.Append(signature.ReturnType.Documentation);
-                }
-
-                identity = id.ToString();
-            }
-            finally
-            {
-                id.Dispose();
-            }
-
+            string identity = MethodIdentity(idBuffer, documentationType, metadataName, methodParameters.Length, signature);
             PooledTextBuilder display = new(displayBuffer);
             try
             {
@@ -187,6 +154,49 @@ internal static class PublicApiReader
         }
     }
 
+    [SuppressMessage("Correctness", "IDISP001:Dispose created", Justification = "The builder is disposed in a finally block; a using declaration cannot be passed by ref to the append helpers.")]
+    private static string MethodIdentity(
+        Span<char> buffer,
+        string documentationType,
+        string metadataName,
+        int genericArity,
+        MethodSignature<ApiType> signature)
+    {
+        PooledTextBuilder id = new(buffer);
+        try
+        {
+            id.Append("M:");
+            id.Append(documentationType);
+            id.Append('.');
+            id.Append(metadataName switch
+            {
+                ".ctor" => "#ctor",
+                ".cctor" => "#cctor",
+                _ => metadataName,
+            });
+            if (genericArity is not 0)
+            {
+                id.Append("``");
+                id.Append(genericArity);
+            }
+
+            AppendDocumentationParameters(ref id, signature.ParameterTypes);
+            if (string.Equals(metadataName, "op_Implicit", StringComparison.Ordinal)
+                || string.Equals(metadataName, "op_Explicit", StringComparison.Ordinal))
+            {
+                id.Append('~');
+                id.Append(signature.ReturnType.Documentation);
+            }
+
+            return id.ToString();
+        }
+        finally
+        {
+            id.Dispose();
+        }
+    }
+
+    [SuppressMessage("Correctness", "IDISP001:Dispose created", Justification = "The builder is disposed in a finally block; a using declaration cannot be passed by ref to the append helpers.")]
     private static void AddProperties(
         MetadataReader metadata,
         ApiTypeProvider provider,
@@ -274,7 +284,7 @@ internal static class PublicApiReader
             }
 
             string name = metadata.GetString(field.Name);
-            if (name is "value__")
+            if (string.Equals(name, "value__", StringComparison.Ordinal))
             {
                 continue;
             }
@@ -333,7 +343,7 @@ internal static class PublicApiReader
             ".cctor" => displayType,
             "op_Implicit" => "implicit operator " + returnType.Display,
             "op_Explicit" => "explicit operator " + returnType.Display,
-            _ => metadataName
+            _ => metadataName,
         };
         if (metadataName is not (".ctor" or ".cctor" or "op_Implicit" or "op_Explicit"))
         {
@@ -376,6 +386,7 @@ internal static class PublicApiReader
         builder.Append(')');
     }
 
+    [SuppressMessage("Style", "IDE0072:Add missing cases to switch expression", Justification = "The default arm deliberately covers every other value of a large framework enum; listing those values would add arms with no behaviour.")]
     private static void AppendDisplayParameters(
         ref PooledTextBuilder builder,
         MetadataReader metadata,
@@ -414,9 +425,9 @@ internal static class PublicApiReader
             {
                 string modifier = definition.Attributes switch
                 {
-                    var attributes when (attributes & ParameterAttributes.Out) is not 0 => "out ",
-                    var attributes when (attributes & ParameterAttributes.In) is not 0 => "in ",
-                    _ => "ref "
+                    var attributes when attributes.HasFlag(ParameterAttributes.Out) => "out ",
+                    var attributes when attributes.HasFlag(ParameterAttributes.In) => "in ",
+                    _ => "ref ",
                 };
                 builder.Append(modifier);
                 builder.Append(display.AsSpan(4));
@@ -445,12 +456,7 @@ internal static class PublicApiReader
             metadata,
             method.GetCustomAttributes(),
             "NullableContextAttribute");
-        if (methodContext is not null)
-        {
-            return methodContext.GetValueOrDefault();
-        }
-
-        return declaringContext;
+        return methodContext is not null ? methodContext.GetValueOrDefault() : declaringContext;
     }
 
     private static byte NullableContext(MetadataReader metadata, TypeDefinition type) =>
@@ -525,6 +531,7 @@ internal static class PublicApiReader
         return null;
     }
 
+    [SuppressMessage("Style", "IDE0072:Add missing cases to switch expression", Justification = "The default arm deliberately covers every other value of a large framework enum; listing those values would add arms with no behaviour.")]
     private static bool IsAttribute(
         MetadataReader metadata,
         CustomAttribute attribute,
@@ -537,7 +544,7 @@ internal static class PublicApiReader
                 (MemberReferenceHandle)attribute.Constructor).Parent,
             HandleKind.MethodDefinition => metadata.GetMethodDefinition(
                 (MethodDefinitionHandle)attribute.Constructor).GetDeclaringType(),
-            _ => default
+            _ => default,
         };
 
         return type.Kind switch
@@ -552,7 +559,7 @@ internal static class PublicApiReader
                 metadata.GetTypeDefinition((TypeDefinitionHandle)type),
                 name,
                 @namespace),
-            _ => false
+            _ => false,
         };
     }
 
@@ -622,9 +629,10 @@ internal static class PublicApiReader
         return names;
     }
 
+    [SuppressMessage("Correctness", "IDISP001:Dispose created", Justification = "The builder is disposed in a finally block; a using declaration cannot be passed by ref to the append helpers.")]
     private static string DisplayTypeName(string metadataName, string[] parameters)
     {
-        int arity = metadataName.IndexOf('`');
+        int arity = metadataName.IndexOf('`', StringComparison.Ordinal);
         string name = arity < 0 ? metadataName : metadataName[..arity];
         if (parameters.Length is 0)
         {
@@ -648,12 +656,16 @@ internal static class PublicApiReader
     private static bool IsPublic(MetadataReader metadata, MethodDefinitionHandle handle) =>
         !handle.IsNil && IsPublic(metadata.GetMethodDefinition(handle).Attributes);
 
+    private static bool IsPublic(MethodAttributes attributes) =>
+        (attributes & MethodAttributes.MemberAccessMask) is MethodAttributes.Public;
+
     private static bool IsAccessor(string name) => name is
         ['g', 'e', 't', '_', ..]
         or ['s', 'e', 't', '_', ..]
         or ['a', 'd', 'd', '_', ..]
         or ['r', 'e', 'm', 'o', 'v', 'e', '_', ..];
 
+    [SuppressMessage("Style", "IDE0072:Add missing cases to switch expression", Justification = "The default arm deliberately covers every other value of a large framework enum; listing those values would add arms with no behaviour.")]
     private static bool HasCompilerGeneratedAttribute(
         MetadataReader metadata,
         CustomAttributeHandleCollection attributes)
@@ -667,7 +679,7 @@ internal static class PublicApiReader
                     (MemberReferenceHandle)attribute.Constructor).Parent,
                 HandleKind.MethodDefinition => metadata.GetMethodDefinition(
                     (MethodDefinitionHandle)attribute.Constructor).GetDeclaringType(),
-                _ => default
+                _ => default,
             };
 
             bool compilerGenerated = type.Kind switch
@@ -678,7 +690,7 @@ internal static class PublicApiReader
                 HandleKind.TypeDefinition => IsCompilerGeneratedAttribute(
                     metadata,
                     metadata.GetTypeDefinition((TypeDefinitionHandle)type)),
-                _ => false
+                _ => false,
             };
             if (compilerGenerated)
             {
@@ -696,226 +708,4 @@ internal static class PublicApiReader
     private static bool IsCompilerGeneratedAttribute(MetadataReader metadata, TypeDefinition type) =>
         metadata.StringComparer.Equals(type.Name, "CompilerGeneratedAttribute")
         && metadata.StringComparer.Equals(type.Namespace, "System.Runtime.CompilerServices");
-
-    private static bool IsPublic(MethodAttributes attributes) =>
-        (attributes & MethodAttributes.MemberAccessMask) is MethodAttributes.Public;
-}
-
-internal readonly record struct GenericContext(string[] TypeParameters, string[] MethodParameters);
-
-internal readonly record struct ApiType(
-    string Documentation,
-    string Display,
-    bool IsNullableCapable = false)
-{
-    public ApiType MakeByRef() => new(Documentation + "@", "ref " + Display, IsNullableCapable);
-}
-
-internal sealed class ApiTypeProvider(MetadataReader metadata) : ISignatureTypeProvider<ApiType, GenericContext>
-{
-    private static readonly string[] TypeParameterDocumentation =
-    [
-        "`0", "`1", "`2", "`3", "`4", "`5", "`6", "`7",
-        "`8", "`9", "`10", "`11", "`12", "`13", "`14", "`15"
-    ];
-    private static readonly string[] MethodParameterDocumentation =
-    [
-        "``0", "``1", "``2", "``3", "``4", "``5", "``6", "``7",
-        "``8", "``9", "``10", "``11", "``12", "``13", "``14", "``15"
-    ];
-    private readonly MetadataReader _metadata = metadata;
-    private readonly ApiType[] _definitions = new ApiType[metadata.TypeDefinitions.Count + 1];
-    private readonly ApiType[] _references = new ApiType[metadata.TypeReferences.Count + 1];
-
-    public string DocumentationName(TypeDefinitionHandle handle) =>
-        GetTypeFromDefinitionCore(handle).Documentation;
-
-    public ApiType GetArrayType(ApiType elementType, ArrayShape shape)
-    {
-        string rank = shape.Rank is 1 ? "[]" : "[" + new string(',', shape.Rank - 1) + "]";
-        return new ApiType(elementType.Documentation + rank, elementType.Display + rank, true);
-    }
-
-    public ApiType GetByReferenceType(ApiType elementType) => elementType.MakeByRef();
-
-    public ApiType GetFunctionPointerType(MethodSignature<ApiType> signature) =>
-        new("System.IntPtr", "delegate*");
-
-    public ApiType GetGenericInstantiation(ApiType genericType, ImmutableArray<ApiType> typeArguments)
-    {
-        return new ApiType(
-            FormatGenericType(genericType.Documentation, typeArguments, documentation: true),
-            FormatGenericType(genericType.Display, typeArguments, documentation: false),
-            genericType.IsNullableCapable);
-    }
-
-    public ApiType GetGenericMethodParameter(GenericContext genericContext, int index) =>
-        new(GenericParameterDocumentation(MethodParameterDocumentation, "``", index), genericContext.MethodParameters[index], true);
-
-    public ApiType GetGenericTypeParameter(GenericContext genericContext, int index) =>
-        new(GenericParameterDocumentation(TypeParameterDocumentation, "`", index), genericContext.TypeParameters[index], true);
-
-    public ApiType GetModifiedType(ApiType modifier, ApiType unmodifiedType, bool isRequired) => unmodifiedType;
-
-    public ApiType GetPinnedType(ApiType elementType) => elementType;
-
-    public ApiType GetPointerType(ApiType elementType) =>
-        new(elementType.Documentation + "*", elementType.Display + "*");
-
-    public ApiType GetPrimitiveType(PrimitiveTypeCode typeCode) => typeCode switch
-    {
-        PrimitiveTypeCode.Boolean => new("System.Boolean", "bool"),
-        PrimitiveTypeCode.Byte => new("System.Byte", "byte"),
-        PrimitiveTypeCode.Char => new("System.Char", "char"),
-        PrimitiveTypeCode.Double => new("System.Double", "double"),
-        PrimitiveTypeCode.Int16 => new("System.Int16", "short"),
-        PrimitiveTypeCode.Int32 => new("System.Int32", "int"),
-        PrimitiveTypeCode.Int64 => new("System.Int64", "long"),
-        PrimitiveTypeCode.IntPtr => new("System.IntPtr", "nint"),
-        PrimitiveTypeCode.Object => new("System.Object", "object", true),
-        PrimitiveTypeCode.SByte => new("System.SByte", "sbyte"),
-        PrimitiveTypeCode.Single => new("System.Single", "float"),
-        PrimitiveTypeCode.String => new("System.String", "string", true),
-        PrimitiveTypeCode.UInt16 => new("System.UInt16", "ushort"),
-        PrimitiveTypeCode.UInt32 => new("System.UInt32", "uint"),
-        PrimitiveTypeCode.UInt64 => new("System.UInt64", "ulong"),
-        PrimitiveTypeCode.UIntPtr => new("System.UIntPtr", "nuint"),
-        PrimitiveTypeCode.Void => new("System.Void", "void"),
-        _ => new("System.Object", "object")
-    };
-
-    public ApiType GetSZArrayType(ApiType elementType) =>
-        new(elementType.Documentation + "[]", elementType.Display + "[]", true);
-
-    public ApiType GetTypeFromDefinition(
-        MetadataReader reader,
-        TypeDefinitionHandle handle,
-        byte rawTypeKind)
-    {
-        ApiType type = GetTypeFromDefinitionCore(handle);
-        return rawTypeKind is (byte)SignatureTypeKind.Class
-            ? type with { IsNullableCapable = true }
-            : type;
-    }
-
-    public ApiType GetTypeFromReference(
-        MetadataReader reader,
-        TypeReferenceHandle handle,
-        byte rawTypeKind)
-    {
-        int row = MetadataTokens.GetRowNumber(handle);
-        ApiType type = _references[row];
-        if (type.Documentation is null)
-        {
-            TypeReference reference = reader.GetTypeReference(handle);
-            string name = reader.GetString(reference.Name);
-            string documentation = reference.ResolutionScope.Kind is HandleKind.TypeReference
-                ? string.Concat(
-                    GetTypeFromReference(reader, (TypeReferenceHandle)reference.ResolutionScope, 0).Documentation,
-                    "+",
-                    name)
-                : QualifiedName(reader.GetString(reference.Namespace), name);
-            type = new ApiType(documentation, ShortDisplayName(documentation));
-            _references[row] = type;
-        }
-
-        return rawTypeKind is (byte)SignatureTypeKind.Class
-            ? type with { IsNullableCapable = true }
-            : type;
-    }
-
-    public ApiType GetTypeFromSpecification(
-        MetadataReader reader,
-        GenericContext genericContext,
-        TypeSpecificationHandle handle,
-        byte rawTypeKind) => reader.GetTypeSpecification(handle).DecodeSignature(this, genericContext);
-
-    public ApiType GetTypeFromHandle(MetadataReader reader, EntityHandle handle, GenericContext context) => handle.Kind switch
-    {
-        HandleKind.TypeDefinition => GetTypeFromDefinition(reader, (TypeDefinitionHandle)handle, 0),
-        HandleKind.TypeReference => GetTypeFromReference(reader, (TypeReferenceHandle)handle, 0),
-        HandleKind.TypeSpecification => GetTypeFromSpecification(reader, context, (TypeSpecificationHandle)handle, 0),
-        _ => new ApiType("System.Object", "object")
-    };
-
-    private static string StripArity(string value)
-    {
-        int arity = value.LastIndexOf('`');
-        return arity < 0 ? value : value[..arity];
-    }
-
-    private static string GenericParameterDocumentation(string[] cache, string prefix, int index) =>
-        index < cache.Length
-            ? cache[index]
-            : string.Concat(prefix, index.ToString(CultureInfo.InvariantCulture));
-
-    private static string FormatGenericType(
-        string genericType,
-        ImmutableArray<ApiType> typeArguments,
-        bool documentation)
-    {
-        Span<char> initial = stackalloc char[256];
-        PooledTextBuilder builder = new(initial);
-        try
-        {
-            builder.Append(StripArity(genericType));
-            builder.Append(documentation ? '{' : '<');
-            for (int index = 0; index < typeArguments.Length; index++)
-            {
-                if (index is not 0)
-                {
-                    builder.Append(documentation ? "," : ", ");
-                }
-
-                builder.Append(documentation
-                    ? typeArguments[index].Documentation
-                    : typeArguments[index].Display);
-            }
-
-            builder.Append(documentation ? '}' : '>');
-            return builder.ToString();
-        }
-        finally
-        {
-            builder.Dispose();
-        }
-    }
-
-    private static string ShortDisplayName(string documentation)
-    {
-        int separator = documentation.LastIndexOfAny(['.', '+']);
-        string name = separator < 0 ? documentation : documentation[(separator + 1)..];
-        return StripArity(name);
-    }
-
-    private ApiType GetTypeFromDefinitionCore(TypeDefinitionHandle handle)
-    {
-        int row = MetadataTokens.GetRowNumber(handle);
-        ApiType cached = _definitions[row];
-        if (cached.Documentation is not null)
-        {
-            return cached;
-        }
-
-        MetadataReader metadata = _metadata;
-        TypeDefinition definition = metadata.GetTypeDefinition(handle);
-        string name = metadata.GetString(definition.Name);
-        TypeDefinitionHandle declaring = definition.GetDeclaringType();
-        string documentation;
-        if (!declaring.IsNil)
-        {
-            documentation = string.Concat(GetTypeFromDefinitionCore(declaring).Documentation, "+", name);
-        }
-        else
-        {
-            documentation = QualifiedName(metadata.GetString(definition.Namespace), name);
-        }
-
-        cached = new ApiType(documentation, ShortDisplayName(documentation));
-        _definitions[row] = cached;
-        return cached;
-    }
-
-    private static string QualifiedName(string @namespace, string name) =>
-        @namespace.Length is 0 ? name : string.Concat(@namespace, ".", name);
 }

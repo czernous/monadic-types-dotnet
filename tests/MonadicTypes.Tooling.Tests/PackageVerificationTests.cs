@@ -67,7 +67,7 @@ public sealed class PackageVerificationTests : IDisposable
         using ZipArchive archive = ZipFile.Open(path, ZipArchiveMode.Create);
         foreach (string entry in entries)
         {
-            archive.CreateEntry(entry);
+            _ = archive.CreateEntry(entry);
         }
 
         return path;

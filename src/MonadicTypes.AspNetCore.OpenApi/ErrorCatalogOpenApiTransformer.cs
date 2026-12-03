@@ -42,7 +42,7 @@ internal sealed class ErrorCatalogOpenApiTransformer : IOpenApiOperationTransfor
             {
                 ErrorCatalogMetadata catalog => Apply(operation, catalog),
                 ProducesErrorCatalogAttribute attribute => Apply(operation, attribute),
-                _ => false
+                _ => false,
             };
         }
 
@@ -70,10 +70,10 @@ internal sealed class ErrorCatalogOpenApiTransformer : IOpenApiOperationTransfor
         }
 
         int bucketCount = GetBucketCount(entryCount);
-        ulong[]? rented = null;
-        Span<ulong> buckets = bucketCount <= MaxStackBuckets
+        ulong[]? rented = bucketCount <= MaxStackBuckets ? null : ArrayPool<ulong>.Shared.Rent(bucketCount);
+        Span<ulong> buckets = rented is null
             ? stackalloc ulong[bucketCount]
-            : (rented = ArrayPool<ulong>.Shared.Rent(bucketCount)).AsSpan(0, bucketCount);
+            : rented.AsSpan(0, bucketCount);
         buckets.Clear();
 
         try
@@ -134,14 +134,14 @@ internal sealed class ErrorCatalogOpenApiTransformer : IOpenApiOperationTransfor
     {
         ErrorCatalogMetadata catalog => catalog.Count,
         ProducesErrorCatalogAttribute => 1,
-        _ => 0
+        _ => 0,
     };
 
     private static ErrorCatalogEntry GetEntry(object metadata, int index) => metadata switch
     {
         ErrorCatalogMetadata catalog => catalog.AsSpan()[index],
         ProducesErrorCatalogAttribute attribute when index == 0 => attribute.Entry,
-        _ => throw new ArgumentOutOfRangeException(nameof(index))
+        _ => throw new ArgumentOutOfRangeException(nameof(index)),
     };
 
     private static InvalidOperationException DuplicateCode(string code) =>
@@ -226,34 +226,32 @@ internal sealed class ErrorCatalogOpenApiTransformer : IOpenApiOperationTransfor
         OpenApiSchema codeSchema = new()
         {
             Type = JsonSchemaType.String,
-            Description = "Stable machine-readable error code."
+            Description = "Stable machine-readable error code.",
         };
         OpenApiSchema catalogSchema = new()
         {
             Type = JsonSchemaType.Object,
             Properties = new Dictionary<string, IOpenApiSchema>(StringComparer.Ordinal)
             {
-                ["code"] = codeSchema
+                ["code"] = codeSchema,
             },
-            Required = new HashSet<string>(StringComparer.Ordinal) { "code" }
+            Required = new HashSet<string>(StringComparer.Ordinal) { "code" },
         };
 
         mediaType.Schema = new OpenApiSchema
         {
             AllOf = mediaType.Schema is { } generatedSchema
                 ? [generatedSchema, catalogSchema]
-                : [catalogSchema]
+                : [catalogSchema],
         };
         return codeSchema;
     }
 
     private static OpenApiExample CreateExample(in ErrorCatalogEntry entry)
     {
-        Error error = entry.Type switch
-        {
-            ErrorType.Custom => Error.Custom(1, entry.Code, entry.Description, isMessagePublic: true),
-            _ => new Error(entry.Type, entry.Code, entry.Description, isMessagePublic: true)
-        };
+        Error error = entry.Type is ErrorType.Custom
+            ? Error.Custom(1, entry.Code, entry.Description, isMessagePublic: true)
+            : new Error(entry.Type, entry.Code, entry.Description, isMessagePublic: true);
         ProblemDetails details = entry.StatusCode is { } statusCode
             ? ErrorProblemDetails.CreateExample(error, statusCode)
             : ErrorProblemDetails.CreateExample(error);
@@ -267,8 +265,8 @@ internal sealed class ErrorCatalogOpenApiTransformer : IOpenApiOperationTransfor
                 ["title"] = details.Title,
                 ["status"] = details.Status,
                 ["detail"] = details.Detail,
-                ["code"] = entry.Code
-            }
+                ["code"] = entry.Code,
+            },
         };
     }
 }

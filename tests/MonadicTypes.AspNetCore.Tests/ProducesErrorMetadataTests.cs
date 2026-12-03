@@ -6,12 +6,10 @@ namespace MonadicTypes.AspNetCore.Tests;
 public class ProducesErrorMetadataTests
 {
     [Fact]
-    public void CatalogEntry_RetainsCompactStorageWithStatusOverrides()
-    {
+    public void CatalogEntry_RetainsCompactStorageWithStatusOverrides() =>
         // Preserve the accepted array ownership cost: two references plus one
         // pointer-sized slot for category and optional HTTP status.
         Assert.Equal(3 * IntPtr.Size, System.Runtime.CompilerServices.Unsafe.SizeOf<ErrorCatalogEntry>());
-    }
 
     [Theory]
     [InlineData(0)]
@@ -20,9 +18,9 @@ public class ProducesErrorMetadataTests
     [InlineData(600)]
     public void MetadataConstructors_RejectNonErrorStatusOverrides(int status)
     {
-        Assert.Throws<ArgumentOutOfRangeException>(() => new ErrorCatalogEntry(ErrorType.Custom, "CUSTOM", "Failure.", status));
-        Assert.Throws<ArgumentOutOfRangeException>(() => new ProducesErrorAttribute(ErrorType.Custom, status));
-        Assert.Throws<ArgumentOutOfRangeException>(() => new ProducesErrorCatalogAttribute(ErrorType.Custom, "CUSTOM", "Failure.", status));
+        _ = Assert.Throws<ArgumentOutOfRangeException>(() => new ErrorCatalogEntry(ErrorType.Custom, "CUSTOM", "Failure.", status));
+        _ = Assert.Throws<ArgumentOutOfRangeException>(() => new ProducesErrorAttribute(ErrorType.Custom, status));
+        _ = Assert.Throws<ArgumentOutOfRangeException>(() => new ProducesErrorCatalogAttribute(ErrorType.Custom, "CUSTOM", "Failure.", status));
     }
 
     [Fact]
@@ -47,7 +45,7 @@ public class ProducesErrorMetadataTests
         await using var app = builder.Build();
         var endpoint = Microsoft.AspNetCore.Builder.EndpointRouteBuilderExtensions.MapGet(app, "/invalid", static () => "ok");
 
-        Assert.Throws<ArgumentOutOfRangeException>(() =>
+        _ = Assert.Throws<ArgumentOutOfRangeException>(() =>
             endpoint.ProducesErrors(ErrorType.Failure, (ErrorType)33));
     }
 
@@ -70,16 +68,16 @@ public class ProducesErrorMetadataTests
     {
         ErrorCatalogEntry[] entries =
         [
-            new(ErrorType.NotFound, "MISSING", "The value was not found.")
+            new(ErrorType.NotFound, "MISSING", "The value was not found."),
         ];
         ErrorCatalogMetadata metadata = new(entries);
         entries[0] = new(ErrorType.Conflict, "CHANGED", "The caller changed its array.");
 
         Assert.Equal("MISSING", metadata.AsSpan()[0].Code);
-        Assert.Throws<ArgumentException>(() => new ErrorCatalogMetadata(
+        _ = Assert.Throws<ArgumentException>(() => new ErrorCatalogMetadata(
         [
             new(ErrorType.NotFound, "DUPLICATE", "First."),
-            new(ErrorType.Conflict, "DUPLICATE", "Second.")
+            new(ErrorType.Conflict, "DUPLICATE", "Second."),
         ]));
     }
 
@@ -96,7 +94,7 @@ public class ProducesErrorMetadataTests
             new(ErrorType.NotFound, "MISSING_06", "The value was not found."),
             new(ErrorType.NotFound, "MISSING_07", "The value was not found."),
             new(ErrorType.NotFound, "MISSING_08", "The value was not found."),
-            new(ErrorType.NotFound, "MISSING_09", "The value was not found.")
+            new(ErrorType.NotFound, "MISSING_09", "The value was not found."),
         ];
 
         ErrorCatalogMetadata metadata = new(entries);
@@ -108,10 +106,10 @@ public class ProducesErrorMetadataTests
     [Fact]
     public void CatalogMetadata_RejectsEmptyAndUninitializedEntries()
     {
-        Assert.Throws<ArgumentException>(() => new ErrorCatalogMetadata([]));
-        Assert.Throws<ArgumentException>(() => new ErrorCatalogMetadata(
+        _ = Assert.Throws<ArgumentException>(() => new ErrorCatalogMetadata([]));
+        _ = Assert.Throws<ArgumentException>(() => new ErrorCatalogMetadata(
         [
-            default
+            default,
         ]));
     }
 
@@ -120,10 +118,10 @@ public class ProducesErrorMetadataTests
     {
         const ErrorType undefined = (ErrorType)byte.MaxValue;
 
-        Assert.Throws<ArgumentOutOfRangeException>(() =>
+        _ = Assert.Throws<ArgumentOutOfRangeException>(() =>
             new ErrorCatalogEntry(undefined, "UNDEFINED", "Undefined category."));
-        Assert.Throws<ArgumentOutOfRangeException>(() => new ProducesErrorAttribute(undefined));
-        Assert.Throws<ArgumentOutOfRangeException>(() =>
+        _ = Assert.Throws<ArgumentOutOfRangeException>(() => new ProducesErrorAttribute(undefined));
+        _ = Assert.Throws<ArgumentOutOfRangeException>(() =>
             new ProducesErrorCatalogAttribute(undefined, "UNDEFINED", "Undefined category."));
     }
 }

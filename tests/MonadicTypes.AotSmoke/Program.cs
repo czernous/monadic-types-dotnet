@@ -1,6 +1,4 @@
 using System.Diagnostics;
-using Microsoft.AspNetCore.Builder;
-using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Http.HttpResults;
 using MonadicTypes;
 using MonadicTypes.AspNetCore;
@@ -8,7 +6,7 @@ using MonadicTypes.Async;
 using MonadicTypes.Effects;
 
 WebApplicationBuilder builder = WebApplication.CreateSlimBuilder(args);
-WebApplication app = builder.Build();
+await using WebApplication app = builder.Build();
 app.MapGet("/items/{id:int}", static (int id) =>
     Result<int, Error>.Ok(id).ToHttpResult(TypedResults.Ok))
     .ProducesErrors(ErrorType.NotFound);
@@ -43,7 +41,7 @@ return response.Result is ProblemHttpResult { StatusCode: StatusCodes.Status404N
     ? 0
     : 1;
 
-public static partial class AotOperations
+internal static partial class AotOperations
 {
     [GenerateValueFunction]
     public static ValueTask<long> IncrementAsync(int value) => ValueTask.FromResult(value + 1L);

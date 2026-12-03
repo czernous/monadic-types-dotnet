@@ -9,9 +9,7 @@
     <ManagePackageVersionsCentrally>false</ManagePackageVersionsCentrally>
     <RestorePackagesWithLockFile>false</RestorePackagesWithLockFile>
     <RestoreLockedMode>false</RestoreLockedMode>
-    <SkipRepositoryAnalyzers>true</SkipRepositoryAnalyzers>
     <PackageVersionToTest Condition="'$(PackageVersionToTest)' == ''">0.1.0-dev</PackageVersionToTest>
-    <NoWarn>$(NoWarn);CA2012</NoWarn>
     <DefaultItemExcludes>
       $(DefaultItemExcludes);
       $(MSBuildProjectDirectory)\bin\**;

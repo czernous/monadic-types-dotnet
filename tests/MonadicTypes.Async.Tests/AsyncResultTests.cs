@@ -150,7 +150,7 @@ public class AsyncResultTests
     }
 }
 
-public static partial class GeneratedAsyncOperations
+internal static partial class GeneratedAsyncOperations
 {
     [GenerateValueFunction]
     public static ValueTask<long> MapValueTask(int value) => ValueTask.FromResult(value + 1L);

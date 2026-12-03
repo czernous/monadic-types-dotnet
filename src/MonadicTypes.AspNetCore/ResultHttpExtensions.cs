@@ -1,7 +1,6 @@
 using System.Diagnostics.CodeAnalysis;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Http.HttpResults;
-using MonadicTypes;
 
 namespace MonadicTypes.AspNetCore;
 
@@ -11,7 +10,14 @@ public static class ResultHttpExtensions
     extension<T>(in Result<T, Error> result)
     {
         /// <summary>Maps success with a delegate and structured failure with the default problem policy.</summary>
-        /// <example><code>Results&lt;Ok&lt;User&gt;, ProblemHttpResult&gt; response = result.ToHttpResult(TypedResults.Ok, httpContext);</code></example>
+        /// <example>
+        /// <code language="csharp">
+        /// Results&lt;Ok&lt;User&gt;, ProblemHttpResult&gt; response = result.ToHttpResult(TypedResults.Ok, httpContext);
+        /// </code>
+        /// </example>
+        /// <typeparam name="TSuccess">HTTP result type produced for success.</typeparam>
+        /// <param name="success">Maps the success value; invoked only for success.</param>
+        /// <param name="httpContext">Optional request context included in the problem payload.</param>
         public Results<TSuccess, ProblemHttpResult> ToHttpResult<
             [DynamicallyAccessedMembers(DynamicallyAccessedMemberTypes.PublicMethods |
                                         DynamicallyAccessedMemberTypes.NonPublicMethods)] TSuccess>(
@@ -22,6 +28,10 @@ public static class ResultHttpExtensions
                 : ErrorProblemDetails.ToHttpResult(result.Error, httpContext);
 
         /// <summary>Maps success with a value-function struct and structured failure with the default problem policy.</summary>
+        /// <typeparam name="TSuccess">HTTP result type produced for success.</typeparam>
+        /// <typeparam name="TSuccessMapper">Allocation-free callable that maps the success value to <typeparamref name="TSuccess"/>.</typeparam>
+        /// <param name="success">Allocation-free callable invoked only for success.</param>
+        /// <param name="httpContext">Optional request context included in the problem payload.</param>
         public Results<TSuccess, ProblemHttpResult> ToHttpResult<
             [DynamicallyAccessedMembers(DynamicallyAccessedMemberTypes.PublicMethods |
                                         DynamicallyAccessedMemberTypes.NonPublicMethods)] TSuccess,
@@ -38,6 +48,9 @@ public static class ResultHttpExtensions
     extension<T>(in Result<T, ValidationErrors> result)
     {
         /// <summary>Maps success with a delegate and failures to a validation problem result.</summary>
+        /// <typeparam name="TSuccess">HTTP result type produced for success.</typeparam>
+        /// <param name="success">Maps the success value; invoked only for success.</param>
+        /// <param name="httpContext">Optional request context included in the problem payload.</param>
         public Results<TSuccess, ValidationProblem> ToHttpResult<
             [DynamicallyAccessedMembers(DynamicallyAccessedMemberTypes.PublicMethods |
                                         DynamicallyAccessedMemberTypes.NonPublicMethods)] TSuccess>(
@@ -48,6 +61,10 @@ public static class ResultHttpExtensions
                 : ValidationErrorProblemDetails.ToHttpResult(result.Error, httpContext);
 
         /// <summary>Maps success with a value-function struct and failures to a validation problem result.</summary>
+        /// <typeparam name="TSuccess">HTTP result type produced for success.</typeparam>
+        /// <typeparam name="TSuccessMapper">Allocation-free callable that maps the success value to <typeparamref name="TSuccess"/>.</typeparam>
+        /// <param name="success">Allocation-free callable invoked only for success.</param>
+        /// <param name="httpContext">Optional request context included in the problem payload.</param>
         public Results<TSuccess, ValidationProblem> ToHttpResult<
             [DynamicallyAccessedMembers(DynamicallyAccessedMemberTypes.PublicMethods |
                                         DynamicallyAccessedMemberTypes.NonPublicMethods)] TSuccess,
@@ -64,6 +81,9 @@ public static class ResultHttpExtensions
         where TError : notnull, IErrorConvertible<Error>
     {
         /// <summary>Maps success with a delegate and converts a domain error to the default problem result.</summary>
+        /// <typeparam name="TSuccess">HTTP result type produced for success.</typeparam>
+        /// <param name="success">Maps the success value; invoked only for success.</param>
+        /// <param name="httpContext">Optional request context included in the problem payload.</param>
         public Results<TSuccess, ProblemHttpResult> ToHttpResult<
             [DynamicallyAccessedMembers(DynamicallyAccessedMemberTypes.PublicMethods |
                                         DynamicallyAccessedMemberTypes.NonPublicMethods)] TSuccess>(
@@ -80,6 +100,10 @@ public static class ResultHttpExtensions
         /// Fully caller-owned mapping path for any error type. Use this to return
         /// custom ProblemDetails, framework results, or application-specific results.
         /// </summary>
+        /// <typeparam name="TSuccess">HTTP result type produced for success.</typeparam>
+        /// <typeparam name="TFailure">HTTP result type produced for failure.</typeparam>
+        /// <param name="success">Maps the success value; invoked only for success.</param>
+        /// <param name="failure">Maps the error; invoked only for failure.</param>
         public Results<TSuccess, TFailure> ToHttpResult<
             [DynamicallyAccessedMembers(DynamicallyAccessedMemberTypes.PublicMethods |
                                         DynamicallyAccessedMemberTypes.NonPublicMethods)] TSuccess,
@@ -93,6 +117,12 @@ public static class ResultHttpExtensions
                 : failure(result.Error);
 
         /// <summary>Maps failure with a value-type mapper while retaining a delegate success mapper.</summary>
+        /// <typeparam name="TSuccess">HTTP result type produced for success.</typeparam>
+        /// <typeparam name="TFailure">HTTP result type produced for failure.</typeparam>
+        /// <typeparam name="TMapper">Value-type mapper that maps the error to <typeparamref name="TFailure"/>.</typeparam>
+        /// <param name="success">Maps the success value; invoked only for success.</param>
+        /// <param name="failure">Value-type mapper invoked only for failure.</param>
+        /// <param name="httpContext">Optional request context passed to <paramref name="failure"/>.</param>
         public Results<TSuccess, TFailure> ToHttpResult<
             [DynamicallyAccessedMembers(DynamicallyAccessedMemberTypes.PublicMethods |
                                         DynamicallyAccessedMemberTypes.NonPublicMethods)] TSuccess,
@@ -109,6 +139,13 @@ public static class ResultHttpExtensions
                 : failure.Map(result.Error, httpContext);
 
         /// <summary>Maps both branches through value-type mappers for allocation-free dispatch.</summary>
+        /// <typeparam name="TSuccess">HTTP result type produced for success.</typeparam>
+        /// <typeparam name="TFailure">HTTP result type produced for failure.</typeparam>
+        /// <typeparam name="TSuccessMapper">Allocation-free callable that maps the success value to <typeparamref name="TSuccess"/>.</typeparam>
+        /// <typeparam name="TFailureMapper">Value-type mapper that maps the error to <typeparamref name="TFailure"/>.</typeparam>
+        /// <param name="success">Allocation-free callable invoked only for success.</param>
+        /// <param name="failure">Value-type mapper invoked only for failure.</param>
+        /// <param name="httpContext">Optional request context passed to <paramref name="failure"/>.</param>
         public Results<TSuccess, TFailure> ToHttpResult<
             [DynamicallyAccessedMembers(DynamicallyAccessedMemberTypes.PublicMethods |
                                         DynamicallyAccessedMemberTypes.NonPublicMethods)] TSuccess,

@@ -1,15 +1,15 @@
 using System.Collections.Immutable;
+using System.Diagnostics.CodeAnalysis;
 using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CSharp;
 using Microsoft.CodeAnalysis.Diagnostics;
-using MonadicTypes;
-using MonadicTypes.Analyzers;
 
 namespace MonadicTypes.Analyzers.Tests;
 
 public sealed class OptionNullComparisonAnalyzerTests
 {
     [Fact]
+    [SuppressMessage("Usage", "MA0136:Raw String contains an implicit end of line character", Justification = ".gitattributes checks every source file out with LF endings, so the test source and its expected positions are identical on every machine.")]
     public async Task ReportsBothNullComparisonDirections()
     {
         ImmutableArray<Diagnostic> diagnostics = await AnalyzeAsync("""
@@ -26,6 +26,7 @@ static class Sample
     }
 
     [Fact]
+    [SuppressMessage("Usage", "MA0136:Raw String contains an implicit end of line character", Justification = ".gitattributes checks every source file out with LF endings, so the test source and its expected positions are identical on every machine.")]
     public async Task LeavesExplicitOptionChecksAndNullableValuesAlone()
     {
         ImmutableArray<Diagnostic> diagnostics = await AnalyzeAsync("""
@@ -41,6 +42,7 @@ static class Sample
     }
 
     [Fact]
+    [SuppressMessage("Usage", "MA0136:Raw String contains an implicit end of line character", Justification = ".gitattributes checks every source file out with LF endings, so the test source and its expected positions are identical on every machine.")]
     public async Task ReportsMapThatCreatesNestedResult()
     {
         ImmutableArray<Diagnostic> diagnostics = await AnalyzeAsync("""
@@ -57,6 +59,7 @@ static class Sample
     }
 
     [Fact]
+    [SuppressMessage("Usage", "MA0136:Raw String contains an implicit end of line character", Justification = ".gitattributes checks every source file out with LF endings, so the test source and its expected positions are identical on every machine.")]
     public async Task LeavesBindAndFlatMapValuesAlone()
     {
         ImmutableArray<Diagnostic> diagnostics = await AnalyzeAsync("""
@@ -73,6 +76,7 @@ static class Sample
     }
 
     [Fact]
+    [SuppressMessage("Usage", "MA0136:Raw String contains an implicit end of line character", Justification = ".gitattributes checks every source file out with LF endings, so the test source and its expected positions are identical on every machine.")]
     public async Task ReportsNestedOptionProjection()
     {
         ImmutableArray<Diagnostic> diagnostics = await AnalyzeAsync("""
@@ -89,6 +93,7 @@ static class Sample
     }
 
     [Fact]
+    [SuppressMessage("Usage", "MA0136:Raw String contains an implicit end of line character", Justification = ".gitattributes checks every source file out with LF endings, so the test source and its expected positions are identical on every machine.")]
     public async Task ReportsNestedResultCombinationProjection()
     {
         ImmutableArray<Diagnostic> diagnostics = await AnalyzeAsync("""
@@ -108,6 +113,7 @@ static class Sample
     }
 
     [Fact]
+    [SuppressMessage("Usage", "MA0136:Raw String contains an implicit end of line character", Justification = ".gitattributes checks every source file out with LF endings, so the test source and its expected positions are identical on every machine.")]
     public async Task ReportsNestedResultErrorProjection()
     {
         ImmutableArray<Diagnostic> diagnostics = await AnalyzeAsync("""
@@ -124,6 +130,7 @@ static class Sample
     }
 
     [Fact]
+    [SuppressMessage("Usage", "MA0136:Raw String contains an implicit end of line character", Justification = ".gitattributes checks every source file out with LF endings, so the test source and its expected positions are identical on every machine.")]
     public async Task LeavesBindErrorAlone()
     {
         ImmutableArray<Diagnostic> diagnostics = await AnalyzeAsync("""
@@ -145,13 +152,13 @@ static class Sample
     {
         CSharpCompilation compilation = CSharpCompilation.Create(
             "AnalyzerTests",
-            [CSharpSyntaxTree.ParseText(source)],
+            [CSharpSyntaxTree.ParseText(source, cancellationToken: TestContext.Current.CancellationToken)],
             PlatformReferences,
             new CSharpCompilationOptions(OutputKind.DynamicallyLinkedLibrary));
-        Assert.DoesNotContain(compilation.GetDiagnostics(), static diagnostic => diagnostic.Severity == DiagnosticSeverity.Error);
+        Assert.DoesNotContain(compilation.GetDiagnostics(TestContext.Current.CancellationToken), static diagnostic => diagnostic.Severity == DiagnosticSeverity.Error);
 
         CompilationWithAnalyzers analyzed = compilation.WithAnalyzers([analyzer]);
-        return await analyzed.GetAnalyzerDiagnosticsAsync();
+        return await analyzed.GetAnalyzerDiagnosticsAsync(TestContext.Current.CancellationToken);
     }
 
     private static readonly ImmutableArray<PortableExecutableReference> PlatformReferences =
@@ -159,6 +166,6 @@ static class Sample
         .. ((string)AppContext.GetData("TRUSTED_PLATFORM_ASSEMBLIES")!)
             .Split(Path.PathSeparator)
             .Select(static path => MetadataReference.CreateFromFile(path)),
-        MetadataReference.CreateFromFile(typeof(Option<>).Assembly.Location)
+        MetadataReference.CreateFromFile(typeof(Option<>).Assembly.Location),
     ];
 }

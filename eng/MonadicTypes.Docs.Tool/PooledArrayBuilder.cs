@@ -1,8 +1,9 @@
 using System.Buffers;
+using System.Diagnostics.CodeAnalysis;
 
 namespace MonadicTypes.Tooling;
 
-internal struct PooledArrayBuilder<T>
+internal struct PooledArrayBuilder<T> : IDisposable
 {
     private T[]? _items;
     private int _count;
@@ -29,6 +30,7 @@ internal struct PooledArrayBuilder<T>
         return result;
     }
 
+    [SuppressMessage("Correctness", "IDISP008:Don't assign member with injected and created disposables", Justification = "Resetting the builder after returning its rented buffer makes a second Dispose a no-op instead of a double return.")]
     public void Dispose()
     {
         T[]? items = _items;

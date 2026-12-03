@@ -1,6 +1,5 @@
 using FluentValidation;
 using FluentValidation.Results;
-using MonadicTypes;
 
 namespace MonadicTypes.FluentValidation.CompatibilityTests;
 
@@ -21,7 +20,7 @@ public sealed class FluentValidationCompatibilityTests
                     Severity.Error => ValidationSeverity.Error,
                     Severity.Warning => ValidationSeverity.Warning,
                     Severity.Info => ValidationSeverity.Information,
-                    _ => throw new ArgumentOutOfRangeException(nameof(failure))
+                    _ => throw new ArgumentOutOfRangeException(nameof(failure)),
                 }));
 
         ValidationIssue issue = Assert.Single(errors);
@@ -37,7 +36,7 @@ public sealed class FluentValidationCompatibilityTests
         using CancellationTokenSource cancellation = new();
         await cancellation.CancelAsync();
 
-        await Assert.ThrowsAnyAsync<OperationCanceledException>(() =>
+        _ = await Assert.ThrowsAnyAsync<OperationCanceledException>(() =>
             new CustomerValidator().ValidateAsync(new Customer(string.Empty), cancellation.Token));
     }
 
@@ -45,12 +44,9 @@ public sealed class FluentValidationCompatibilityTests
 
     private sealed class CustomerValidator : AbstractValidator<Customer>
     {
-        public CustomerValidator()
-        {
-            RuleFor(customer => customer.Email)
+        public CustomerValidator() => _ = RuleFor(customer => customer.Email)
                 .NotEmpty()
                 .WithErrorCode("EMAIL_REQUIRED")
                 .WithMessage("Email is required.");
-        }
     }
 }

@@ -1,4 +1,6 @@
 using System.Buffers;
+using System.Diagnostics.CodeAnalysis;
+using System.Globalization;
 using System.Runtime.CompilerServices;
 using System.Text;
 
@@ -11,13 +13,11 @@ internal static class VerifyLockfiles
     private static readonly SearchValues<byte> JsonWhitespace =
         SearchValues.Create(" \t\r\n"u8);
     private static readonly SearchValues<byte> JsonStringSpecial = SearchValues.Create(
-    [
         0, 1, 2, 3, 4, 5, 6, 7,
         8, 9, 10, 11, 12, 13, 14, 15,
         16, 17, 18, 19, 20, 21, 22, 23,
         24, 25, 26, 27, 28, 29, 30, 31,
-        (byte)'\"', (byte)'\\'
-    ]);
+        (byte)'\"', (byte)'\\');
 
     public static int Run(ReadOnlySpan<string> args)
     {
@@ -33,7 +33,9 @@ internal static class VerifyLockfiles
 
         if (!hasViolations)
         {
-            Console.WriteLine($"Verified {lockFileCount} runtime-identifier-neutral shipping lock files.");
+            Console.WriteLine(string.Create(
+                CultureInfo.InvariantCulture,
+                $"Verified {lockFileCount} runtime-identifier-neutral shipping lock files."));
             return 0;
         }
 
@@ -102,10 +104,10 @@ internal static class VerifyLockfiles
         ReadOnlySpan<char> prefix = "src";
         ReadOnlySpan<char> fileName = "packages.lock.json";
         int capacity = repositoryRoot.Length + prefix.Length + utf8Directory.Length + fileName.Length + 3;
-        char[]? rented = null;
-        Span<char> path = capacity <= StackLimit
+        char[]? rented = capacity <= StackLimit ? null : ArrayPool<char>.Shared.Rent(capacity);
+        Span<char> path = rented is null
             ? stackalloc char[capacity]
-            : (rented = ArrayPool<char>.Shared.Rent(capacity)).AsSpan(0, capacity);
+            : rented.AsSpan(0, capacity);
         try
         {
             int offset = 0;
@@ -149,7 +151,7 @@ internal static class VerifyLockfiles
                     ref hasViolations,
                     repositoryRoot,
                     lockFile,
-                    $"invalid JSON at byte {reader.Offset}");
+                    string.Create(CultureInfo.InvariantCulture, $"invalid JSON at byte {reader.Offset}"));
             }
             else if (!foundDependencies)
             {
@@ -217,11 +219,10 @@ internal static class VerifyLockfiles
     internal ref struct LockJsonReader(ReadOnlySpan<byte> json)
     {
         private readonly ReadOnlySpan<byte> _json = json;
-        private int _offset;
         private bool _foundDependencies;
         private ReadOnlySpan<byte> _runtimeTarget;
 
-        public readonly int Offset => _offset;
+        public int Offset { get; private set; }
 
         public bool TryRead(out bool foundDependencies, out ReadOnlySpan<byte> runtimeTarget)
         {
@@ -230,7 +231,7 @@ internal static class VerifyLockfiles
             SkipWhitespace();
             foundDependencies = _foundDependencies;
             runtimeTarget = _runtimeTarget;
-            return valid && _offset == _json.Length;
+            return valid && Offset == _json.Length;
         }
 
         private bool ParseObject(bool isRoot, bool isDependencies, int depth)
@@ -246,7 +247,7 @@ internal static class VerifyLockfiles
                 return true;
             }
 
-            while (_offset < _json.Length)
+            while (Offset < _json.Length)
             {
                 if (!ParseString(out ReadOnlySpan<byte> key, out bool escaped))
                 {
@@ -347,8 +348,8 @@ internal static class VerifyLockfiles
                 (byte)'t' => ConsumeLiteral("true"u8),
                 (byte)'f' => ConsumeLiteral("false"u8),
                 (byte)'n' => ConsumeLiteral("null"u8),
-                (byte)'-' or >= (byte)'0' and <= (byte)'9' => ParseNumber(),
-                _ => false
+                (byte)'-' or (>= (byte)'0' and <= (byte)'9') => ParseNumber(),
+                _ => false,
             };
         }
 
@@ -361,21 +362,21 @@ internal static class VerifyLockfiles
                 return false;
             }
 
-            int start = _offset;
-            while (_offset < _json.Length)
+            int start = Offset;
+            while (Offset < _json.Length)
             {
-                int special = _json[_offset..].IndexOfAny(JsonStringSpecial);
+                int special = _json[Offset..].IndexOfAny(JsonStringSpecial);
                 if (special < 0)
                 {
-                    _offset = _json.Length;
+                    Offset = _json.Length;
                     return false;
                 }
 
-                _offset += special;
-                byte current = _json[_offset++];
+                Offset += special;
+                byte current = _json[Offset++];
                 if (current is (byte)'\"')
                 {
-                    value = _json[start..(_offset - 1)];
+                    value = _json[start..(Offset - 1)];
                     return true;
                 }
 
@@ -390,12 +391,12 @@ internal static class VerifyLockfiles
                 }
 
                 escaped = true;
-                if (_offset >= _json.Length)
+                if (Offset >= _json.Length)
                 {
                     return false;
                 }
 
-                byte escape = _json[_offset++];
+                byte escape = _json[Offset++];
                 if (escape is (byte)'\"' or (byte)'\\' or (byte)'/'
                     or (byte)'b' or (byte)'f' or (byte)'n' or (byte)'r' or (byte)'t')
                 {
@@ -433,10 +434,10 @@ internal static class VerifyLockfiles
 
             if (Peek() is (byte)'e' or (byte)'E')
             {
-                _offset++;
+                Offset++;
                 if (Peek() is (byte)'+' or (byte)'-')
                 {
-                    _offset++;
+                    Offset++;
                 }
 
                 if (!ConsumeDigits(requireOne: true))
@@ -450,60 +451,64 @@ internal static class VerifyLockfiles
 
         private bool ConsumeDigits(bool requireOne)
         {
-            int start = _offset;
+            int start = Offset;
             while (Peek() is >= (byte)'0' and <= (byte)'9')
             {
-                _offset++;
+                Offset++;
             }
 
-            return !requireOne || _offset > start;
+            return !requireOne || Offset > start;
         }
 
+        [SuppressMessage("Roslynator", "RCS1233:Use short-circuiting operator", Justification = "The operands are side-effect-free comparisons; the non-short-circuit form keeps the check branchless.")]
+        [SuppressMessage("Major Code Smell", "S2178:Short-circuit logic should be used in boolean contexts", Justification = "The operands are side-effect-free comparisons; the non-short-circuit form keeps the check branchless.")]
         private bool ConsumeHex4()
         {
-            if (_json.Length - _offset < 4)
+            if (_json.Length - Offset < 4)
             {
                 return false;
             }
 
-            ReadOnlySpan<byte> hex = _json.Slice(_offset, 4);
+            ReadOnlySpan<byte> hex = _json.Slice(Offset, 4);
             bool valid = IsHex(hex[0]) & IsHex(hex[1]) & IsHex(hex[2]) & IsHex(hex[3]);
-            _offset += valid ? 4 : 0;
+            Offset += valid ? 4 : 0;
             return valid;
         }
 
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
+        [SuppressMessage("Roslynator", "RCS1233:Use short-circuiting operator", Justification = "The operands are side-effect-free comparisons; the non-short-circuit form keeps the check branchless.")]
+        [SuppressMessage("Major Code Smell", "S2178:Short-circuit logic should be used in boolean contexts", Justification = "The operands are side-effect-free comparisons; the non-short-circuit form keeps the check branchless.")]
         private static bool IsHex(byte value) =>
             (uint)(value - '0') <= 9u | (uint)((value | 0x20) - 'a') <= 5u;
 
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         private void SkipWhitespace()
         {
-            ReadOnlySpan<byte> remaining = _json[_offset..];
+            ReadOnlySpan<byte> remaining = _json[Offset..];
             int next = remaining.IndexOfAnyExcept(JsonWhitespace);
-            _offset += next < 0 ? remaining.Length : next;
+            Offset += next < 0 ? remaining.Length : next;
         }
 
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         private readonly byte Peek() =>
-            _offset < _json.Length ? _json[_offset] : byte.MaxValue;
+            Offset < _json.Length ? _json[Offset] : byte.MaxValue;
 
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         private bool Consume(byte value)
         {
             bool matches = Peek() == value;
-            _offset += matches ? 1 : 0;
+            Offset += matches ? 1 : 0;
             return matches;
         }
 
         private bool ConsumeLiteral(ReadOnlySpan<byte> literal)
         {
-            if (!_json[_offset..].StartsWith(literal))
+            if (!_json[Offset..].StartsWith(literal))
             {
                 return false;
             }
 
-            _offset += literal.Length;
+            Offset += literal.Length;
             return true;
         }
 
@@ -548,7 +553,7 @@ internal static class VerifyLockfiles
                         (byte)'r' => (byte)'\r',
                         (byte)'t' => (byte)'\t',
                         (byte)'u' when TryReadAsciiHex(encoded, ref source, out byte ascii) => ascii,
-                        _ => byte.MaxValue
+                        _ => byte.MaxValue,
                     };
                 }
 
@@ -591,7 +596,7 @@ internal static class VerifyLockfiles
             >= (byte)'0' and <= (byte)'9' => value - '0',
             >= (byte)'A' and <= (byte)'F' => value - 'A' + 10,
             >= (byte)'a' and <= (byte)'f' => value - 'a' + 10,
-            _ => -1
+            _ => -1,
         };
     }
 }

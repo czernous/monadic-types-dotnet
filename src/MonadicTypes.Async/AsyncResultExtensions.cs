@@ -1,3 +1,4 @@
+using System.Diagnostics.CodeAnalysis;
 using System.Runtime.CompilerServices;
 
 namespace MonadicTypes.Async;
@@ -12,7 +13,11 @@ public static class AsyncResultExtensions
     extension<T, TError>(in Result<T, TError> result) where TError : notnull
     {
         /// <summary>Maps a successful value through an asynchronous callback.</summary>
-        /// <example><code>Result&lt;UserDto, LoadError&gt; mapped = await result.MapAsync(LoadDtoAsync);</code></example>
+        /// <example>
+        /// <code language="csharp">
+        /// Result&lt;UserDto, LoadError&gt; mapped = await result.MapAsync(LoadDtoAsync);
+        /// </code>
+        /// </example>
         /// <typeparam name="TResult">Mapped success type.</typeparam>
         /// <param name="map">Callback invoked only for success.</param>
         /// <returns>An awaitable result containing the mapped value or original failure.</returns>
@@ -32,7 +37,11 @@ public static class AsyncResultExtensions
             MapResultAsync(result, map);
 
         /// <summary>Maps a successful value through a Task-returning callback.</summary>
-        /// <example><code>Result&lt;UserDto, LoadError&gt; mapped = await result.MapTaskAsync(LoadDtoTaskAsync);</code></example>
+        /// <example>
+        /// <code language="csharp">
+        /// Result&lt;UserDto, LoadError&gt; mapped = await result.MapTaskAsync(LoadDtoTaskAsync);
+        /// </code>
+        /// </example>
         /// <typeparam name="TResult">Mapped success type.</typeparam>
         /// <param name="map">Callback invoked only for success.</param>
         /// <returns>An awaitable result containing the mapped value or original failure.</returns>
@@ -51,7 +60,11 @@ public static class AsyncResultExtensions
             MapResultTaskAsync(result, map);
 
         /// <summary>Binds a successful value through an asynchronous continuation.</summary>
-        /// <example><code>Result&lt;Account, LoadError&gt; account = await result.BindAsync(LoadAccountAsync);</code></example>
+        /// <example>
+        /// <code language="csharp">
+        /// Result&lt;Account, LoadError&gt; account = await result.BindAsync(LoadAccountAsync);
+        /// </code>
+        /// </example>
         /// <typeparam name="TResult">Continuation success type.</typeparam>
         /// <param name="bind">Continuation invoked only for success.</param>
         /// <returns>The asynchronous continuation result or original failure.</returns>
@@ -70,7 +83,11 @@ public static class AsyncResultExtensions
             BindResultAsync(result, bind);
 
         /// <summary>Binds a successful value through a Task-returning continuation.</summary>
-        /// <example><code>Result&lt;Account, LoadError&gt; account = await result.BindTaskAsync(LoadAccountTaskAsync);</code></example>
+        /// <example>
+        /// <code language="csharp">
+        /// Result&lt;Account, LoadError&gt; account = await result.BindTaskAsync(LoadAccountTaskAsync);
+        /// </code>
+        /// </example>
         /// <typeparam name="TResult">Continuation success type.</typeparam>
         /// <param name="bind">Continuation invoked only for success.</param>
         /// <returns>The asynchronous continuation result or original failure.</returns>
@@ -89,7 +106,11 @@ public static class AsyncResultExtensions
             BindResultTaskAsync(result, bind);
 
         /// <summary>Binds a failure through an asynchronous continuation.</summary>
-        /// <example><code>Result&lt;User, FinalError&gt; recovered = await result.BindErrorAsync(RetryAsync);</code></example>
+        /// <example>
+        /// <code language="csharp">
+        /// Result&lt;User, FinalError&gt; recovered = await result.BindErrorAsync(RetryAsync);
+        /// </code>
+        /// </example>
         /// <typeparam name="TNextError">Continuation error type.</typeparam>
         /// <param name="bind">Continuation invoked only for failure.</param>
         /// <returns>The unchanged success or asynchronous failure continuation result.</returns>
@@ -110,7 +131,11 @@ public static class AsyncResultExtensions
             BindErrorResultAsync(result, bind);
 
         /// <summary>Binds a failure through a Task-returning continuation.</summary>
-        /// <example><code>Result&lt;User, FinalError&gt; recovered = await result.BindErrorTaskAsync(RetryTaskAsync);</code></example>
+        /// <example>
+        /// <code language="csharp">
+        /// Result&lt;User, FinalError&gt; recovered = await result.BindErrorTaskAsync(RetryTaskAsync);
+        /// </code>
+        /// </example>
         /// <typeparam name="TNextError">Continuation error type.</typeparam>
         /// <param name="bind">Continuation invoked only for failure.</param>
         /// <returns>The unchanged success or asynchronous failure continuation result.</returns>
@@ -134,7 +159,11 @@ public static class AsyncResultExtensions
     extension<T, TError>(in ValueTask<Result<T, TError>> source) where TError : notnull
     {
         /// <summary>Maps a completed or pending result through a synchronous callback.</summary>
-        /// <example><code>Result&lt;int, LoadError&gt; id = await pending.Map(static user =&gt; user.Id);</code></example>
+        /// <example>
+        /// <code language="csharp">
+        /// Result&lt;int, LoadError&gt; id = await pending.Map(static user =&gt; user.Id);
+        /// </code>
+        /// </example>
         /// <typeparam name="TResult">Mapped success type.</typeparam>
         /// <param name="map">Callback invoked only for success.</param>
         /// <returns>A single-consumption awaitable containing the mapped result.</returns>
@@ -143,7 +172,11 @@ public static class AsyncResultExtensions
             MapSource(source, map);
 
         /// <summary>Binds a completed or pending result through a synchronous continuation.</summary>
-        /// <example><code>Result&lt;Account, LoadError&gt; account = await pending.Bind(LoadAccount);</code></example>
+        /// <example>
+        /// <code language="csharp">
+        /// Result&lt;Account, LoadError&gt; account = await pending.Bind(LoadAccount);
+        /// </code>
+        /// </example>
         /// <typeparam name="TResult">Continuation success type.</typeparam>
         /// <param name="bind">Continuation invoked only for success.</param>
         /// <returns>A single-consumption awaitable containing the continuation result.</returns>
@@ -151,7 +184,11 @@ public static class AsyncResultExtensions
             BindSource(source, bind);
 
         /// <summary>Binds a completed or pending failure through a synchronous continuation.</summary>
-        /// <example><code>Result&lt;User, FinalError&gt; recovered = await pending.BindError(Retry);</code></example>
+        /// <example>
+        /// <code language="csharp">
+        /// Result&lt;User, FinalError&gt; recovered = await pending.BindError(Retry);
+        /// </code>
+        /// </example>
         /// <typeparam name="TNextError">Continuation error type.</typeparam>
         /// <param name="bind">Continuation invoked only for failure.</param>
         /// <returns>A single-consumption awaitable containing the resulting value.</returns>
@@ -406,31 +443,39 @@ public static class AsyncResultExtensions
     private static ValueTask<Result<TResult, TError>> MapResultAsync<T, TResult, TError>(
         in Result<T, TError> result,
         Func<T, ValueTask<TResult>> map)
-        where TError : notnull
-    {
-        if (result.IsFailure)
-        {
-            return ValueTask.FromResult(Result<TResult, TError>.Fail(result.Error));
-        }
+        where TError : notnull => result.IsFailure
+            ? ValueTask.FromResult(Result<TResult, TError>.Fail(result.Error))
+            : CompleteMap<TResult, TError>(map(result.Value));
 
-        return CompleteMap<TResult, TError>(map(result.Value));
-    }
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
+    private static ValueTask<Result<TResult, TError>> MapResultAsync<T, TResult, TError, TFunction>(
+        in Result<T, TError> result,
+        ValueFunction<T, ValueTask<TResult>, TFunction> map)
+        where TError : notnull
+        where TFunction : struct, IValueFunction<T, ValueTask<TResult>> => result.IsFailure
+            ? ValueTask.FromResult(Result<TResult, TError>.Fail(result.Error))
+            : CompleteMap<TResult, TError>(map.Invoke(result.Value));
 
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     private static ValueTask<Result<TResult, TError>> MapResultTaskAsync<T, TResult, TError>(
         in Result<T, TError> result,
         Func<T, Task<TResult>> map)
-        where TError : notnull
-    {
-        if (result.IsFailure)
-        {
-            return ValueTask.FromResult(Result<TResult, TError>.Fail(result.Error));
-        }
-
-        return CompleteMap<TResult, TError>(new ValueTask<TResult>(map(result.Value)));
-    }
+        where TError : notnull => result.IsFailure
+            ? ValueTask.FromResult(Result<TResult, TError>.Fail(result.Error))
+            : CompleteMap<TResult, TError>(new ValueTask<TResult>(map(result.Value)));
 
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
+    private static ValueTask<Result<TResult, TError>> MapResultTaskAsync<T, TResult, TError, TFunction>(
+        in Result<T, TError> result,
+        ValueFunction<T, Task<TResult>, TFunction> map)
+        where TError : notnull
+        where TFunction : struct, IValueFunction<T, Task<TResult>> => result.IsFailure
+            ? ValueTask.FromResult(Result<TResult, TError>.Fail(result.Error))
+            : CompleteMap<TResult, TError>(new ValueTask<TResult>(map.Invoke(result.Value)));
+
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
+    [SuppressMessage("Design", "MA0042:Do not use blocking calls in an async method", Justification = "The synchronous fast path reads the result only after IsCompletedSuccessfully; awaiting a completed task would add a state machine to a path that must not allocate (AGENTS.md, accepted paths allocate 0 B).")]
+    [SuppressMessage("Bug", "S5034:ValueTask should be consumed correctly", Justification = "The synchronous fast path reads the result only after IsCompletedSuccessfully; awaiting a completed task would add a state machine to a path that must not allocate (AGENTS.md, accepted paths allocate 0 B).")]
     private static ValueTask<Result<TResult, TError>> CompleteMap<TResult, TError>(
         in ValueTask<TResult> pending)
         where TError : notnull => pending.IsCompletedSuccessfully
@@ -449,56 +494,20 @@ public static class AsyncResultExtensions
             : ValueTask.FromResult(Result<TResult, TError>.Fail(result.Error));
 
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
-    private static ValueTask<Result<TResult, TError>> BindResultTaskAsync<T, TResult, TError>(
-        in Result<T, TError> result,
-        Func<T, Task<Result<TResult, TError>>> bind)
-        where TError : notnull => result.IsSuccess
-            ? new ValueTask<Result<TResult, TError>>(bind(result.Value))
-            : ValueTask.FromResult(Result<TResult, TError>.Fail(result.Error));
-
-    [MethodImpl(MethodImplOptions.AggressiveInlining)]
-    private static ValueTask<Result<T, TNextError>> BindErrorResultAsync<T, TError, TNextError>(
-        in Result<T, TError> result,
-        Func<TError, ValueTask<Result<T, TNextError>>> bind)
-        where TError : notnull
-        where TNextError : notnull => result.IsSuccess
-            ? ValueTask.FromResult(Result<T, TNextError>.Ok(result.Value))
-            : bind(result.Error);
-
-    [MethodImpl(MethodImplOptions.AggressiveInlining)]
-    private static ValueTask<Result<T, TNextError>> BindErrorResultTaskAsync<T, TError, TNextError>(
-        in Result<T, TError> result,
-        Func<TError, Task<Result<T, TNextError>>> bind)
-        where TError : notnull
-        where TNextError : notnull => result.IsSuccess
-            ? ValueTask.FromResult(Result<T, TNextError>.Ok(result.Value))
-            : new ValueTask<Result<T, TNextError>>(bind(result.Error));
-
-    [MethodImpl(MethodImplOptions.AggressiveInlining)]
-    private static ValueTask<Result<TResult, TError>> MapResultAsync<T, TResult, TError, TFunction>(
-        in Result<T, TError> result,
-        ValueFunction<T, ValueTask<TResult>, TFunction> map)
-        where TError : notnull
-        where TFunction : struct, IValueFunction<T, ValueTask<TResult>> => result.IsFailure
-            ? ValueTask.FromResult(Result<TResult, TError>.Fail(result.Error))
-            : CompleteMap<TResult, TError>(map.Invoke(result.Value));
-
-    [MethodImpl(MethodImplOptions.AggressiveInlining)]
-    private static ValueTask<Result<TResult, TError>> MapResultTaskAsync<T, TResult, TError, TFunction>(
-        in Result<T, TError> result,
-        ValueFunction<T, Task<TResult>, TFunction> map)
-        where TError : notnull
-        where TFunction : struct, IValueFunction<T, Task<TResult>> => result.IsFailure
-            ? ValueTask.FromResult(Result<TResult, TError>.Fail(result.Error))
-            : CompleteMap<TResult, TError>(new ValueTask<TResult>(map.Invoke(result.Value)));
-
-    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     private static ValueTask<Result<TResult, TError>> BindResultAsync<T, TResult, TError, TFunction>(
         in Result<T, TError> result,
         ValueFunction<T, ValueTask<Result<TResult, TError>>, TFunction> bind)
         where TError : notnull
         where TFunction : struct, IValueFunction<T, ValueTask<Result<TResult, TError>>> => result.IsSuccess
             ? bind.Invoke(result.Value)
+            : ValueTask.FromResult(Result<TResult, TError>.Fail(result.Error));
+
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
+    private static ValueTask<Result<TResult, TError>> BindResultTaskAsync<T, TResult, TError>(
+        in Result<T, TError> result,
+        Func<T, Task<Result<TResult, TError>>> bind)
+        where TError : notnull => result.IsSuccess
+            ? new ValueTask<Result<TResult, TError>>(bind(result.Value))
             : ValueTask.FromResult(Result<TResult, TError>.Fail(result.Error));
 
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
@@ -511,6 +520,15 @@ public static class AsyncResultExtensions
             : ValueTask.FromResult(Result<TResult, TError>.Fail(result.Error));
 
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
+    private static ValueTask<Result<T, TNextError>> BindErrorResultAsync<T, TError, TNextError>(
+        in Result<T, TError> result,
+        Func<TError, ValueTask<Result<T, TNextError>>> bind)
+        where TError : notnull
+        where TNextError : notnull => result.IsSuccess
+            ? ValueTask.FromResult(Result<T, TNextError>.Ok(result.Value))
+            : bind(result.Error);
+
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     private static ValueTask<Result<T, TNextError>> BindErrorResultAsync<T, TError, TNextError, TFunction>(
         in Result<T, TError> result,
         ValueFunction<TError, ValueTask<Result<T, TNextError>>, TFunction> bind)
@@ -519,6 +537,15 @@ public static class AsyncResultExtensions
         where TFunction : struct, IValueFunction<TError, ValueTask<Result<T, TNextError>>> => result.IsSuccess
             ? ValueTask.FromResult(Result<T, TNextError>.Ok(result.Value))
             : bind.Invoke(result.Error);
+
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
+    private static ValueTask<Result<T, TNextError>> BindErrorResultTaskAsync<T, TError, TNextError>(
+        in Result<T, TError> result,
+        Func<TError, Task<Result<T, TNextError>>> bind)
+        where TError : notnull
+        where TNextError : notnull => result.IsSuccess
+            ? ValueTask.FromResult(Result<T, TNextError>.Ok(result.Value))
+            : new ValueTask<Result<T, TNextError>>(bind(result.Error));
 
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     private static ValueTask<Result<T, TNextError>> BindErrorResultTaskAsync<T, TError, TNextError, TFunction>(
@@ -531,6 +558,8 @@ public static class AsyncResultExtensions
             : new ValueTask<Result<T, TNextError>>(bind.Invoke(result.Error));
 
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
+    [SuppressMessage("Design", "MA0042:Do not use blocking calls in an async method", Justification = "The synchronous fast path reads the result only after IsCompletedSuccessfully; awaiting a completed task would add a state machine to a path that must not allocate (AGENTS.md, accepted paths allocate 0 B).")]
+    [SuppressMessage("Bug", "S5034:ValueTask should be consumed correctly", Justification = "The synchronous fast path reads the result only after IsCompletedSuccessfully; awaiting a completed task would add a state machine to a path that must not allocate (AGENTS.md, accepted paths allocate 0 B).")]
     private static ValueTask<Result<TResult, TError>> MapSource<T, TResult, TError>(
         in ValueTask<Result<T, TError>> source,
         Func<T, TResult> map)
@@ -543,6 +572,8 @@ public static class AsyncResultExtensions
         Func<T, TResult> map)
         where TError : notnull => (await source.ConfigureAwait(false)).Map(map);
 
+    [SuppressMessage("Design", "MA0042:Do not use blocking calls in an async method", Justification = "The synchronous fast path reads the result only after IsCompletedSuccessfully; awaiting a completed task would add a state machine to a path that must not allocate (AGENTS.md, accepted paths allocate 0 B).")]
+    [SuppressMessage("Bug", "S5034:ValueTask should be consumed correctly", Justification = "The synchronous fast path reads the result only after IsCompletedSuccessfully; awaiting a completed task would add a state machine to a path that must not allocate (AGENTS.md, accepted paths allocate 0 B).")]
     private static ValueTask<Result<TResult, TError>> BindSource<T, TResult, TError>(
         ValueTask<Result<T, TError>> source,
         Func<T, Result<TResult, TError>> bind)
@@ -555,6 +586,8 @@ public static class AsyncResultExtensions
         Func<T, Result<TResult, TError>> bind)
         where TError : notnull => (await source.ConfigureAwait(false)).Bind(bind);
 
+    [SuppressMessage("Design", "MA0042:Do not use blocking calls in an async method", Justification = "The synchronous fast path reads the result only after IsCompletedSuccessfully; awaiting a completed task would add a state machine to a path that must not allocate (AGENTS.md, accepted paths allocate 0 B).")]
+    [SuppressMessage("Bug", "S5034:ValueTask should be consumed correctly", Justification = "The synchronous fast path reads the result only after IsCompletedSuccessfully; awaiting a completed task would add a state machine to a path that must not allocate (AGENTS.md, accepted paths allocate 0 B).")]
     private static ValueTask<Result<T, TNextError>> BindErrorSource<T, TError, TNextError>(
         ValueTask<Result<T, TError>> source,
         Func<TError, Result<T, TNextError>> bind)
@@ -569,10 +602,23 @@ public static class AsyncResultExtensions
         where TError : notnull
         where TNextError : notnull => (await source.ConfigureAwait(false)).BindError(bind);
 
+    [SuppressMessage("Design", "MA0042:Do not use blocking calls in an async method", Justification = "The synchronous fast path reads the result only after IsCompletedSuccessfully; awaiting a completed task would add a state machine to a path that must not allocate (AGENTS.md, accepted paths allocate 0 B).")]
+    [SuppressMessage("Bug", "S5034:ValueTask should be consumed correctly", Justification = "The synchronous fast path reads the result only after IsCompletedSuccessfully; awaiting a completed task would add a state machine to a path that must not allocate (AGENTS.md, accepted paths allocate 0 B).")]
     private static ValueTask<Result<TResult, TError>> MapSourceAsync<T, TResult, TError>(
         ValueTask<Result<T, TError>> source,
         Func<T, ValueTask<TResult>> map)
         where TError : notnull => source.IsCompletedSuccessfully
+            ? MapResultAsync(source.Result, map)
+            : AwaitMapSourceAsync(source, map);
+
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
+    [SuppressMessage("Design", "MA0042:Do not use blocking calls in an async method", Justification = "The synchronous fast path reads the result only after IsCompletedSuccessfully; awaiting a completed task would add a state machine to a path that must not allocate (AGENTS.md, accepted paths allocate 0 B).")]
+    [SuppressMessage("Bug", "S5034:ValueTask should be consumed correctly", Justification = "The synchronous fast path reads the result only after IsCompletedSuccessfully; awaiting a completed task would add a state machine to a path that must not allocate (AGENTS.md, accepted paths allocate 0 B).")]
+    private static ValueTask<Result<TResult, TError>> MapSourceAsync<T, TResult, TError, TFunction>(
+        in ValueTask<Result<T, TError>> source,
+        ValueFunction<T, ValueTask<TResult>, TFunction> map)
+        where TError : notnull
+        where TFunction : struct, IValueFunction<T, ValueTask<TResult>> => source.IsCompletedSuccessfully
             ? MapResultAsync(source.Result, map)
             : AwaitMapSourceAsync(source, map);
 
@@ -587,10 +633,35 @@ public static class AsyncResultExtensions
             : Result<TResult, TError>.Fail(result.Error);
     }
 
+    private static async ValueTask<Result<TResult, TError>> AwaitMapSourceAsync<T, TResult, TError, TFunction>(
+        ValueTask<Result<T, TError>> source,
+        ValueFunction<T, ValueTask<TResult>, TFunction> map)
+        where TError : notnull
+        where TFunction : struct, IValueFunction<T, ValueTask<TResult>>
+    {
+        Result<T, TError> result = await source.ConfigureAwait(false);
+        return result.IsSuccess
+            ? Result<TResult, TError>.Ok(await map.Invoke(result.Value).ConfigureAwait(false))
+            : Result<TResult, TError>.Fail(result.Error);
+    }
+
+    [SuppressMessage("Design", "MA0042:Do not use blocking calls in an async method", Justification = "The synchronous fast path reads the result only after IsCompletedSuccessfully; awaiting a completed task would add a state machine to a path that must not allocate (AGENTS.md, accepted paths allocate 0 B).")]
+    [SuppressMessage("Bug", "S5034:ValueTask should be consumed correctly", Justification = "The synchronous fast path reads the result only after IsCompletedSuccessfully; awaiting a completed task would add a state machine to a path that must not allocate (AGENTS.md, accepted paths allocate 0 B).")]
     private static ValueTask<Result<TResult, TError>> MapSourceTaskAsync<T, TResult, TError>(
         ValueTask<Result<T, TError>> source,
         Func<T, Task<TResult>> map)
         where TError : notnull => source.IsCompletedSuccessfully
+            ? MapResultTaskAsync(source.Result, map)
+            : AwaitMapSourceTaskAsync(source, map);
+
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
+    [SuppressMessage("Design", "MA0042:Do not use blocking calls in an async method", Justification = "The synchronous fast path reads the result only after IsCompletedSuccessfully; awaiting a completed task would add a state machine to a path that must not allocate (AGENTS.md, accepted paths allocate 0 B).")]
+    [SuppressMessage("Bug", "S5034:ValueTask should be consumed correctly", Justification = "The synchronous fast path reads the result only after IsCompletedSuccessfully; awaiting a completed task would add a state machine to a path that must not allocate (AGENTS.md, accepted paths allocate 0 B).")]
+    private static ValueTask<Result<TResult, TError>> MapSourceTaskAsync<T, TResult, TError, TFunction>(
+        in ValueTask<Result<T, TError>> source,
+        ValueFunction<T, Task<TResult>, TFunction> map)
+        where TError : notnull
+        where TFunction : struct, IValueFunction<T, Task<TResult>> => source.IsCompletedSuccessfully
             ? MapResultTaskAsync(source.Result, map)
             : AwaitMapSourceTaskAsync(source, map);
 
@@ -605,10 +676,36 @@ public static class AsyncResultExtensions
             : Result<TResult, TError>.Fail(result.Error);
     }
 
+    private static async ValueTask<Result<TResult, TError>> AwaitMapSourceTaskAsync<T, TResult, TError, TFunction>(
+        ValueTask<Result<T, TError>> source,
+        ValueFunction<T, Task<TResult>, TFunction> map)
+        where TError : notnull
+        where TFunction : struct, IValueFunction<T, Task<TResult>>
+    {
+        Result<T, TError> result = await source.ConfigureAwait(false);
+        return result.IsSuccess
+            ? Result<TResult, TError>.Ok(await map.Invoke(result.Value).ConfigureAwait(false))
+            : Result<TResult, TError>.Fail(result.Error);
+    }
+
+    [SuppressMessage("Design", "MA0042:Do not use blocking calls in an async method", Justification = "The synchronous fast path reads the result only after IsCompletedSuccessfully; awaiting a completed task would add a state machine to a path that must not allocate (AGENTS.md, accepted paths allocate 0 B).")]
+    [SuppressMessage("Bug", "S5034:ValueTask should be consumed correctly", Justification = "The synchronous fast path reads the result only after IsCompletedSuccessfully; awaiting a completed task would add a state machine to a path that must not allocate (AGENTS.md, accepted paths allocate 0 B).")]
     private static ValueTask<Result<TResult, TError>> BindSourceAsync<T, TResult, TError>(
         ValueTask<Result<T, TError>> source,
         Func<T, ValueTask<Result<TResult, TError>>> bind)
         where TError : notnull => source.IsCompletedSuccessfully
+            ? BindResultAsync(source.Result, bind)
+            : AwaitBindSourceAsync(source, bind);
+
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
+    [SuppressMessage("Design", "MA0042:Do not use blocking calls in an async method", Justification = "The synchronous fast path reads the result only after IsCompletedSuccessfully; awaiting a completed task would add a state machine to a path that must not allocate (AGENTS.md, accepted paths allocate 0 B).")]
+    [SuppressMessage("Bug", "S5034:ValueTask should be consumed correctly", Justification = "The synchronous fast path reads the result only after IsCompletedSuccessfully; awaiting a completed task would add a state machine to a path that must not allocate (AGENTS.md, accepted paths allocate 0 B).")]
+    private static ValueTask<Result<TResult, TError>> BindSourceAsync<T, TResult, TError, TFunction>(
+        in ValueTask<Result<T, TError>> source,
+        ValueFunction<T, ValueTask<Result<TResult, TError>>, TFunction> bind)
+        where TError : notnull
+        where TFunction : struct, IValueFunction<T, ValueTask<Result<TResult, TError>>> =>
+        source.IsCompletedSuccessfully
             ? BindResultAsync(source.Result, bind)
             : AwaitBindSourceAsync(source, bind);
 
@@ -623,10 +720,36 @@ public static class AsyncResultExtensions
             : Result<TResult, TError>.Fail(result.Error);
     }
 
+    private static async ValueTask<Result<TResult, TError>> AwaitBindSourceAsync<T, TResult, TError, TFunction>(
+        ValueTask<Result<T, TError>> source,
+        ValueFunction<T, ValueTask<Result<TResult, TError>>, TFunction> bind)
+        where TError : notnull
+        where TFunction : struct, IValueFunction<T, ValueTask<Result<TResult, TError>>>
+    {
+        Result<T, TError> result = await source.ConfigureAwait(false);
+        return result.IsSuccess
+            ? await bind.Invoke(result.Value).ConfigureAwait(false)
+            : Result<TResult, TError>.Fail(result.Error);
+    }
+
+    [SuppressMessage("Design", "MA0042:Do not use blocking calls in an async method", Justification = "The synchronous fast path reads the result only after IsCompletedSuccessfully; awaiting a completed task would add a state machine to a path that must not allocate (AGENTS.md, accepted paths allocate 0 B).")]
+    [SuppressMessage("Bug", "S5034:ValueTask should be consumed correctly", Justification = "The synchronous fast path reads the result only after IsCompletedSuccessfully; awaiting a completed task would add a state machine to a path that must not allocate (AGENTS.md, accepted paths allocate 0 B).")]
     private static ValueTask<Result<TResult, TError>> BindSourceTaskAsync<T, TResult, TError>(
         ValueTask<Result<T, TError>> source,
         Func<T, Task<Result<TResult, TError>>> bind)
         where TError : notnull => source.IsCompletedSuccessfully
+            ? BindResultTaskAsync(source.Result, bind)
+            : AwaitBindSourceTaskAsync(source, bind);
+
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
+    [SuppressMessage("Design", "MA0042:Do not use blocking calls in an async method", Justification = "The synchronous fast path reads the result only after IsCompletedSuccessfully; awaiting a completed task would add a state machine to a path that must not allocate (AGENTS.md, accepted paths allocate 0 B).")]
+    [SuppressMessage("Bug", "S5034:ValueTask should be consumed correctly", Justification = "The synchronous fast path reads the result only after IsCompletedSuccessfully; awaiting a completed task would add a state machine to a path that must not allocate (AGENTS.md, accepted paths allocate 0 B).")]
+    private static ValueTask<Result<TResult, TError>> BindSourceTaskAsync<T, TResult, TError, TFunction>(
+        in ValueTask<Result<T, TError>> source,
+        ValueFunction<T, Task<Result<TResult, TError>>, TFunction> bind)
+        where TError : notnull
+        where TFunction : struct, IValueFunction<T, Task<Result<TResult, TError>>> =>
+        source.IsCompletedSuccessfully
             ? BindResultTaskAsync(source.Result, bind)
             : AwaitBindSourceTaskAsync(source, bind);
 
@@ -641,11 +764,38 @@ public static class AsyncResultExtensions
             : Result<TResult, TError>.Fail(result.Error);
     }
 
+    private static async ValueTask<Result<TResult, TError>> AwaitBindSourceTaskAsync<T, TResult, TError, TFunction>(
+        ValueTask<Result<T, TError>> source,
+        ValueFunction<T, Task<Result<TResult, TError>>, TFunction> bind)
+        where TError : notnull
+        where TFunction : struct, IValueFunction<T, Task<Result<TResult, TError>>>
+    {
+        Result<T, TError> result = await source.ConfigureAwait(false);
+        return result.IsSuccess
+            ? await bind.Invoke(result.Value).ConfigureAwait(false)
+            : Result<TResult, TError>.Fail(result.Error);
+    }
+
+    [SuppressMessage("Design", "MA0042:Do not use blocking calls in an async method", Justification = "The synchronous fast path reads the result only after IsCompletedSuccessfully; awaiting a completed task would add a state machine to a path that must not allocate (AGENTS.md, accepted paths allocate 0 B).")]
+    [SuppressMessage("Bug", "S5034:ValueTask should be consumed correctly", Justification = "The synchronous fast path reads the result only after IsCompletedSuccessfully; awaiting a completed task would add a state machine to a path that must not allocate (AGENTS.md, accepted paths allocate 0 B).")]
     private static ValueTask<Result<T, TNextError>> BindErrorSourceAsync<T, TError, TNextError>(
         ValueTask<Result<T, TError>> source,
         Func<TError, ValueTask<Result<T, TNextError>>> bind)
         where TError : notnull
         where TNextError : notnull => source.IsCompletedSuccessfully
+            ? BindErrorResultAsync(source.Result, bind)
+            : AwaitBindErrorSourceAsync(source, bind);
+
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
+    [SuppressMessage("Design", "MA0042:Do not use blocking calls in an async method", Justification = "The synchronous fast path reads the result only after IsCompletedSuccessfully; awaiting a completed task would add a state machine to a path that must not allocate (AGENTS.md, accepted paths allocate 0 B).")]
+    [SuppressMessage("Bug", "S5034:ValueTask should be consumed correctly", Justification = "The synchronous fast path reads the result only after IsCompletedSuccessfully; awaiting a completed task would add a state machine to a path that must not allocate (AGENTS.md, accepted paths allocate 0 B).")]
+    private static ValueTask<Result<T, TNextError>> BindErrorSourceAsync<T, TError, TNextError, TFunction>(
+        in ValueTask<Result<T, TError>> source,
+        ValueFunction<TError, ValueTask<Result<T, TNextError>>, TFunction> bind)
+        where TError : notnull
+        where TNextError : notnull
+        where TFunction : struct, IValueFunction<TError, ValueTask<Result<T, TNextError>>> =>
+        source.IsCompletedSuccessfully
             ? BindErrorResultAsync(source.Result, bind)
             : AwaitBindErrorSourceAsync(source, bind);
 
@@ -661,11 +811,39 @@ public static class AsyncResultExtensions
             : await bind(result.Error).ConfigureAwait(false);
     }
 
+    private static async ValueTask<Result<T, TNextError>> AwaitBindErrorSourceAsync<T, TError, TNextError, TFunction>(
+        ValueTask<Result<T, TError>> source,
+        ValueFunction<TError, ValueTask<Result<T, TNextError>>, TFunction> bind)
+        where TError : notnull
+        where TNextError : notnull
+        where TFunction : struct, IValueFunction<TError, ValueTask<Result<T, TNextError>>>
+    {
+        Result<T, TError> result = await source.ConfigureAwait(false);
+        return result.IsSuccess
+            ? Result<T, TNextError>.Ok(result.Value)
+            : await bind.Invoke(result.Error).ConfigureAwait(false);
+    }
+
+    [SuppressMessage("Design", "MA0042:Do not use blocking calls in an async method", Justification = "The synchronous fast path reads the result only after IsCompletedSuccessfully; awaiting a completed task would add a state machine to a path that must not allocate (AGENTS.md, accepted paths allocate 0 B).")]
+    [SuppressMessage("Bug", "S5034:ValueTask should be consumed correctly", Justification = "The synchronous fast path reads the result only after IsCompletedSuccessfully; awaiting a completed task would add a state machine to a path that must not allocate (AGENTS.md, accepted paths allocate 0 B).")]
     private static ValueTask<Result<T, TNextError>> BindErrorSourceTaskAsync<T, TError, TNextError>(
         ValueTask<Result<T, TError>> source,
         Func<TError, Task<Result<T, TNextError>>> bind)
         where TError : notnull
         where TNextError : notnull => source.IsCompletedSuccessfully
+            ? BindErrorResultTaskAsync(source.Result, bind)
+            : AwaitBindErrorSourceTaskAsync(source, bind);
+
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
+    [SuppressMessage("Design", "MA0042:Do not use blocking calls in an async method", Justification = "The synchronous fast path reads the result only after IsCompletedSuccessfully; awaiting a completed task would add a state machine to a path that must not allocate (AGENTS.md, accepted paths allocate 0 B).")]
+    [SuppressMessage("Bug", "S5034:ValueTask should be consumed correctly", Justification = "The synchronous fast path reads the result only after IsCompletedSuccessfully; awaiting a completed task would add a state machine to a path that must not allocate (AGENTS.md, accepted paths allocate 0 B).")]
+    private static ValueTask<Result<T, TNextError>> BindErrorSourceTaskAsync<T, TError, TNextError, TFunction>(
+        in ValueTask<Result<T, TError>> source,
+        ValueFunction<TError, Task<Result<T, TNextError>>, TFunction> bind)
+        where TError : notnull
+        where TNextError : notnull
+        where TFunction : struct, IValueFunction<TError, Task<Result<T, TNextError>>> =>
+        source.IsCompletedSuccessfully
             ? BindErrorResultTaskAsync(source.Result, bind)
             : AwaitBindErrorSourceTaskAsync(source, bind);
 
@@ -680,127 +858,6 @@ public static class AsyncResultExtensions
             ? Result<T, TNextError>.Ok(result.Value)
             : await bind(result.Error).ConfigureAwait(false);
     }
-
-    [MethodImpl(MethodImplOptions.AggressiveInlining)]
-    private static ValueTask<Result<TResult, TError>> MapSourceAsync<T, TResult, TError, TFunction>(
-        in ValueTask<Result<T, TError>> source,
-        ValueFunction<T, ValueTask<TResult>, TFunction> map)
-        where TError : notnull
-        where TFunction : struct, IValueFunction<T, ValueTask<TResult>> => source.IsCompletedSuccessfully
-            ? MapResultAsync(source.Result, map)
-            : AwaitMapSourceAsync(source, map);
-
-    private static async ValueTask<Result<TResult, TError>> AwaitMapSourceAsync<T, TResult, TError, TFunction>(
-        ValueTask<Result<T, TError>> source,
-        ValueFunction<T, ValueTask<TResult>, TFunction> map)
-        where TError : notnull
-        where TFunction : struct, IValueFunction<T, ValueTask<TResult>>
-    {
-        Result<T, TError> result = await source.ConfigureAwait(false);
-        return result.IsSuccess
-            ? Result<TResult, TError>.Ok(await map.Invoke(result.Value).ConfigureAwait(false))
-            : Result<TResult, TError>.Fail(result.Error);
-    }
-
-    [MethodImpl(MethodImplOptions.AggressiveInlining)]
-    private static ValueTask<Result<TResult, TError>> MapSourceTaskAsync<T, TResult, TError, TFunction>(
-        in ValueTask<Result<T, TError>> source,
-        ValueFunction<T, Task<TResult>, TFunction> map)
-        where TError : notnull
-        where TFunction : struct, IValueFunction<T, Task<TResult>> => source.IsCompletedSuccessfully
-            ? MapResultTaskAsync(source.Result, map)
-            : AwaitMapSourceTaskAsync(source, map);
-
-    private static async ValueTask<Result<TResult, TError>> AwaitMapSourceTaskAsync<T, TResult, TError, TFunction>(
-        ValueTask<Result<T, TError>> source,
-        ValueFunction<T, Task<TResult>, TFunction> map)
-        where TError : notnull
-        where TFunction : struct, IValueFunction<T, Task<TResult>>
-    {
-        Result<T, TError> result = await source.ConfigureAwait(false);
-        return result.IsSuccess
-            ? Result<TResult, TError>.Ok(await map.Invoke(result.Value).ConfigureAwait(false))
-            : Result<TResult, TError>.Fail(result.Error);
-    }
-
-    [MethodImpl(MethodImplOptions.AggressiveInlining)]
-    private static ValueTask<Result<TResult, TError>> BindSourceAsync<T, TResult, TError, TFunction>(
-        in ValueTask<Result<T, TError>> source,
-        ValueFunction<T, ValueTask<Result<TResult, TError>>, TFunction> bind)
-        where TError : notnull
-        where TFunction : struct, IValueFunction<T, ValueTask<Result<TResult, TError>>> =>
-        source.IsCompletedSuccessfully
-            ? BindResultAsync(source.Result, bind)
-            : AwaitBindSourceAsync(source, bind);
-
-    private static async ValueTask<Result<TResult, TError>> AwaitBindSourceAsync<T, TResult, TError, TFunction>(
-        ValueTask<Result<T, TError>> source,
-        ValueFunction<T, ValueTask<Result<TResult, TError>>, TFunction> bind)
-        where TError : notnull
-        where TFunction : struct, IValueFunction<T, ValueTask<Result<TResult, TError>>>
-    {
-        Result<T, TError> result = await source.ConfigureAwait(false);
-        return result.IsSuccess
-            ? await bind.Invoke(result.Value).ConfigureAwait(false)
-            : Result<TResult, TError>.Fail(result.Error);
-    }
-
-    [MethodImpl(MethodImplOptions.AggressiveInlining)]
-    private static ValueTask<Result<TResult, TError>> BindSourceTaskAsync<T, TResult, TError, TFunction>(
-        in ValueTask<Result<T, TError>> source,
-        ValueFunction<T, Task<Result<TResult, TError>>, TFunction> bind)
-        where TError : notnull
-        where TFunction : struct, IValueFunction<T, Task<Result<TResult, TError>>> =>
-        source.IsCompletedSuccessfully
-            ? BindResultTaskAsync(source.Result, bind)
-            : AwaitBindSourceTaskAsync(source, bind);
-
-    private static async ValueTask<Result<TResult, TError>> AwaitBindSourceTaskAsync<T, TResult, TError, TFunction>(
-        ValueTask<Result<T, TError>> source,
-        ValueFunction<T, Task<Result<TResult, TError>>, TFunction> bind)
-        where TError : notnull
-        where TFunction : struct, IValueFunction<T, Task<Result<TResult, TError>>>
-    {
-        Result<T, TError> result = await source.ConfigureAwait(false);
-        return result.IsSuccess
-            ? await bind.Invoke(result.Value).ConfigureAwait(false)
-            : Result<TResult, TError>.Fail(result.Error);
-    }
-
-    [MethodImpl(MethodImplOptions.AggressiveInlining)]
-    private static ValueTask<Result<T, TNextError>> BindErrorSourceAsync<T, TError, TNextError, TFunction>(
-        in ValueTask<Result<T, TError>> source,
-        ValueFunction<TError, ValueTask<Result<T, TNextError>>, TFunction> bind)
-        where TError : notnull
-        where TNextError : notnull
-        where TFunction : struct, IValueFunction<TError, ValueTask<Result<T, TNextError>>> =>
-        source.IsCompletedSuccessfully
-            ? BindErrorResultAsync(source.Result, bind)
-            : AwaitBindErrorSourceAsync(source, bind);
-
-    private static async ValueTask<Result<T, TNextError>> AwaitBindErrorSourceAsync<T, TError, TNextError, TFunction>(
-        ValueTask<Result<T, TError>> source,
-        ValueFunction<TError, ValueTask<Result<T, TNextError>>, TFunction> bind)
-        where TError : notnull
-        where TNextError : notnull
-        where TFunction : struct, IValueFunction<TError, ValueTask<Result<T, TNextError>>>
-    {
-        Result<T, TError> result = await source.ConfigureAwait(false);
-        return result.IsSuccess
-            ? Result<T, TNextError>.Ok(result.Value)
-            : await bind.Invoke(result.Error).ConfigureAwait(false);
-    }
-
-    [MethodImpl(MethodImplOptions.AggressiveInlining)]
-    private static ValueTask<Result<T, TNextError>> BindErrorSourceTaskAsync<T, TError, TNextError, TFunction>(
-        in ValueTask<Result<T, TError>> source,
-        ValueFunction<TError, Task<Result<T, TNextError>>, TFunction> bind)
-        where TError : notnull
-        where TNextError : notnull
-        where TFunction : struct, IValueFunction<TError, Task<Result<T, TNextError>>> =>
-        source.IsCompletedSuccessfully
-            ? BindErrorResultTaskAsync(source.Result, bind)
-            : AwaitBindErrorSourceTaskAsync(source, bind);
 
     private static async ValueTask<Result<T, TNextError>> AwaitBindErrorSourceTaskAsync<T, TError, TNextError, TFunction>(
         ValueTask<Result<T, TError>> source,

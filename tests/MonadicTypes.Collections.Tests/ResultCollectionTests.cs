@@ -1,5 +1,4 @@
 using System.Runtime.CompilerServices;
-using MonadicTypes.Collections;
 
 namespace MonadicTypes.Collections.Tests;
 
@@ -70,13 +69,13 @@ public class ResultCollectionTests
         Result<int, string>[] successful =
         [
             Result<int, string>.Ok(1),
-            Result<int, string>.Ok(2)
+            Result<int, string>.Ok(2),
         ];
         Result<int, string>[] failed =
         [
             Result<int, string>.Ok(1),
             Result<int, string>.Fail("first"),
-            Result<int, string>.Fail("second")
+            Result<int, string>.Fail("second"),
         ];
 
         Assert.Equal([1, 2], successful.AsSpan().SequenceToArray().Value);
@@ -119,7 +118,7 @@ public class ResultCollectionTests
 
         Assert.Equal("invalid", failed.Error);
         Assert.Equal(2, counter.Calls);
-        Assert.Throws<InvalidOperationException>(() =>
+        _ = Assert.Throws<InvalidOperationException>(() =>
             source.AsSpan().TraverseToArray(static _ => default(Result<int, string>)));
     }
 
@@ -142,9 +141,9 @@ public class ResultCollectionTests
         IReadOnlyList<int> source = new[] { 1 };
         Result<int, string>[] results = [default];
 
-        Assert.Throws<InvalidOperationException>(() => source.TraverseToArray(
+        _ = Assert.Throws<InvalidOperationException>(() => source.TraverseToArray(
             static _ => default(Result<int, string>)));
-        Assert.Throws<InvalidOperationException>(() => results.AsSpan().SequenceToArray());
+        _ = Assert.Throws<InvalidOperationException>(() => results.AsSpan().SequenceToArray());
     }
 
     [MethodImpl(MethodImplOptions.NoInlining)]
@@ -162,7 +161,7 @@ public class ResultCollectionTests
     }
 }
 
-public static partial class CollectionProjections
+internal static partial class CollectionProjections
 {
     [GenerateValueFunction]
     public static Result<long, string> Widen(int value) => Result<long, string>.Ok(value + 1L);

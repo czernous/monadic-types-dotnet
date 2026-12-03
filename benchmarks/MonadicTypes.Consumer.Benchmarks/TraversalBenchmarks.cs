@@ -1,3 +1,4 @@
+using System.Diagnostics.CodeAnalysis;
 using BenchmarkDotNet.Attributes;
 using BenchmarkDotNet.Configs;
 using BenchmarkDotNet.Jobs;
@@ -12,12 +13,14 @@ namespace Benchmarks;
 [MemoryDiagnoser]
 [GroupBenchmarksBy(BenchmarkLogicalGroupRule.ByCategory)]
 [CategoriesColumn]
+[SuppressMessage("Maintainability", "CA1515:Consider making public types internal", Justification = "BenchmarkDotNet discovers and generates code only for public benchmark types and the public types their benchmark methods return.")]
 public class TraversalBenchmarks
 {
     private int[] _items = null!;
     private IReadOnlyList<int> _list = null!;
     private Option<int> _option;
     private Option<string> _other;
+    [SuppressMessage("Style", "IDE0052:Remove unread private member", Justification = "The field is a sink the measured callbacks write to, so the JIT cannot eliminate the work being measured.")]
     private int _observed;
     private Action<int> _observe = null!;
     private Observe _structObserve;

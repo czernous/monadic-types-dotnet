@@ -1,3 +1,4 @@
+using System.Diagnostics.CodeAnalysis;
 using BenchmarkDotNet.Attributes;
 using BenchmarkDotNet.Jobs;
 using MonadicTypes;
@@ -10,6 +11,7 @@ namespace Benchmarks;
 [SimpleJob(RuntimeMoniker.NativeAot10_0, launchCount: 1, warmupCount: 3, iterationCount: 10)]
 [IterationTime(250)]
 [MemoryDiagnoser]
+[SuppressMessage("Maintainability", "CA1515:Consider making public types internal", Justification = "BenchmarkDotNet discovers and generates code only for public benchmark types and the public types their benchmark methods return.")]
 public class CompositionBenchmarks
 {
     private Result<int, BenchmarkError> _success;
@@ -134,13 +136,17 @@ public class CompositionBenchmarks
 
     /// <summary>Compact benchmark error carried entirely by value.</summary>
     /// <param name="Code">Stable error code.</param>
+    [SuppressMessage("Design", "CA1034:Nested types should not be visible", Justification = "BenchmarkDotNet requires public benchmark methods, and their results carry this type, so it must be public; nesting keeps each benchmark family self-contained in one executable.")]
+    [SuppressMessage("Maintainability", "CA1515:Consider making public types internal", Justification = "BenchmarkDotNet discovers and generates code only for public benchmark types and the public types their benchmark methods return.")]
     public readonly record struct BenchmarkError(int Code);
 }
 
 /// <summary>Hosts generated callables used by the composition benchmarks.</summary>
-public static partial class GeneratedBenchmarkOperations
+internal static partial class GeneratedBenchmarkOperations
 {
     /// <summary>Returns a synchronously completed asynchronous transform.</summary>
+    /// <param name="value">Value to transform.</param>
+    /// <returns>A completed task holding the widened, incremented value.</returns>
     [GenerateValueFunction]
     public static ValueTask<long> MapAsync(int value) => ValueTask.FromResult(value + 1L);
 }

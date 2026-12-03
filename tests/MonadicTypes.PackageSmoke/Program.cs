@@ -1,6 +1,4 @@
 using System.Diagnostics;
-using Microsoft.AspNetCore.Builder;
-using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Http.HttpResults;
 using MonadicTypes;
 using MonadicTypes.AspNetCore;
@@ -14,7 +12,7 @@ using MonadicTypes.Testing;
 
 WebApplicationBuilder builder = WebApplication.CreateSlimBuilder(args);
 builder.Services.AddErrorCatalogOpenApi();
-WebApplication app = builder.Build();
+await using WebApplication app = builder.Build();
 app.MapGet("/items/{id:int}", static (int id) =>
     Result<int, Error>.Ok(id).ToHttpResult(TypedResults.Ok))
     .ProducesErrorCatalog(
@@ -73,7 +71,7 @@ return response.Result is ProblemHttpResult { StatusCode: StatusCodes.Status404N
     && nullableValue.IsNone
     && zipped.Value is (1, "two")
     && explicitResponse.StatusCode is 410
-    && explicitResponse.ProblemDetails.Type is "urn:problem-type:http-410"
+    && string.Equals(explicitResponse.ProblemDetails.Type, "urn:problem-type:http-410", StringComparison.Ordinal)
     && explicitEntry.StatusCode is 410
     ? 0
     : 1;

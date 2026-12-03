@@ -1,4 +1,5 @@
 using System.Buffers;
+using System.Diagnostics.CodeAnalysis;
 using System.Numerics;
 using System.Text;
 
@@ -23,10 +24,10 @@ internal static class AffectedProjects
         using PooledStrings projects = EnumerateProjects(repositoryRoot);
         using PooledUtf8Paths changedFiles = ReadChangedFilesFromStandardInput();
         int wordCount = (projects.Count + 63) >> 6;
-        ulong[]? rented = null;
-        Span<ulong> affected = wordCount <= 16
+        ulong[]? rented = wordCount <= 16 ? null : ArrayPool<ulong>.Shared.Rent(wordCount);
+        Span<ulong> affected = rented is null
             ? stackalloc ulong[wordCount]
-            : (rented = ArrayPool<ulong>.Shared.Rent(wordCount)).AsSpan(0, wordCount);
+            : rented.AsSpan(0, wordCount);
         affected.Clear();
         try
         {
@@ -66,6 +67,8 @@ internal static class AffectedProjects
         MarkReverseClosure(projects, repositoryRoot, affected);
     }
 
+    [SuppressMessage("Reliability", "CA2000:Dispose objects before losing scope", Justification = "Ownership of the pooled list passes to the caller, which disposes it; a failure while filling it disposes it here.")]
+    [SuppressMessage("Correctness", "IDISP003:Dispose previous before re-assigning", Justification = "Ownership of the pooled list passes to the caller, which disposes it; a failure while filling it disposes it here.")]
     private static PooledStrings EnumerateProjects(string repositoryRoot)
     {
         string solution = Path.Combine(repositoryRoot, "MonadicTypes.slnx");
@@ -75,26 +78,16 @@ internal static class AffectedProjects
         {
             ReadOnlySpan<byte> xml = ReadFile(solution, buffer, length);
             var projects = new PooledStrings(32);
-            ReadOnlySpan<byte> marker = "<Project Path=\""u8;
-            while (xml.IndexOf(marker) is >= 0 and var markerOffset)
+            try
             {
-                xml = xml[(markerOffset + marker.Length)..];
-                int end = xml.IndexOf((byte)'\"');
-                if (end < 0)
-                {
-                    throw new InvalidDataException("Malformed project path in MonadicTypes.slnx.");
-                }
-
-                ReadOnlySpan<byte> path = xml[..end];
-                if (IsShippingProject(path))
-                {
-                    projects.Add(Encoding.UTF8.GetString(path));
-                }
-
-                xml = xml[(end + 1)..];
+                AddShippingProjects(xml, ref projects);
+            }
+            catch
+            {
+                projects.Dispose();
+                throw;
             }
 
-            projects.Span.Sort(StringComparer.Ordinal);
             return projects;
         }
         finally
@@ -103,10 +96,34 @@ internal static class AffectedProjects
         }
     }
 
+    private static void AddShippingProjects(ReadOnlySpan<byte> xml, ref PooledStrings projects)
+    {
+        ReadOnlySpan<byte> marker = "<Project Path=\""u8;
+        while (xml.IndexOf(marker) is >= 0 and var markerOffset)
+        {
+            xml = xml[(markerOffset + marker.Length)..];
+            int end = xml.IndexOf((byte)'\"');
+            if (end < 0)
+            {
+                throw new InvalidDataException("Malformed project path in MonadicTypes.slnx.");
+            }
+
+            ReadOnlySpan<byte> path = xml[..end];
+            if (IsShippingProject(path))
+            {
+                projects.Add(Encoding.UTF8.GetString(path));
+            }
+
+            xml = xml[(end + 1)..];
+        }
+
+        projects.Span.Sort(StringComparer.Ordinal);
+    }
+
     private static PooledUtf8Paths ReadChangedFilesFromStandardInput()
     {
         const int InitialCapacity = 4 * 1024;
-        Stream input = Console.OpenStandardInput();
+        using Stream input = Console.OpenStandardInput();
         byte[] buffer = ArrayPool<byte>.Shared.Rent(InitialCapacity);
         int length = 0;
         try
@@ -336,7 +353,7 @@ internal static class AffectedProjects
             || path.StartsWith("benchmarks/"u8) => true,
         _ when path.StartsWith("tests/"u8)
             && !path.StartsWith("tests/MonadicTypes.PackageSmoke/"u8) => true,
-        _ => false
+        _ => false,
     };
 
     private static void WriteCiOutput(
@@ -487,7 +504,7 @@ internal static class AffectedProjects
         _ when path.StartsWith("eng/tools/"u8)
             && (path.EndsWith("/mt-verify-locks"u8) || path.EndsWith("/mt-verify-locks.exe"u8)) =>
             ToolChanges.VerifyLockfiles,
-        _ => ToolChanges.None
+        _ => ToolChanges.None,
     };
 
     internal static bool IsPackageChange(ReadOnlySpan<byte> path) => path switch
@@ -495,7 +512,7 @@ internal static class AffectedProjects
         _ when path.StartsWith("tests/MonadicTypes.PackageSmoke/"u8) => true,
         _ when path.SequenceEqual("eng/Pack.proj"u8)
             || path.SequenceEqual("eng/TestPackages.proj"u8) => true,
-        _ => GetToolChange(path) is ToolChanges.Pack or ToolChanges.TestPackages
+        _ => GetToolChange(path) is ToolChanges.Pack or ToolChanges.TestPackages,
     };
 
     internal static bool RequiresToolCompilation(ReadOnlySpan<byte> path) =>
@@ -507,7 +524,7 @@ internal static class AffectedProjects
             || path.SequenceEqual("CHANGELOG.md"u8)
             || path.StartsWith("docs/"u8)
             || path.StartsWith("eng/MonadicTypes.Docs.Tool/"u8) => true,
-        _ => false
+        _ => false,
     };
 
     private static bool HasPackageChanges(PooledUtf8Paths changedFiles, ToolChanges changes)
@@ -653,11 +670,14 @@ internal static class AffectedProjects
             || path.SequenceEqual("MonadicTypes.slnx"u8) => true,
         _ when path.StartsWith(".github/"u8)
             || path.StartsWith("docs/package-readmes/"u8) => true,
-        _ => IsBuildConfiguration(FileName(path))
+        _ => IsBuildConfiguration(FileName(path)),
     };
 
-    // MSBuild, NuGet and the compiler read these from every directory above a project, so a copy at any
-    // depth changes each project beneath it while belonging to none of them.
+    /// <summary>
+    /// MSBuild, NuGet and the compiler read these from every directory above a project, so a copy at any
+    /// depth changes each project beneath it while belonging to none of them.
+    /// </summary>
+    /// <param name="name">UTF-8 file name to classify.</param>
     private static bool IsBuildConfiguration(ReadOnlySpan<byte> name) =>
         name.SequenceEqual(".editorconfig"u8)
         || name.SequenceEqual(".globalconfig"u8)
@@ -713,7 +733,7 @@ internal static class AffectedProjects
         throw new InvalidOperationException("Could not locate the repository root.");
     }
 
-    private ref struct PooledStrings(int capacity)
+    private ref struct PooledStrings(int capacity) : IDisposable
     {
         private string[] _buffer = ArrayPool<string>.Shared.Rent(capacity);
 
@@ -749,7 +769,7 @@ internal static class AffectedProjects
         }
     }
 
-    private ref struct PooledUtf8Paths
+    private ref struct PooledUtf8Paths : IDisposable
     {
         private byte[] _bytes;
         private int[] _ranges;
@@ -822,6 +842,6 @@ internal static class AffectedProjects
         TestPackages = 4,
         VerifyLockfiles = 8,
         Docs = 16,
-        All = Affected | Pack | TestPackages | VerifyLockfiles | Docs
+        All = Affected | Pack | TestPackages | VerifyLockfiles | Docs,
     }
 }

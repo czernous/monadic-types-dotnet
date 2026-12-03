@@ -14,7 +14,7 @@ var summaries = BenchmarkSwitcher.FromTypes(
         typeof(RequireSomeBenchmarks),
         typeof(ResultStateBenchmarks),
         typeof(TraversalBenchmarks),
-        typeof(HttpOverrideBenchmarks)
+        typeof(HttpOverrideBenchmarks),
     ])
     .Run(benchmarkArguments).ToArray();
 Environment.ExitCode = summaries.Length is 0 || summaries.Any(static summary =>

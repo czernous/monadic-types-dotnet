@@ -1,7 +1,5 @@
-using System;
 using System.Collections.Concurrent;
 using System.Collections.Immutable;
-using System.Linq;
 using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CSharp;
 using Microsoft.CodeAnalysis.CSharp.Syntax;
@@ -30,7 +28,7 @@ public sealed class OpenApiXmlCommentAnalyzer : DiagnosticAnalyzer
         DiagnosticSeverity.Info,
         isEnabledByDefault: true,
         description: "MonadicTypes does not silently activate a reflection-based XML comment transformer.",
-        customTags: [WellKnownDiagnosticTags.CompilationEnd]);
+        customTags: WellKnownDiagnosticTags.CompilationEnd);
 
     private static readonly ImmutableHashSet<string> RouteMethods =
         ImmutableHashSet.Create(
@@ -54,6 +52,11 @@ public sealed class OpenApiXmlCommentAnalyzer : DiagnosticAnalyzer
     /// <inheritdoc />
     public override void Initialize(AnalysisContext context)
     {
+        if (context is null)
+        {
+            throw new ArgumentNullException(nameof(context));
+        }
+
         context.ConfigureGeneratedCodeAnalysis(GeneratedCodeAnalysisFlags.None);
         context.EnableConcurrentExecution();
         context.RegisterCompilationStartAction(static compilationContext =>
@@ -110,7 +113,7 @@ public sealed class OpenApiXmlCommentAnalyzer : DiagnosticAnalyzer
         {
             if (current is InvocationExpressionSyntax
                 {
-                    Expression: MemberAccessExpressionSyntax { Name.Identifier.ValueText: var methodName }
+                    Expression: MemberAccessExpressionSyntax { Name.Identifier.ValueText: var methodName },
                 }
                 && ExplicitDocumentationMethods.Contains(methodName))
             {

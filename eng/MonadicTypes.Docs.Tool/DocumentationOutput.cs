@@ -26,10 +26,9 @@ internal static class DocumentationOutput
         PackageDocumentation package,
         PackageNavigation navigation)
     {
-        builder.Append("## ");
-        builder.Append(PackageHeading(package.PackageId)).Append("\n\n");
-
-        builder.Append("**Types:** ");
+        builder.Append("## ")
+            .Append(PackageHeading(package.PackageId)).Append("\n\n")
+            .Append("**Types:** ");
         string? previousType = null;
         for (int index = 0; index < package.Members.Count; index++)
         {
@@ -221,8 +220,7 @@ internal static class DocumentationOutput
     public static string RenderReference(DocumentationModel model)
     {
         ValidateNavigation(model);
-        string reference = RenderReferenceUnchecked(model);
-        return reference;
+        return RenderReferenceUnchecked(model);
     }
 
     internal static string RenderReferenceUnchecked(DocumentationModel model)
@@ -280,7 +278,7 @@ internal static class DocumentationOutput
             ReadOnlySpan<char> target = reference.AsSpan(start, end - start);
             if (!lookup.Contains(target))
             {
-                throw new InvalidDataException($"Generated documentation fragment has no target: {target.ToString()}.");
+                throw new InvalidDataException($"Generated documentation fragment has no target: {target}.");
             }
 
             offset = end + 1;
@@ -402,10 +400,10 @@ internal static class DocumentationOutput
         ReadOnlySpan<char> fourth)
     {
         int capacity = first.Length + second.Length + third.Length + fourth.Length;
-        char[]? rented = null;
-        Span<char> buffer = capacity <= 512
+        char[]? rented = capacity <= 512 ? null : ArrayPool<char>.Shared.Rent(capacity);
+        Span<char> buffer = rented is null
             ? stackalloc char[capacity]
-            : (rented = ArrayPool<char>.Shared.Rent(capacity));
+            : rented.AsSpan();
         try
         {
             int written = 0;
@@ -449,41 +447,7 @@ internal static class DocumentationOutput
                 .Append(",\n      \"members\": [");
             for (int memberIndex = 0; memberIndex < package.Members.Count; memberIndex++)
             {
-                DocumentedMember member = package.Members[memberIndex];
-                builder.Append(memberIndex is 0 ? "\n" : ",\n")
-                    .Append("        {\n          \"kind\": ");
-                AppendJsonString(builder, member.IsType ? "type" : "member");
-                builder.Append(",\n          \"id\": ");
-                AppendJsonString(builder, member.Id);
-                builder.Append(",\n          \"declaringType\": ");
-                AppendJsonString(builder, member.DeclaringType);
-                builder.Append(",\n          \"name\": ");
-                AppendJsonString(builder, member.Name);
-                builder.Append(",\n          \"signature\": ");
-                AppendJsonString(builder, member.Signature);
-                builder.Append(",\n          \"summary\": ");
-                AppendJsonString(builder, member.Summary);
-                builder.Append(",\n          \"familyReference\": \"api-reference.md#");
-                if (member.IsType)
-                {
-                    builder.Append(navigation.TypeAnchors[memberIndex]);
-                }
-                else
-                {
-                    builder.Append(navigation.FamilyAnchors[memberIndex]);
-                }
-
-                builder.Append("\",\n          \"reference\": \"api-reference.md#");
-                if (member.IsType)
-                {
-                    builder.Append(navigation.TypeAnchors[memberIndex]);
-                }
-                else
-                {
-                    builder.Append(navigation.OverloadAnchors[memberIndex]);
-                }
-
-                builder.Append("\"\n        }");
+                AppendManifestMember(builder, navigation, package.Members[memberIndex], memberIndex);
             }
 
             builder.Append(package.Members.Count is 0 ? "]\n    }" : "\n      ]\n    }");
@@ -492,12 +456,35 @@ internal static class DocumentationOutput
         return builder.Append("\n  ]\n}\n").ToString();
     }
 
-    public static string RenderRootIndex(DocumentationModel model)
+    private static void AppendManifestMember(
+        StringBuilder builder,
+        PackageNavigation navigation,
+        DocumentedMember member,
+        int memberIndex)
     {
-        return GeneratedStart + "\n\n[Complete API reference](docs/api-reference.md)\n\n"
+        builder.Append(memberIndex is 0 ? "\n" : ",\n")
+            .Append("        {\n          \"kind\": ");
+        AppendJsonString(builder, member.IsType ? "type" : "member");
+        builder.Append(",\n          \"id\": ");
+        AppendJsonString(builder, member.Id);
+        builder.Append(",\n          \"declaringType\": ");
+        AppendJsonString(builder, member.DeclaringType);
+        builder.Append(",\n          \"name\": ");
+        AppendJsonString(builder, member.Name);
+        builder.Append(",\n          \"signature\": ");
+        AppendJsonString(builder, member.Signature);
+        builder.Append(",\n          \"summary\": ");
+        AppendJsonString(builder, member.Summary);
+        builder.Append(",\n          \"familyReference\": \"api-reference.md#")
+            .Append(member.IsType ? navigation.TypeAnchors[memberIndex] : navigation.FamilyAnchors[memberIndex])
+            .Append("\",\n          \"reference\": \"api-reference.md#")
+            .Append(member.IsType ? navigation.TypeAnchors[memberIndex] : navigation.OverloadAnchors[memberIndex])
+            .Append("\"\n        }");
+    }
+
+    public static string RenderRootIndex(DocumentationModel model) => GeneratedStart + "\n\n[Complete API reference](docs/api-reference.md)\n\n"
             + model.Packages.Sum(static package => package.Members.Count).ToString(CultureInfo.InvariantCulture)
             + " documented public members\n\n" + GeneratedEnd;
-    }
 
     internal static string RewriteApiReferenceLinks(string markdown, DocumentationModel model)
     {
@@ -580,6 +567,14 @@ internal static class DocumentationOutput
             memberName = label;
         }
 
+        return MatchMemberFragment(visibleType, memberName, model);
+    }
+
+    private static string? MatchMemberFragment(
+        ReadOnlySpan<char> visibleType,
+        ReadOnlySpan<char> memberName,
+        DocumentationModel model)
+    {
         int generic = visibleType.IndexOf('<');
         ReadOnlySpan<char> visibleBaseType = generic < 0 ? visibleType : visibleType[..generic];
         string? sole = null;
@@ -669,7 +664,7 @@ internal static class DocumentationOutput
         foreach (char character in value)
         {
             // GitHub keeps hyphens and underscores in a heading anchor; README links are written for it.
-            if (character is >= 'a' and <= 'z' or >= 'A' and <= 'Z' or >= '0' and <= '9' or '-' or '_')
+            if (character is (>= 'a' and <= 'z') or (>= 'A' and <= 'Z') or (>= '0' and <= '9') or '-' or '_')
             {
                 if (separator && written is not 0)
                 {
@@ -712,7 +707,7 @@ internal static class DocumentationOutput
                 '\n' => "\\n",
                 '\r' => "\\r",
                 '\t' => "\\t",
-                _ => null
+                _ => null,
             };
             if (escaped is not null)
             {

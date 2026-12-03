@@ -1,4 +1,5 @@
 using System.Buffers;
+using System.Diagnostics.CodeAnalysis;
 using System.Xml;
 
 namespace MonadicTypes.Tooling;
@@ -122,7 +123,7 @@ internal static class XmlDocumentationReader
                     "param" => ReadParameter(reader, state),
                     "typeparam" => ReadTypeParameter(reader, state),
                     "inheritdoc" => ReadInheritdoc(reader, state),
-                    _ => Advance(reader, state)
+                    _ => Advance(reader, state),
                 };
             }
 
@@ -183,6 +184,13 @@ internal static class XmlDocumentationReader
         return state;
     }
 
+    private static bool Advance(XmlReader reader)
+    {
+        _ = reader.Read();
+        return true;
+    }
+
+    [SuppressMessage("Correctness", "IDISP001:Dispose created", Justification = "The builder is disposed in a finally block; a using declaration cannot be passed by ref to the append helpers.")]
     private static string ReadExample(XmlReader reader)
     {
         int exampleDepth = reader.Depth;
@@ -203,7 +211,7 @@ internal static class XmlDocumentationReader
                     { NodeType: XmlNodeType.Element, Name: "code" } => ReadExampleCode(reader, code),
                     { NodeType: XmlNodeType.Text or XmlNodeType.CDATA } =>
                         ReadExampleText(reader, ref fallback, code),
-                    _ => AdvanceExample(reader, code)
+                    _ => AdvanceExample(reader, code),
                 };
             }
 
@@ -265,6 +273,7 @@ internal static class XmlDocumentationReader
         return XmlMember.Empty;
     }
 
+    [SuppressMessage("Correctness", "IDISP001:Dispose created", Justification = "The builder is disposed in a finally block; a using declaration cannot be passed by ref to the append helpers.")]
     private static string ReadFormattedElement(XmlReader reader)
     {
         int elementDepth = reader.Depth;
@@ -300,7 +309,7 @@ internal static class XmlDocumentationReader
             { NodeType: XmlNodeType.Element, Name: "paramref" or "typeparamref" } =>
                 AppendNamedReference(reader, ref builder),
             { NodeType: XmlNodeType.Element, Name: "see" } => AppendSeeReference(reader, ref builder),
-            _ => Advance(reader)
+            _ => Advance(reader),
         };
 
     private static bool AppendText(XmlReader reader, ref PooledTextBuilder builder)
@@ -334,8 +343,8 @@ internal static class XmlDocumentationReader
         _ => reader.GetAttribute("langword") switch
         {
             { } langword => SkipAndReturn(reader, langword),
-            _ => reader.ReadElementContentAsString()
-        }
+            _ => reader.ReadElementContentAsString(),
+        },
     };
 
     private static string ReadAttributeAndSkip(XmlReader reader, string name) =>
@@ -345,12 +354,6 @@ internal static class XmlDocumentationReader
     {
         reader.Skip();
         return value;
-    }
-
-    private static bool Advance(XmlReader reader)
-    {
-        _ = reader.Read();
-        return true;
     }
 
     private static void AppendInlineCode(ref PooledTextBuilder builder, string text)
@@ -415,6 +418,7 @@ internal static class XmlDocumentationReader
         }
     }
 
+    [SuppressMessage("Correctness", "IDISP001:Dispose created", Justification = "The builder is disposed in a finally block; a using declaration cannot be passed by ref to the append helpers.")]
     private static string Dedent(string value)
     {
         ReadOnlySpan<char> content = value.AsSpan().Trim();
@@ -490,17 +494,21 @@ internal static class XmlDocumentationReader
         return name.ToString();
     }
 
-    private struct XmlParseState
+    private struct XmlParseState : IDisposable
     {
         public string? Summary;
         public string? Example;
         public string? Inheritdoc;
         public string? Remarks;
         public string? Returns;
+        [SuppressMessage("Major Code Smell", "S3459:Unassigned members should be removed", Justification = "The builder is mutated in place through Add; its default value is the empty builder.")]
         public PooledArrayBuilder<ApiExceptionDocumentation> Exceptions;
+        [SuppressMessage("Major Code Smell", "S3459:Unassigned members should be removed", Justification = "The builder is mutated in place through Add; its default value is the empty builder.")]
         public PooledArrayBuilder<ApiNamedDocumentation> Parameters;
+        [SuppressMessage("Major Code Smell", "S3459:Unassigned members should be removed", Justification = "The builder is mutated in place through Add; its default value is the empty builder.")]
         public PooledArrayBuilder<ApiNamedDocumentation> TypeParameters;
 
+        [SuppressMessage("Correctness", "IDISP007:Don't dispose injected", Justification = "The state owns the builders it accumulates into; disposing it returns their pooled arrays.")]
         public void Dispose()
         {
             Exceptions.Dispose();
@@ -522,7 +530,7 @@ internal static class XmlDocumentationReader
         public static XmlMember Empty { get; } = new(
             string.Empty,
             string.Empty,
-            null,
+Inheritdoc: null,
             string.Empty,
             string.Empty,
             [],
