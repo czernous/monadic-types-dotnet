@@ -7,9 +7,13 @@
     <PackageVersion Include="FluentValidation" Version="12.2.0" />
     <PackageVersion Include="Meziantou.Analyzer" Version="3.0.343" />
     <PackageVersion Include="Microsoft.CodeAnalysis.BannedApiAnalyzers" Version="5.6.0" />
-    <PackageVersion Include="Microsoft.NET.Test.Sdk" Version="18.12.0" />
-    <PackageVersion Include="xunit" Version="2.9.3" />
-    <PackageVersion Include="xunit.runner.visualstudio" Version="4.0.1" />
+    <!--
+      xunit v3 hosts its runner inside each test assembly and runs on Microsoft.Testing.Platform, which
+      global.json selects for dotnet test. Microsoft.NET.Test.Sdk and xunit.runner.visualstudio are absent
+      because nothing needs them under that platform, and with the VSTest adapter present Stryker's default
+      runner discovers the tests and then reports every mutant as surviving.
+    -->
+    <PackageVersion Include="xunit.v3" Version="4.0.3" />
     <PackageVersion Include="Vogen" Version="8.0.7" />
   </ItemGroup>
   <!--

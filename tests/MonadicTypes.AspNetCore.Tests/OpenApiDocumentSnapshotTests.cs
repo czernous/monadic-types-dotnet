@@ -40,7 +40,7 @@ public sealed class OpenApiDocumentSnapshotTests
     {
         JsonNode actual = await GenerateDocumentAsync();
         JsonNode expected = JsonNode.Parse(
-            await File.ReadAllTextAsync(Path.Combine(AppContext.BaseDirectory, SnapshotFile)))!;
+            await File.ReadAllTextAsync(Path.Combine(AppContext.BaseDirectory, SnapshotFile), TestContext.Current.CancellationToken))!;
 
         Assert.Equal(SpecificationVersion, actual["openapi"]?.GetValue<string>());
         Assert.Equal(ServerUrl, actual["servers"]?[0]?["url"]?.GetValue<string>());
@@ -74,7 +74,14 @@ public sealed class OpenApiDocumentSnapshotTests
 
     private static async Task<JsonNode> GenerateDocumentAsync()
     {
-        WebApplicationBuilder builder = WebApplication.CreateBuilder();
+        // ASP.NET Core tags minimal-API endpoints with the application name, which defaults to the entry
+        // assembly and so to whichever runner hosts the tests. Naming this assembly keeps the snapshot about
+        // this library's output rather than the runner; MVC also loads application parts by this name, so it
+        // must be an assembly that exists.
+        WebApplicationBuilder builder = WebApplication.CreateBuilder(new WebApplicationOptions
+        {
+            ApplicationName = typeof(OpenApiDocumentSnapshotTests).Assembly.GetName().Name,
+        });
         builder.WebHost.UseTestServer();
         builder.Services.AddErrorCatalogOpenApi();
         builder.Services.AddControllers().AddApplicationPart(typeof(OpenApiCompatibilityController).Assembly);
@@ -99,9 +106,9 @@ public sealed class OpenApiDocumentSnapshotTests
         app.MapGet("/uncatalogued", static () => TypedResults.Ok(1))
             .ProducesErrors(ErrorType.NotFound);
         app.MapControllers();
-        await app.StartAsync();
+        await app.StartAsync(TestContext.Current.CancellationToken);
 
-        string document = await app.GetTestClient().GetStringAsync("/openapi/v1.json");
+        string document = await app.GetTestClient().GetStringAsync("/openapi/v1.json", TestContext.Current.CancellationToken);
         return JsonNode.Parse(document)!;
     }
 }

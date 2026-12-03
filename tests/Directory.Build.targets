@@ -1,0 +1,27 @@
+<Project>
+  <!--
+    The test stack, applied to suites only: every project under tests/ whose name ends in "Tests" (the
+    same test Directory.Build.props uses to multi-target them). The smoke applications and the test
+    analyzer project are not suites and take none of this. Imported after the project body.
+  -->
+  <PropertyGroup Condition="$(MSBuildProjectName.EndsWith('Tests'))">
+    <IsTestProject>true</IsTestProject>
+    <!-- Under xunit v3 the runner is hosted in the test assembly, so a suite is an executable. -->
+    <OutputType>Exe</OutputType>
+  </PropertyGroup>
+
+  <ItemGroup Condition="'$(IsTestProject)' == 'true'">
+    <PackageReference Include="xunit.v3" />
+  </ItemGroup>
+
+  <!--
+    The repository's own test-code rules, loaded as an analyzer rather than referenced as a library:
+    nothing takes a dependency on it, the compiler just runs its rules. Its own suite is excluded, since it
+    references the analyzer as a library to test it.
+  -->
+  <ItemGroup Condition="'$(IsTestProject)' == 'true' AND '$(MSBuildProjectName)' != 'MonadicTypes.TestAnalyzers.Tests'">
+    <ProjectReference Include="$(MSBuildThisFileDirectory)MonadicTypes.TestAnalyzers/MonadicTypes.TestAnalyzers.csproj"
+                      OutputItemType="Analyzer"
+                      ReferenceOutputAssembly="false" />
+  </ItemGroup>
+</Project>

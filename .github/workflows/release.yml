@@ -127,7 +127,7 @@ jobs:
       - name: Verify generated documentation
         run: dotnet run --project eng/MonadicTypes.Docs.Tool/MonadicTypes.Docs.Tool.csproj -c Release --no-build --no-restore -- verify .
       - name: Test
-        run: dotnet test MonadicTypes.slnx -c Release --no-build --no-restore
+        run: dotnet test --solution MonadicTypes.slnx -c Release --no-build --no-restore
       - name: Pack and inspect
         run: dotnet artifacts/tools/mt-pack/mt-pack.dll ${{ steps.version.outputs.version }}
       - name: Consume packages under NativeAOT

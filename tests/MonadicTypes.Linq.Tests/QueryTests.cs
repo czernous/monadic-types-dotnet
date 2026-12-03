@@ -68,7 +68,7 @@ public class QueryTests
         Exception? thrown = Record.Exception(() => source.Select(_ => ThrowValue(expected)));
 
         Assert.Same(expected, thrown);
-        Assert.Contains(nameof(ThrowValue), thrown.StackTrace, StringComparison.Ordinal);
+        Assert.Contains(nameof(ThrowValue), expected.StackTrace, StringComparison.Ordinal);
     }
 
     [Fact]

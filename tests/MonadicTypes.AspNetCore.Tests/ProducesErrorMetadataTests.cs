@@ -41,10 +41,10 @@ public class ProducesErrorMetadataTests
     }
 
     [Fact]
-    public void ProducesErrors_RejectsInvalidCategoryEvenWhenItsBitCollides()
+    public async Task ProducesErrors_RejectsInvalidCategoryEvenWhenItsBitCollides()
     {
         var builder = Microsoft.AspNetCore.Builder.WebApplication.CreateBuilder();
-        using var app = builder.Build();
+        await using var app = builder.Build();
         var endpoint = Microsoft.AspNetCore.Builder.EndpointRouteBuilderExtensions.MapGet(app, "/invalid", static () => "ok");
 
         Assert.Throws<ArgumentOutOfRangeException>(() =>

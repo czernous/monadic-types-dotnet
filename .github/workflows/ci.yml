@@ -164,7 +164,7 @@ jobs:
           IFS=';' read -ra projects <<< "$AFFECTED_PROJECTS"
           dotnet sln artifacts/ci/Affected.slnx add "${projects[@]}"
           dotnet build artifacts/ci/Affected.slnx -c Release --no-restore
-          dotnet test artifacts/ci/Affected.slnx -c Release --no-build --no-restore
+          dotnet test --solution artifacts/ci/Affected.slnx -c Release --no-build --no-restore
 
   master-quality:
     name: Master build and test (${{ matrix.os }})
@@ -217,7 +217,7 @@ jobs:
           IFS=';' read -ra projects <<< "$AFFECTED_PROJECTS"
           dotnet sln artifacts/ci/Affected.slnx add "${projects[@]}"
           dotnet build artifacts/ci/Affected.slnx -c Release --no-restore
-          dotnet test artifacts/ci/Affected.slnx -c Release --no-build --no-restore
+          dotnet test --solution artifacts/ci/Affected.slnx -c Release --no-build --no-restore
 
   native-aot:
     name: NativeAOT (${{ matrix.rid }})

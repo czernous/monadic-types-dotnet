@@ -29,7 +29,7 @@ Test each behaviour once, at the lowest level that fully exercises it.
 - **Natural consumer syntax for overloads.** Write calls the way a consumer would: no explicit type arguments,
   `static` lambdas, method groups, target-typed results. An inference test written with explicit type
   arguments proves nothing about inference.
-- **Both frameworks.** Test projects target `net10.0` and `net11.0`; `dotnet test tests/<Project> -c Release`
+- **Both frameworks.** Test projects target `net10.0` and `net11.0`; `dotnet test --project tests/<Project> -c Release`
   runs both. Use `-f net11.0` only to iterate, never to report.
 - **Observable outcomes.** Assert values, errors and diagnostics, not internal fields.
 - **Names say the behaviour**: `Method_Condition_Expectation` or a sentence (`MapSkipsTheCallbackOnFailure`).
@@ -63,7 +63,11 @@ without asserting its behaviour: tighten the assertion. Manual and on demand; ne
 (`docs/development.md`).
 
 ## Running
-- One project: `dotnet test tests/MonadicTypes.Tests -c Release`.
-- One test: `dotnet test tests/MonadicTypes.Tests -c Release --filter "FullyQualifiedName~MapSkips"`.
-- The suites use xUnit v2 on VSTest, so `dotnet test` drives them directly.
+- One project: `dotnet test --project tests/MonadicTypes.Tests -c Release`.
+- One test: `dotnet test --project tests/MonadicTypes.Tests -c Release -- --filter-method "*MapSkips*"`.
+- The suites use xunit v3 on Microsoft.Testing.Platform, which `global.json` selects: pass
+  `--project` or `--solution`, never a bare path, and runner options after `--`. A run that
+  reports zero tests is a failure, not a pass. Pass `TestContext.Current.CancellationToken` to
+  every call that accepts one (`xUnit1051` is an error), and declare a built host with
+  `await using` (`MTT0001`, from `tests/MonadicTypes.TestAnalyzers`).
 - On a constrained host, run projects one at a time.

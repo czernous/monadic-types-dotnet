@@ -26,12 +26,12 @@ public sealed class OpenApiCompatibilityTests
                 new(ErrorType.Conflict, "STALE", "Reload the resource.", 412),
                 new(ErrorType.Conflict, "PRECONDITION_REQUIRED", "Supply If-Match.", 428));
         app.MapControllers();
-        await app.StartAsync();
+        await app.StartAsync(TestContext.Current.CancellationToken);
 
         using HttpClient client = app.GetTestClient();
-        using HttpResponseMessage response = await client.GetAsync("/explicit");
-        using JsonDocument runtime = JsonDocument.Parse(await response.Content.ReadAsStringAsync());
-        using JsonDocument document = JsonDocument.Parse(await client.GetStringAsync("/openapi/v1.json"));
+        using HttpResponseMessage response = await client.GetAsync("/explicit", TestContext.Current.CancellationToken);
+        using JsonDocument runtime = JsonDocument.Parse(await response.Content.ReadAsStringAsync(TestContext.Current.CancellationToken));
+        using JsonDocument document = JsonDocument.Parse(await client.GetStringAsync("/openapi/v1.json", TestContext.Current.CancellationToken));
 
         Assert.Equal(412, (int)response.StatusCode);
         Assert.Equal("urn:problem-type:http-412", runtime.RootElement.GetProperty("type").GetString());
@@ -66,9 +66,9 @@ public sealed class OpenApiCompatibilityTests
                 new(ErrorType.NotFound, "ITEM_NOT_FOUND", "The item was not found."),
                 new(ErrorType.Conflict, "ITEM_CONFLICT", "The item conflicts with existing state."));
         app.MapControllers();
-        await app.StartAsync();
+        await app.StartAsync(TestContext.Current.CancellationToken);
 
-        string document = await app.GetTestClient().GetStringAsync("/openapi/v1.json");
+        string document = await app.GetTestClient().GetStringAsync("/openapi/v1.json", TestContext.Current.CancellationToken);
         using JsonDocument json = JsonDocument.Parse(document);
 
         AssertProblemResponse(json.RootElement, "/minimal/{id}", "404");
@@ -113,10 +113,10 @@ public sealed class OpenApiCompatibilityTests
                     ErrorType.Conflict,
                     "DUPLICATE",
                     "Conflict."));
-        await app.StartAsync();
+        await app.StartAsync(TestContext.Current.CancellationToken);
 
         InvalidOperationException exception = await Assert.ThrowsAsync<InvalidOperationException>(() =>
-            app.GetTestClient().GetStringAsync("/openapi/v1.json"));
+            app.GetTestClient().GetStringAsync("/openapi/v1.json", TestContext.Current.CancellationToken));
 
         Assert.Contains("duplicate code 'DUPLICATE'", exception.Message, StringComparison.Ordinal);
     }

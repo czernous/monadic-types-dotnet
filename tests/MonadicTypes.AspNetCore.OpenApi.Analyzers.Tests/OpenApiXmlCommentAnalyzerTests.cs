@@ -40,7 +40,8 @@ public sealed class OpenApiXmlCommentAnalyzerTests
     {
         CSharpSyntaxTree generatedTree = (CSharpSyntaxTree)CSharpSyntaxTree.ParseText(
             "namespace Microsoft.AspNetCore.OpenApi.Generated { }",
-            path: "OpenApiXmlCommentSupport.generated.cs");
+            path: "OpenApiXmlCommentSupport.generated.cs",
+            cancellationToken: TestContext.Current.CancellationToken);
         ImmutableArray<Diagnostic> diagnostics = await AnalyzeAsync(DocumentedEndpoint, generatedTree);
 
         Assert.DoesNotContain(diagnostics, static value =>

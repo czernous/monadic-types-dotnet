@@ -41,8 +41,11 @@ dotnet tool restore >/dev/null
 cd "$test_dir"
 # The test projects target net10.0 and net11.0; one framework is enough to judge the assertions and halves
 # the run. The library's mutants are the same source on both.
+# The suites run on Microsoft.Testing.Platform (xunit v3), so Stryker drives them through it; its default
+# VSTest runner finds no adapter and would report every mutant as surviving.
 dotnet stryker \
     --project "$package.csproj" \
+    --test-runner mtp \
     --target-framework net11.0 \
     --configuration Release \
     --reporter html --reporter json --reporter progress \
