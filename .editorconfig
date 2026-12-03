@@ -232,6 +232,13 @@ dotnet_diagnostic.CA2012.severity = none
 dotnet_diagnostic.MA0047.severity = none
 dotnet_diagnostic.S3903.severity = none
 
+# The package smoke program consumes each ValueTask once through fluent async extensions. It also maps a
+# documented endpoint without the XML opt-in, so the library's own MTAPI001 fires there at the severity a
+# consumer gets; the opt-in build (eng/TestPackages.proj) treats MTAPI001 as an error to prove it then goes away.
+[tests/MonadicTypes.PackageSmoke/Program.cs]
+dotnet_diagnostic.CA2012.severity = none
+dotnet_diagnostic.MTAPI001.severity = suggestion
+
 # The smoke host binds an ephemeral loopback port; the address is the point of the check, and top-level
 # statements cannot carry a member-level suppression.
 [tests/MonadicTypes.AspNetCore.OpenApi.AotSmoke/Program.cs]

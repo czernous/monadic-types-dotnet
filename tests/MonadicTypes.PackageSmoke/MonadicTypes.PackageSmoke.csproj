@@ -10,7 +10,6 @@
     <RestorePackagesWithLockFile>false</RestorePackagesWithLockFile>
     <RestoreLockedMode>false</RestoreLockedMode>
     <PackageVersionToTest Condition="'$(PackageVersionToTest)' == ''">0.1.0-dev</PackageVersionToTest>
-    <NoWarn>$(NoWarn);CA2012</NoWarn>
     <DefaultItemExcludes>
       $(DefaultItemExcludes);
       $(MSBuildProjectDirectory)\bin\**;
