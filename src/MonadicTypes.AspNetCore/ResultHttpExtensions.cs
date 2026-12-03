@@ -10,7 +10,7 @@ namespace MonadicTypes.AspNetCore;
 /// app.MapGet("/users/{id}", static async (Guid id, IUserStore users, HttpContext httpContext) =&gt; (await users.FindAsync(id)).ToHttpResult(TypedResults.Ok, httpContext));
 /// </code>
 /// </example>
-public static class ResultHttpExtensions
+public static partial class ResultHttpExtensions
 {
     /// <summary>Maps a result to a typed HTTP response.</summary>
     /// <typeparam name="T">Success value type.</typeparam>

@@ -13,7 +13,7 @@ namespace MonadicTypes.Async;
 /// Result&lt;Account, LoadError&gt; account = await FindUserAsync(userId).Map(static user =&gt; user.AccountId).BindAsync(LoadAccountAsync);
 /// </code>
 /// </example>
-public static class AsyncResultExtensions
+public static partial class AsyncResultExtensions
 {
     /// <summary>Composes asynchronous continuations over a completed result.</summary>
     /// <typeparam name="T">Success value type.</typeparam>

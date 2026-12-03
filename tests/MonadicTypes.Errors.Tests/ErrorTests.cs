@@ -43,6 +43,22 @@ public class ErrorTests
     }
 
     [Fact]
+    public void BindWidened_WithCallerState_PassesStateAndConvertsOnlyContinuationFailure()
+    {
+        Result<int, Error> source = Result<int, Error>.Ok(42);
+
+        Result<long, Error> result = source.BindWidened(
+            "E",
+            static (value, prefix) => Result<long, DomainError>.Fail(new DomainError(string.Create(CultureInfo.InvariantCulture, $"{prefix}{value}"))));
+        Result<long, Error> skipped = Result<int, Error>.Fail(Error.NotFound("MISSING", "Missing.")).BindWidened(
+            "E",
+            static (value, _) => Result<long, DomainError>.Ok(value));
+
+        Assert.Equal("E42", result.Error.Code);
+        Assert.Equal("MISSING", skipped.Error.Code);
+    }
+
+    [Fact]
     public void ResultStoresErrorAsOneReferenceOnSuccess() => Assert.Equal(IntPtr.Size, Unsafe.SizeOf<Error>());
 
     [Fact]

@@ -251,6 +251,26 @@ public readonly record struct Result<T, E> where E : notnull
             _ => throw UninitializedResult(),
         };
 
+    /// <summary>Executes exactly one action for the active case, passing caller-owned state.</summary>
+    /// <example>
+    /// <code language="csharp">
+    /// result.Switch(view, static (user, page) =&gt; page.Render(user), static (error, page) =&gt; page.Render(error));
+    /// </code>
+    /// </example>
+    /// <typeparam name="TState">Caller state type.</typeparam>
+    /// <param name="state">State passed unchanged to the active branch.</param>
+    /// <param name="ok">Branch invoked only for success.</param>
+    /// <param name="error">Branch invoked only for failure.</param>
+    /// <exception cref="InvalidOperationException">The result is uninitialized.</exception>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
+    public void Switch<TState>(TState state, Action<T, TState> ok, Action<E, TState> error) =>
+        _ = _state switch
+        {
+            Success => InvokeAction(ok, _value!, state),
+            Failure => InvokeAction(error, _error!, state),
+            _ => throw UninitializedResult(),
+        };
+
     /// <summary>Maps a successful value without changing its type and propagates failures unchanged.</summary>
     /// <example>
     /// <code language="csharp">
@@ -658,6 +678,32 @@ public readonly record struct Result<T, E> where E : notnull
             _ => throw UninitializedResult(),
         };
 
+    /// <summary>Transforms both cases with caller-owned state, without invoking the inactive branch.</summary>
+    /// <example>
+    /// <code language="csharp">
+    /// Result&lt;UserDto, ProblemCode&gt; mapped = result.BiMap(culture, static (user, c) =&gt; UserDto.From(user, c), static (error, c) =&gt; ProblemCode.From(error, c));
+    /// </code>
+    /// </example>
+    /// <typeparam name="TState">Caller state type.</typeparam>
+    /// <typeparam name="TResult">Mapped success type.</typeparam>
+    /// <typeparam name="TNextError">Mapped error type.</typeparam>
+    /// <param name="state">State passed unchanged to the active mapping.</param>
+    /// <param name="mapValue">Success mapping function.</param>
+    /// <param name="mapError">Failure mapping function.</param>
+    /// <returns>A result containing the mapped active case.</returns>
+    /// <exception cref="InvalidOperationException">The result is uninitialized.</exception>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
+    public Result<TResult, TNextError> BiMap<TState, TResult, TNextError>(
+        TState state,
+        Func<T, TState, TResult> mapValue,
+        Func<E, TState, TNextError> mapError)
+        where TNextError : notnull => _state switch
+        {
+            Success => Result<TResult, TNextError>.Ok(mapValue(_value!, state)),
+            Failure => Result<TResult, TNextError>.Fail(mapError(_error!, state)),
+            _ => throw UninitializedResult(),
+        };
+
     /// <summary>Recovers a failure through <paramref name="recover"/> and preserves successes.</summary>
     /// <example>
     /// <code language="csharp">
@@ -891,6 +937,28 @@ public readonly record struct Result<T, E> where E : notnull
         return this;
     }
 
+    /// <summary>Asynchronously invokes <paramref name="action"/> only for success, passing caller-owned state.</summary>
+    /// <example>
+    /// <code language="csharp">
+    /// Result&lt;Order, CheckoutError&gt; observed = await order.TapAsync(audit, static (value, log) =&gt; log.RecordAsync(value));
+    /// </code>
+    /// </example>
+    /// <typeparam name="TState">Caller state type.</typeparam>
+    /// <param name="state">State passed unchanged to the action.</param>
+    /// <param name="action">Action invoked only for success.</param>
+    /// <returns>This result, once the action has completed.</returns>
+    /// <exception cref="InvalidOperationException">The result is uninitialized.</exception>
+    public async ValueTask<Result<T, E>> TapAsync<TState>(TState state, Func<T, TState, ValueTask> action)
+    {
+        ThrowIfUninitialized();
+        if (_state == Success)
+        {
+            await action(_value!, state).ConfigureAwait(false);
+        }
+
+        return this;
+    }
+
     /// <summary>Invokes <paramref name="action"/> only for failure and returns this result.</summary>
     /// <example>
     /// <code language="csharp">
@@ -1076,6 +1144,12 @@ public readonly record struct Result<T, E> where E : notnull
     private static byte InvokeAction<TValue>(Action<TValue> action, TValue value)
     {
         action(value);
+        return 0;
+    }
+
+    private static byte InvokeAction<TValue, TState>(Action<TValue, TState> action, TValue value, TState state)
+    {
+        action(value, state);
         return 0;
     }
 
