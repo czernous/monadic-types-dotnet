@@ -19,6 +19,9 @@ Versioning as described in [the release policy](docs/releases.md).
   longer indistinguishable from errors. An all-error response is unchanged.
 - `Option.Tap` no longer null-checks its callback, matching every other
   composition operator: `None.Tap(null)` returns `None`.
+- `ProducesErrors` de-duplicates categories with a set over every possible
+  `ErrorType` value. Its 32-bit mask would have treated a category numbered 32
+  or above as a duplicate of the one 32 below it once the enum grew that far.
 - The value-function generator reports `MTGEN003` for a requested name that is a
   C# keyword, such as `[GenerateValueFunction("class")]`. It previously emitted
   generated source that did not compile.

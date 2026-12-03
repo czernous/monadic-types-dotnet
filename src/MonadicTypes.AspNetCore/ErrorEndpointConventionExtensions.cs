@@ -18,18 +18,16 @@ public static class ErrorEndpointConventionExtensions
         /// <exception cref="ArgumentOutOfRangeException">An element of <paramref name="errorTypes"/> is not an initialized built-in category.</exception>
         public TBuilder ProducesErrors(params ReadOnlySpan<ErrorType> errorTypes)
         {
-            uint seenTypes = 0;
+            Span<uint> seenTypes = stackalloc uint[ErrorCategories.SetWords];
             foreach (ErrorType errorType in errorTypes)
             {
-                if (errorType is < ErrorType.Failure or > ErrorType.NotImplemented)
+                if (!ErrorCategories.IsNameable(errorType))
                 {
                     throw new ArgumentOutOfRangeException(nameof(errorTypes), errorType, "Invalid error category.");
                 }
 
-                uint bit = 1u << (int)errorType;
-                if ((seenTypes & bit) is 0)
+                if (ErrorCategories.Add(seenTypes, errorType))
                 {
-                    seenTypes |= bit;
                     _ = builder.WithMetadata(new ProducesErrorAttribute(errorType));
                 }
             }
