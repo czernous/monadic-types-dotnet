@@ -41,16 +41,24 @@ public sealed class NestedRailwayAnalyzer : DiagnosticAnalyzer
     {
         var invocation = (IInvocationOperation)context.Operation;
         string methodName = invocation.TargetMethod.Name;
-        bool isValueMap = string.Equals(methodName, "Map", StringComparison.Ordinal)
-            && IsMapOwner(invocation.TargetMethod.ContainingType);
-        bool isErrorMap = string.Equals(methodName, "MapError", StringComparison.Ordinal)
-            && IsResultType(invocation.TargetMethod.ContainingType);
-        if (!isValueMap && !isErrorMap)
+        INamedTypeSymbol owner = invocation.TargetMethod.ContainingType;
+        string? replacement = methodName switch
+        {
+            "Map" when IsMapOwner(owner) || IsLibraryExtension(owner) => "Bind",
+            "MapAsync" when IsLibraryExtension(owner) => "BindAsync",
+            "MapTaskAsync" when IsLibraryExtension(owner) => "BindTaskAsync",
+            "Select" when IsLibraryExtension(owner) => "SelectMany",
+            "MapError" when IsResultType(owner) || IsLibraryExtension(owner) => "BindError",
+            _ => null,
+        };
+        if (replacement is null)
         {
             return;
         }
 
-        if (invocation.Type is not INamedTypeSymbol outer
+        bool isErrorMap = string.Equals(methodName, "MapError", StringComparison.Ordinal);
+        if (Unwrapped(invocation.Type) is not INamedTypeSymbol outer
+            || !IsMonadicType(outer)
             || outer.TypeArguments.Length <= (isErrorMap ? 1 : 0)
             || outer.TypeArguments[isErrorMap ? 1 : 0] is not INamedTypeSymbol inner
             || !IsMonadicType(inner))
@@ -63,7 +71,41 @@ public sealed class NestedRailwayAnalyzer : DiagnosticAnalyzer
             invocation.Syntax.GetLocation(),
             methodName,
             inner.Name,
-            isErrorMap ? "BindError" : "Bind"));
+            replacement));
+    }
+
+    /// <summary>The awaited type of a <c language="csharp">ValueTask&lt;T&gt;</c> or <c language="csharp">Task&lt;T&gt;</c>, or the type itself.</summary>
+    /// <param name="type">The invocation's type.</param>
+    /// <returns>The type the railway is carried in.</returns>
+    private static ITypeSymbol? Unwrapped(ITypeSymbol? type) =>
+        type is INamedTypeSymbol { Arity: 1 } awaitable
+        && (string.Equals(awaitable.Name, "ValueTask", StringComparison.Ordinal)
+            || string.Equals(awaitable.Name, "Task", StringComparison.Ordinal))
+        && string.Equals(
+            awaitable.ContainingNamespace.ToDisplayString(),
+            "System.Threading.Tasks",
+            StringComparison.Ordinal)
+            ? awaitable.TypeArguments[0]
+            : type;
+
+    /// <summary>
+    /// Whether a member is declared by one of this library's extension classes, such as the async or LINQ
+    /// operators. A C# 14 extension block is a type nested in its static class, so the outermost type decides.
+    /// </summary>
+    /// <param name="type">The type that declares the invoked member.</param>
+    /// <returns><see langword="true"/> for a static class in a <c language="csharp">MonadicTypes</c> namespace.</returns>
+    private static bool IsLibraryExtension(INamedTypeSymbol type)
+    {
+        INamedTypeSymbol outermost = type;
+        while (outermost.ContainingType is { } containing)
+        {
+            outermost = containing;
+        }
+
+        string ns = outermost.ContainingNamespace.ToDisplayString();
+        return outermost.IsStatic
+            && (string.Equals(ns, "MonadicTypes", StringComparison.Ordinal)
+                || ns.StartsWith("MonadicTypes.", StringComparison.Ordinal));
     }
 
     private static bool IsMonadicType(INamedTypeSymbol type) =>

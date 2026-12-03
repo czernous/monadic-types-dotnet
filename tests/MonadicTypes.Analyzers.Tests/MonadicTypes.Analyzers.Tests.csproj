@@ -8,6 +8,8 @@
     <Reference Include="Microsoft.CodeAnalysis.CSharp" HintPath="$(RoslynTargetsPath)\bincore\Microsoft.CodeAnalysis.CSharp.dll" />
     <ProjectReference Include="..\..\src\MonadicTypes.Analyzers\MonadicTypes.Analyzers.csproj" />
     <ProjectReference Include="..\..\src\MonadicTypes\MonadicTypes.csproj" />
+    <ProjectReference Include="..\..\src\MonadicTypes.Async\MonadicTypes.Async.csproj" />
+    <ProjectReference Include="..\..\src\MonadicTypes.Linq\MonadicTypes.Linq.csproj" />
   </ItemGroup>
   <ItemGroup>
     <Using Include="Xunit" />

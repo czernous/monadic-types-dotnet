@@ -146,6 +146,52 @@ static class Sample
             string.Equals(diagnostic.Id, NestedRailwayAnalyzer.DiagnosticId, StringComparison.Ordinal));
     }
 
+    [Theory]
+    [InlineData("pending.Map(static value => Result<int, string>.Ok(value + 1))")]
+    [InlineData("pending.Result.MapAsync(static value => ValueTask.FromResult(Result<int, string>.Ok(value)))")]
+    [InlineData("pending.Result.MapTaskAsync(static value => Task.FromResult(Result<int, string>.Ok(value)))")]
+    [InlineData("ValueTask.FromResult(pending.Result.Select(static value => Result<int, string>.Ok(value)))")]
+    [SuppressMessage("Usage", "MA0136:Raw String contains an implicit end of line character", Justification = ".gitattributes checks every source file out with LF endings, so the test source and its expected positions are identical on every machine.")]
+    public async Task ReportsANestedRailwayFromTheLibrarysExtensionOperators(string expression)
+    {
+        ImmutableArray<Diagnostic> diagnostics = await AnalyzeAsync($$"""
+using System.Threading.Tasks;
+using MonadicTypes;
+using MonadicTypes.Async;
+using MonadicTypes.Linq;
+static class Sample
+{
+    static object Check(ValueTask<Result<int, string>> pending) => {{expression}};
+}
+""", new NestedRailwayAnalyzer());
+
+        _ = Assert.Single(diagnostics, static diagnostic =>
+            string.Equals(diagnostic.Id, NestedRailwayAnalyzer.DiagnosticId, StringComparison.Ordinal));
+    }
+
+    [Theory]
+    [InlineData("pending.Map(static value => value + 1)")]
+    [InlineData("pending.Result.MapAsync(static value => ValueTask.FromResult(value + 1))")]
+    [InlineData("ValueTask.FromResult(pending.Result.Select(static value => value + 1))")]
+    [InlineData("pending.Result.BindAsync(static value => ValueTask.FromResult(Result<int, string>.Ok(value)))")]
+    [SuppressMessage("Usage", "MA0136:Raw String contains an implicit end of line character", Justification = ".gitattributes checks every source file out with LF endings, so the test source and its expected positions are identical on every machine.")]
+    public async Task LeavesTheLibrarysExtensionOperatorsAloneWhenNothingNests(string expression)
+    {
+        ImmutableArray<Diagnostic> diagnostics = await AnalyzeAsync($$"""
+using System.Threading.Tasks;
+using MonadicTypes;
+using MonadicTypes.Async;
+using MonadicTypes.Linq;
+static class Sample
+{
+    static object Check(ValueTask<Result<int, string>> pending) => {{expression}};
+}
+""", new NestedRailwayAnalyzer());
+
+        Assert.DoesNotContain(diagnostics, static diagnostic =>
+            string.Equals(diagnostic.Id, NestedRailwayAnalyzer.DiagnosticId, StringComparison.Ordinal));
+    }
+
     private static async Task<ImmutableArray<Diagnostic>> AnalyzeAsync(
         string source,
         DiagnosticAnalyzer analyzer)
@@ -167,5 +213,7 @@ static class Sample
             .Split(Path.PathSeparator)
             .Select(static path => MetadataReference.CreateFromFile(path)),
         MetadataReference.CreateFromFile(typeof(Option<>).Assembly.Location),
+        MetadataReference.CreateFromFile(typeof(MonadicTypes.Async.AsyncResultExtensions).Assembly.Location),
+        MetadataReference.CreateFromFile(typeof(MonadicTypes.Linq.QueryExtensions).Assembly.Location),
     ];
 }

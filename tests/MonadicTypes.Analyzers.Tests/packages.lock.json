@@ -164,6 +164,18 @@
       },
       "MonadicTypes.NET.Analyzers": {
         "type": "Project"
+      },
+      "MonadicTypes.NET.Async": {
+        "type": "Project",
+        "dependencies": {
+          "MonadicTypes.NET": "[0.1.0-dev, )"
+        }
+      },
+      "MonadicTypes.NET.Linq": {
+        "type": "Project",
+        "dependencies": {
+          "MonadicTypes.NET": "[0.1.0-dev, )"
+        }
       }
     },
     "net11.0": {
@@ -329,6 +341,18 @@
       },
       "MonadicTypes.NET.Analyzers": {
         "type": "Project"
+      },
+      "MonadicTypes.NET.Async": {
+        "type": "Project",
+        "dependencies": {
+          "MonadicTypes.NET": "[0.1.0-dev, )"
+        }
+      },
+      "MonadicTypes.NET.Linq": {
+        "type": "Project",
+        "dependencies": {
+          "MonadicTypes.NET": "[0.1.0-dev, )"
+        }
       }
     }
   }
