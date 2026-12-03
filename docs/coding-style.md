@@ -527,6 +527,14 @@ Why: an `async` method always pays for its state machine setup; splitting the
 synchronous check from the `async` continuation keeps the common completed case
 on a plain call.
 
+**Never block on a task.** `Task.Wait`, `Task<T>.Result`, `ValueTask<T>.Result`
+and an awaiter's `GetResult` are read only on the completed fast path above,
+behind `IsCompletedSuccessfully`. `BannedSymbols.txt` bans `Task.Wait` and
+`Task<T>.Result` in `src/`; `ShippingAssemblyTests.RuntimePackagesNeverBlock`
+reads the compiled packages for every such call outside an async state machine,
+and each fast-path read is listed by name in `KnownBlockingFastPaths` with the
+check that guards it.
+
 **`ConfigureAwait(false)` on every `await` in `src/`.** A library must not
 capture the caller's synchronization context; Meziantou's `MA0004` enforces it
 in shipping code and is relaxed only for `tests/**`.
@@ -548,8 +556,10 @@ through `Effects` (see [8](#8-exceptions)); the library does not turn it into a
 calls `System.Linq.Enumerable`; loops are explicit. Why: LINQ allocates an
 enumerator and usually a delegate per call, and hides the count the caller
 already knows. Analyzer and generator code may use LINQ, because it runs in the
-compiler, not on the consumer's request path. This is review-enforced; no
-analyzer bans `Enumerable` in `src/` (**aspirational** to make it mechanical).
+compiler, not on the consumer's request path.
+`ShippingAssemblyTests.RuntimePackagesUseNoLinq` reads the compiled runtime
+packages and fails on any call into a `System.Linq` type, including one the
+compiler emits for a collection expression spread over an `IEnumerable<T>`.
 
 **Allocate outputs at their exact size.** `TraverseToArray` reads `Count` once,
 allocates one array of that length, fills it by index and returns it; empty input
@@ -931,6 +941,10 @@ measured on .NET 10 is not a claim about .NET 11.
 | No reflection types, `Activator`, `Expression`, `AssemblyLoadContext` | `BannedSymbols.txt` (banned API analyzer, `src/` only) |
 | No reflection members (`Type.GetMethod` and others) | trim and AOT analyzers; `ShippingAssemblyTests.RuntimePackagesCallNoReflectionMembers` |
 | No closures in runtime packages | `ShippingAssemblyTests.RuntimePackagesAllocateNoClosures` |
+| No lambda capturing `this` in runtime packages | `ShippingAssemblyTests.RuntimePackagesCaptureNoThis` |
+| No LINQ in runtime packages | `ShippingAssemblyTests.RuntimePackagesUseNoLinq` |
+| No blocking wait on a task (completed fast paths listed by name) | `BannedSymbols.txt` (`Task.Wait`, `Task<T>.Result`); `ShippingAssemblyTests.RuntimePackagesNeverBlock` |
+| No ambient time or randomness (`DateTime.Now`, `Guid.NewGuid`, `Random`) | `BannedSymbols.txt` (banned API analyzer, `src/` only) |
 | 0 B on accepted success paths | `SuccessPathAllocationTests` (JIT); NativeAOT benchmarks (manual) |
 | Timing targets | NativeAOT benchmarks (manual, local or dispatched); [0013](adr/0013-timing-results-are-advisory-for-a-release.md) is proposed |
 | NativeAOT compatibility | `IsAotCompatible`, `EnableTrimAnalyzer` (build); AOT smoke publish (CI `native-aot` job) |
@@ -943,7 +957,6 @@ measured on .NET 10 is not a claim about .NET 11.
 | Package boundaries (references and dependencies) | `PackageBoundaryTests`; `mt-pack` nuspec dependency check |
 | Portable lockfiles, pinned SDK | `mt-verify-locks`, `--locked-mode` restore (CI) |
 | Skill mirror in sync | `eng/sync-agent-skills.sh --check` (CI) |
-| No LINQ in runtime packages | review only |
 | Caller-state overload for each delegate operation | review only |
 | Natural-syntax inference tests | review only |
 | Comments explain why; no unopenable references | review only |
