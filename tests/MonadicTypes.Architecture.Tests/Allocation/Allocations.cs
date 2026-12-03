@@ -17,6 +17,8 @@ internal static class Allocations
 {
     private const int WarmupIterations = 200;
     private const int MeasuredIterations = 10_000;
+    private const int ColdWarmups = 3;
+    private const int ColdSamples = 5;
 
     public static long Measure<TState, TResult>(TState state, Func<TState, TResult> operation)
     {
@@ -32,6 +34,41 @@ internal static class Allocations
         }
 
         return GC.GetAllocatedBytesForCurrentThread() - before;
+    }
+
+    /// <summary>
+    /// The bytes one call allocates, rounded up, so a single byte in the whole measured run still reads as a
+    /// non-zero figure against a 0 B budget.
+    /// </summary>
+    public static long PerCall<TState, TResult>(TState state, Func<TState, TResult> operation) =>
+        (Measure(state, operation) + MeasuredIterations - 1) / MeasuredIterations;
+
+    /// <summary>
+    /// The bytes one call allocates on a fresh fixture, for cold members (registration, catalog construction,
+    /// document generation) whose fixture changes with every call and so cannot be measured by repetition.
+    /// </summary>
+    /// <remarks>
+    /// The fixture is built outside the measured window. The smallest of several samples is reported, so a
+    /// one-time cost (a lazily created static, a first JIT of a generic instantiation) left over from the
+    /// warm-up is not charged to the operation.
+    /// </remarks>
+    public static long Cold<TState, TResult>(Func<TState> fixture, Func<TState, TResult> operation)
+    {
+        for (int iteration = 0; iteration < ColdWarmups; iteration++)
+        {
+            Sink<TResult>.Value = operation(fixture());
+        }
+
+        long smallest = long.MaxValue;
+        for (int sample = 0; sample < ColdSamples; sample++)
+        {
+            TState state = fixture();
+            long before = GC.GetAllocatedBytesForCurrentThread();
+            Sink<TResult>.Value = operation(state);
+            smallest = Math.Min(smallest, GC.GetAllocatedBytesForCurrentThread() - before);
+        }
+
+        return smallest;
     }
 
     private static class Sink<T>
