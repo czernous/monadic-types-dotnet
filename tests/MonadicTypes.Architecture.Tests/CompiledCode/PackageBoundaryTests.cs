@@ -30,12 +30,14 @@ public sealed class PackageBoundaryTests
         ImmutableArray<string> disallowed = PackageBoundaries.FindDisallowedReferences(assemblyPath, allowed);
         Assert.True(
             disallowed.IsEmpty,
-            $"{assembly} references assemblies outside its package boundary (AGENTS.md, Package boundaries):" +
-            $"{Environment.NewLine}{string.Join(Environment.NewLine, disallowed)}");
+            assembly + " references assemblies outside its package boundary (AGENTS.md, Package boundaries):" +
+            Environment.NewLine + string.Join(Environment.NewLine, disallowed));
     }
 
-    // This test assembly references xunit, which no runtime package may: checked against the core package's
-    // boundary it must be reported, and the sibling runtime packages it references must be too.
+    /// <summary>
+    /// This test assembly references xunit, which no runtime package may: checked against the core package's
+    /// boundary it must be reported, and the sibling runtime packages it references must be too.
+    /// </summary>
     [Fact]
     public void ReportsAPlantedReference()
     {

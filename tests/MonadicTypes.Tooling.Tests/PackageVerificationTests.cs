@@ -86,7 +86,11 @@ public sealed class PackageVerificationTests : IDisposable
 
     public void Dispose() => Directory.Delete(_root, recursive: true);
 
-    // Two groups, as pack writes one per target framework, so a dependency in the second group is read too.
+    /// <summary>
+    /// Two groups, as pack writes one per target framework, so a dependency in the second group is read too.
+    /// </summary>
+    /// <param name="dependencies">The dependency ids written into the second group.</param>
+    /// <returns>The nuspec's UTF-8 bytes.</returns>
     private static byte[] Nuspec(string[] dependencies)
     {
         string group = string.Concat(dependencies.Select(static id => $"<dependency id=\"{id}\" version=\"1.0.0\" exclude=\"Build,Analyzers\" />"));
