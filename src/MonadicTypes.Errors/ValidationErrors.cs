@@ -173,14 +173,21 @@ public sealed class ValidationErrors : IReadOnlyList<ValidationIssue>
     /// <summary>Copies a sequence without LINQ.</summary>
     /// <remarks>
     /// A collection expression over an <see cref="IEnumerable{T}"/> compiles to <c language="csharp">Enumerable.ToArray</c>, and
-    /// runtime packages do not call LINQ; <see cref="List{T}"/> copies an <see cref="ICollection{T}"/> in one call
-    /// and spreads into an array without it.
+    /// runtime packages do not call LINQ. A collection is copied straight into an array of its size; any other
+    /// sequence is gathered in a <see cref="List{T}"/> first, which spreads into an array without LINQ.
     /// </remarks>
     /// <param name="issues">The sequence to copy.</param>
     /// <returns>A new array holding the issues in order.</returns>
     private static ValidationIssue[] Copy(IEnumerable<ValidationIssue> issues)
     {
         ArgumentNullException.ThrowIfNull(issues);
+        if (issues is ICollection<ValidationIssue> collection)
+        {
+            ValidationIssue[] copy = new ValidationIssue[collection.Count];
+            collection.CopyTo(copy, 0);
+            return copy;
+        }
+
         return [.. new List<ValidationIssue>(issues)];
     }
 
