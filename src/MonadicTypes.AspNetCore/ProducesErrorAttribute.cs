@@ -40,7 +40,7 @@ public sealed class ProducesErrorAttribute(ErrorType errorType) : Attribute, IPr
     /// ErrorType type = metadata.ErrorType;
     /// </code>
     /// </example>
-    public ErrorType ErrorType { get; } = errorType is < ErrorType.Failure or > ErrorType.NotImplemented
+    public ErrorType ErrorType { get; } = !ErrorCategories.IsNameable(errorType)
         ? throw new ArgumentOutOfRangeException(nameof(errorType))
         : errorType;
 

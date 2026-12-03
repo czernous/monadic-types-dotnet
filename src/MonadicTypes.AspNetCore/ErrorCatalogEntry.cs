@@ -45,7 +45,7 @@ public readonly record struct ErrorCatalogEntry
     /// </example>
     public ErrorCatalogEntry(ErrorType type, string code, string description)
     {
-        if (type is < ErrorType.Failure or > ErrorType.NotImplemented)
+        if (!ErrorCategories.IsNameable(type))
         {
             throw new ArgumentOutOfRangeException(nameof(type));
         }
@@ -92,7 +92,7 @@ public readonly record struct ErrorCatalogEntry
 
     internal void EnsureInitialized(string parameterName)
     {
-        if (Type is < ErrorType.Failure or > ErrorType.NotImplemented
+        if (!ErrorCategories.IsNameable(Type)
             || string.IsNullOrWhiteSpace(Code)
             || string.IsNullOrWhiteSpace(Description))
         {
