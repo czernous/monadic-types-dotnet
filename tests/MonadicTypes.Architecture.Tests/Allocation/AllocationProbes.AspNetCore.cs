@@ -10,9 +10,11 @@ namespace MonadicTypes.Architecture.Tests.Allocation;
 
 internal static partial class AllocationProbes
 {
-    // A success mapper returns the prebuilt F.OkResult, so a success figure is what the operation adds around
-    // the caller's result. Rendering an Error or ValidationErrors builds the problem response the caller asked
-    // for; that is the operation's one path, measured as its success.
+    /// <summary>
+    /// A success mapper returns the prebuilt F.OkResult, so a success figure is what the operation adds around
+    /// the caller's result. Rendering an Error or ValidationErrors builds the problem response the caller asked
+    /// for; that is the operation's one path, measured as its success.
+    /// </summary>
     private static readonly AllocationProbe[] AspNetCoreProbes =
     [
         new("M:MonadicTypes.AspNetCore.DefaultErrorHttpResultMapper.Map(MonadicTypes.Error@,Microsoft.AspNetCore.Http.HttpContext)",

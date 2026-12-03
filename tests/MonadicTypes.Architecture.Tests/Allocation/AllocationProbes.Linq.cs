@@ -5,7 +5,9 @@ namespace MonadicTypes.Architecture.Tests.Allocation;
 
 internal static partial class AllocationProbes
 {
-    // Written in query syntax where the operator has one, since that is how a consumer reaches it.
+    /// <summary>
+    /// Written in query syntax where the operator has one, since that is how a consumer reaches it.
+    /// </summary>
     private static readonly AllocationProbe[] LinqProbes =
     [
         new("M:MonadicTypes.Linq.QueryExtensions.Select``2(MonadicTypes.Option{``0}@,System.Func{``0,``1})",

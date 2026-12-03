@@ -3,12 +3,12 @@ using System.Text.Json;
 namespace MonadicTypes.Architecture.Tests.Allocation;
 
 /// <summary>
-/// Reads the public operations of the runtime packages from <c>docs/api-manifest.json</c>, the generated list of
+/// Reads the public operations of the runtime packages from <c language="text">docs/api-manifest.json</c>, the generated list of
 /// every public member the documentation tool publishes.
 /// </summary>
 /// <remarks>
 /// The manifest is the one inventory of the public surface that already fails the build when it drifts
-/// (<c>mt-docs verify</c>), so deriving the budget coverage from it means a new public member cannot ship
+/// (<c language="text">mt-docs verify</c>), so deriving the budget coverage from it means a new public member cannot ship
 /// without a budget row. Types have no row (a type is not an operation), and the analyzer and generator
 /// packages have none (they run inside the compiler, not on a caller's path).
 /// </remarks>
@@ -26,16 +26,18 @@ internal static class ApiManifest
         using FileStream stream = File.OpenRead(manifestPath);
         using JsonDocument document = JsonDocument.Parse(stream);
         List<string> ids = [];
-        foreach (JsonElement package in document.RootElement.GetProperty("packages").EnumerateArray())
+        using JsonElement.ArrayEnumerator packages = document.RootElement.GetProperty("packages").EnumerateArray();
+        foreach (JsonElement package in packages)
         {
             if (CompilerPackages.Contains(package.GetProperty("project").GetString()!))
             {
                 continue;
             }
 
-            foreach (JsonElement member in package.GetProperty("members").EnumerateArray())
+            using JsonElement.ArrayEnumerator members = package.GetProperty("members").EnumerateArray();
+            foreach (JsonElement member in members)
             {
-                if (member.GetProperty("kind").GetString() is "member")
+                if (string.Equals(member.GetProperty("kind").GetString(), "member", StringComparison.Ordinal))
                 {
                     ids.Add(member.GetProperty("id").GetString()!);
                 }

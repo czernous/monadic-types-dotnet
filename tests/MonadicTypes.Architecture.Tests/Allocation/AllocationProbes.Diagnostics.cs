@@ -18,7 +18,7 @@ internal static partial class AllocationProbes
         // Creating the counter is registration: a fresh Meter per sample, since a Meter hands back the
         // instrument it already created for the same name.
         new("M:MonadicTypes.ErrorMetrics.#ctor(System.Diagnostics.Metrics.Meter,System.Boolean,System.String)",
-            static () => Cold(static () => new Meter("MonadicTypes.Architecture.Tests.Budget"), static meter => new ErrorMetrics(meter, false, "monadic.errors"))),
+            static () => Cold(static () => new Meter("MonadicTypes.Architecture.Tests.Budget"), static meter => new ErrorMetrics(meter, includeErrorCode: false, "monadic.errors"))),
         new("P:MonadicTypes.ErrorMetrics.Disabled",
             static () => PerCall(0, static _ => ErrorMetrics.Disabled)),
         new("P:MonadicTypes.ErrorMetrics.IsEnabled",

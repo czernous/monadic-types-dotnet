@@ -5,9 +5,11 @@ namespace MonadicTypes.Architecture.Tests.Allocation;
 
 internal static partial class AllocationProbes
 {
-    // The failure path of Effect is a throwing operation. The exception is built once in F, but the runtime
-    // still allocates its stack trace on every throw, so that figure is the cost of throwing as much as of the
-    // operator. The failure path of a Result extension is a failed receiver, which the operator passes on.
+    /// <summary>
+    /// The failure path of Effect is a throwing operation. The exception is built once in F, but the runtime
+    /// still allocates its stack trace on every throw, so that figure is the cost of throwing as much as of the
+    /// operator. The failure path of a Result extension is a failed receiver, which the operator passes on.
+    /// </summary>
     private static readonly AllocationProbe[] EffectsProbes =
     [
         new("M:MonadicTypes.Effects.Effect.Try``2(System.Func{``0},System.Func{System.Exception,``1})",

@@ -4,8 +4,10 @@ namespace MonadicTypes.Architecture.Tests.Allocation;
 
 internal static partial class AllocationProbes
 {
-    // Each failure probe fails on the last argument, so every earlier result is inspected before the
-    // combination short-circuits.
+    /// <summary>
+    /// Each failure probe fails on the last argument, so every earlier result is inspected before the
+    /// combination short-circuits.
+    /// </summary>
     private static readonly AllocationProbe[] CombinationProbes =
     [
         new("M:MonadicTypes.ResultCombination.Combine``1(MonadicTypes.Result{MonadicTypes.Unit,``0}@,MonadicTypes.Result{MonadicTypes.Unit,``0}@)",
