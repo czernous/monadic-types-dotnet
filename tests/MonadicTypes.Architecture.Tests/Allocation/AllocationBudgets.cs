@@ -398,7 +398,7 @@ internal static class AllocationBudgets
         new("M:MonadicTypes.IErrorConvertible`1.ToError", 0, 0, ""),
         new("M:MonadicTypes.ResultErrorExtensions.BindWidened``4(MonadicTypes.Result{``0,``1}@,System.Func{``0,MonadicTypes.Result{``2,``3}})", 0, 0, ""),
         new("M:MonadicTypes.ValidationErrors.#ctor(MonadicTypes.ValidationIssue[])", 112, 0, "owns its result: the ValidationErrors and its own copy of the issues"),
-        new("M:MonadicTypes.ValidationErrors.#ctor(System.Collections.Generic.IEnumerable{MonadicTypes.ValidationIssue})", 232, 0, "owns its result: the ValidationErrors and its own copy of the issues, copied from the sequence through an intermediate List because a runtime package may not call LINQ's ToArray"),
+        new("M:MonadicTypes.ValidationErrors.#ctor(System.Collections.Generic.IEnumerable{MonadicTypes.ValidationIssue})", 112, 0, "owns its result: the ValidationErrors and its own copy of the issues"),
         new("M:MonadicTypes.ValidationErrors.AsSpan", 0, 0, ""),
         new("P:MonadicTypes.ValidationErrors.Count", 0, 0, ""),
         new("M:MonadicTypes.ValidationErrors.Create``1(System.Collections.Generic.IReadOnlyList{``0},System.Func{``0,MonadicTypes.ValidationIssue})", 112, 0, "owns its result: the ValidationErrors and its own copy of the issues"),

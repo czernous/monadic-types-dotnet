@@ -38,6 +38,16 @@ public class ValidationErrorsTests
         Assert.Equal([Required, format], errors);
     }
 
+    [Fact]
+    public void Constructor_FromALazySequence_KeepsEveryIssueInOrder()
+    {
+        ValidationIssue format = new("email", "FORMAT", "Email is invalid.");
+
+        ValidationErrors errors = new(Issues(Required, format));
+
+        Assert.Equal([Required, format], errors);
+    }
+
     private static bool IsEmail(string failure) => string.Equals(failure, "email", StringComparison.Ordinal);
 
     private static IEnumerable<ValidationIssue> Issues(params ValidationIssue[] issues)
