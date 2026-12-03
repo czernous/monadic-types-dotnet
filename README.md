@@ -1459,7 +1459,7 @@ reflection or controller infrastructure:
 | `DefaultErrorHttpResultMapper` | Default `Error` to `ProblemHttpResult` mapper |
 | `ErrorProblemDetails.Create`, `ToHttpResult` | Build default RFC problem representations directly |
 | `ErrorProblemDetails.GetStatusCode` | Read the default status policy for an `ErrorType` |
-| `ValidationErrorProblemDetails.ToHttpResult` | Build a typed validation problem with codes |
+| `ValidationErrorProblemDetails.ToHttpResult` | Build a typed validation problem with codes, and severities when any issue is a warning or information |
 | `.ProducesErrors(...)` | Add Minimal API response metadata for multiple categories |
 | `[ProducesError(...)]` | Add controller response metadata for one category |
 
@@ -1733,7 +1733,7 @@ logs, traces, or records metrics automatically.
 | API | Behavior |
 | --- | --- |
 | `ErrorTelemetry.Record(activity, error)` | Adds standard error tags, an exception/event, and status according to policy |
-| `ErrorActivityStatusPolicy.Automatic` | Marks failure, unexpected, bad-gateway, not-implemented, unavailable, timeout, and custom errors |
+| `ErrorActivityStatusPolicy.Automatic` | Marks failure, unexpected, bad-gateway, not-implemented, unavailable, timeout, and custom errors, except a custom error whose numeric type is an HTTP client status (400-499) |
 | `ErrorActivityStatusPolicy.Preserve` | Records data without changing Activity status |
 | `ErrorActivityStatusPolicy.MarkError` | Always marks the Activity as error |
 | `new ErrorMetrics(meter, includeErrorCode, name)` | Creates a caller-owned error counter |

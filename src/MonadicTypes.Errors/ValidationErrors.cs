@@ -20,13 +20,8 @@ public sealed class ValidationErrors : IReadOnlyList<ValidationIssue>
     /// <exception cref="ArgumentNullException"><paramref name="issues"/> is null.</exception>
     /// <exception cref="ArgumentException"><paramref name="issues"/> contains no issues.</exception>
     public ValidationErrors(IEnumerable<ValidationIssue> issues)
+        : this(RequireAny(Copy(issues), nameof(issues)), nameof(issues))
     {
-        ArgumentNullException.ThrowIfNull(issues);
-        _issues = [.. issues];
-        if (_issues.Length == 0)
-        {
-            throw new ArgumentException("At least one validation issue is required.", nameof(issues));
-        }
     }
 
     /// <summary>Copies a non-empty array of validation issues.</summary>
@@ -34,14 +29,8 @@ public sealed class ValidationErrors : IReadOnlyList<ValidationIssue>
     /// <exception cref="ArgumentNullException"><paramref name="issues"/> is null.</exception>
     /// <exception cref="ArgumentException"><paramref name="issues"/> contains no issues.</exception>
     public ValidationErrors(params ValidationIssue[] issues)
+        : this(RequireAny(Copy(issues), nameof(issues)), nameof(issues))
     {
-        ArgumentNullException.ThrowIfNull(issues);
-        if (issues.Length == 0)
-        {
-            throw new ArgumentException("At least one validation issue is required.", nameof(issues));
-        }
-
-        _issues = [.. issues];
     }
 
     /// <summary>Maps a third-party validation list without coupling to its assembly.</summary>
@@ -90,7 +79,7 @@ public sealed class ValidationErrors : IReadOnlyList<ValidationIssue>
             issues[index] = map(failures[index], state);
         }
 
-        return new ValidationErrors(issues, takeOwnership: true);
+        return new ValidationErrors(issues, nameof(map));
     }
 
     /// <summary>Maps a third-party validation list through an inlineable value function.</summary>
@@ -117,7 +106,7 @@ public sealed class ValidationErrors : IReadOnlyList<ValidationIssue>
             issues[index] = map.Invoke(failures[index]);
         }
 
-        return new ValidationErrors(issues, takeOwnership: true);
+        return new ValidationErrors(issues, nameof(map));
     }
 
     /// <summary>Gets the number of validation issues.</summary>
@@ -153,8 +142,52 @@ public sealed class ValidationErrors : IReadOnlyList<ValidationIssue>
         ((IEnumerable<ValidationIssue>)_issues).GetEnumerator();
     IEnumerator IEnumerable.GetEnumerator() => _issues.GetEnumerator();
 
-    private ValidationErrors(ValidationIssue[] issues, bool takeOwnership) =>
-        _issues = takeOwnership ? issues : [.. issues];
+    /// <summary>Builds every instance from an array it owns, so each issue is checked in one place.</summary>
+    /// <remarks>
+    /// A default <see cref="ValidationIssue"/> has no code, path or message, and publishing one would fail far
+    /// from the line that made it.
+    /// </remarks>
+    /// <param name="issues">The issues, in an array no caller holds.</param>
+    /// <param name="parameterName">The public parameter a refused issue is reported against.</param>
+    private ValidationErrors(ValidationIssue[] issues, string parameterName)
+    {
+        foreach (ValidationIssue issue in issues)
+        {
+            if (issue.Code is null)
+            {
+                throw new ArgumentException(
+                    "A validation issue must be constructed with a path, code and message; default is not an issue.",
+                    parameterName);
+            }
+        }
+
+        _issues = issues;
+    }
+
+    private static ValidationIssue[] Copy(ValidationIssue[] issues)
+    {
+        ArgumentNullException.ThrowIfNull(issues);
+        return [.. issues.AsSpan()];
+    }
+
+    /// <summary>Copies a sequence without LINQ.</summary>
+    /// <remarks>
+    /// A collection expression over an <see cref="IEnumerable{T}"/> compiles to <c language="csharp">Enumerable.ToArray</c>, and
+    /// runtime packages do not call LINQ; <see cref="List{T}"/> copies an <see cref="ICollection{T}"/> in one call
+    /// and spreads into an array without it.
+    /// </remarks>
+    /// <param name="issues">The sequence to copy.</param>
+    /// <returns>A new array holding the issues in order.</returns>
+    private static ValidationIssue[] Copy(IEnumerable<ValidationIssue> issues)
+    {
+        ArgumentNullException.ThrowIfNull(issues);
+        return [.. new List<ValidationIssue>(issues)];
+    }
+
+    private static ValidationIssue[] RequireAny(ValidationIssue[] issues, string parameterName) =>
+        issues.Length is 0
+            ? throw new ArgumentException("At least one validation issue is required.", parameterName)
+            : issues;
 
     private static ValidationErrors CreateCore<TFailure>(
         IReadOnlyList<TFailure> failures,
@@ -171,6 +204,6 @@ public sealed class ValidationErrors : IReadOnlyList<ValidationIssue>
             issues[index] = map(failures[index]);
         }
 
-        return new ValidationErrors(issues, takeOwnership: true);
+        return new ValidationErrors(issues, nameof(map));
     }
 }

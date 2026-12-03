@@ -19,6 +19,16 @@ public class OptionTests
     }
 
     [Fact]
+    public void Tap_OnNone_DoesNotInspectTheCallback_LikeEveryOtherCompositionOperator()
+    {
+        // Composition operators do not null-check their callbacks (coding-style section 8); Result.Tap on a
+        // failure ignores a null action, and Option.Tap on None must behave the same way.
+        Assert.Null(Record.Exception(static () => Option<int>.None.Tap(action: null!)));
+        Assert.Null(Record.Exception(static () => Option<int>.None.Tap(1, action: null!)));
+        Assert.Null(Record.Exception(static () => Result<int, string>.Fail("x").Tap(action: null!)));
+    }
+
+    [Fact]
     public void Tap_SupportsCallerStateAndStructCallable()
     {
         int observed = 0;

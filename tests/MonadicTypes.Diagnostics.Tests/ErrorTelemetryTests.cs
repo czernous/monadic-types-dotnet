@@ -24,6 +24,37 @@ public class ErrorTelemetryTests
             && string.Equals(tag.Value, "INVALID", StringComparison.Ordinal));
     }
 
+    [Theory]
+    [InlineData(400)]
+    [InlineData(409)]
+    [InlineData(499)]
+    public void Record_AutomaticLeavesACustomClientErrorUnmarked(int status)
+    {
+        using Activity activity = new("request");
+        _ = activity.Start();
+
+        ErrorTelemetry.Record(activity, Error.Custom(status, "ORDER_CONFLICT", "The order changed."));
+
+        Assert.Equal(ActivityStatusCode.Unset, activity.Status);
+    }
+
+    [Theory]
+    [InlineData(500)]
+    [InlineData(503)]
+    [InlineData(599)]
+    [InlineData(399)]
+    [InlineData(600)]
+    [InlineData(10_001)]
+    public void Record_AutomaticMarksEveryOtherCustomError(int numericType)
+    {
+        using Activity activity = new("request");
+        _ = activity.Start();
+
+        ErrorTelemetry.Record(activity, Error.Custom(numericType, "VENDOR_REJECTED", "The vendor rejected it."));
+
+        Assert.Equal(ActivityStatusCode.Error, activity.Status);
+    }
+
     [Fact]
     public void Record_UnexpectedExceptionMarksSpanAndAddsExceptionEvent()
     {

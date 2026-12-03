@@ -78,25 +78,28 @@ public static class ErrorTelemetry
             ? activity.AddException(cause)
             : activity.AddEvent(new ActivityEvent("error"));
 
-        if (ShouldMarkError(error.Type, statusPolicy))
+        if (ShouldMarkError(error, statusPolicy))
         {
             _ = activity.SetStatus(ActivityStatusCode.Error, error.Code);
         }
     }
 
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
-    private static bool ShouldMarkError(ErrorType type, ErrorActivityStatusPolicy statusPolicy) => statusPolicy switch
+    // A custom error whose numeric type is an HTTP client status (400-499) is answered as that status at the HTTP
+    // boundary, so it is the caller's outcome, not a server fault. Every other custom value stays marked: a category
+    // this library cannot classify is reported loudly rather than hidden.
+    private static bool ShouldMarkError(Error error, ErrorActivityStatusPolicy statusPolicy) => statusPolicy switch
     {
         ErrorActivityStatusPolicy.Preserve => false,
         ErrorActivityStatusPolicy.MarkError => true,
-        ErrorActivityStatusPolicy.Automatic => type is
+        ErrorActivityStatusPolicy.Automatic => error.Type is
             ErrorType.Failure or
             ErrorType.Unexpected or
             ErrorType.BadGateway or
             ErrorType.NotImplemented or
             ErrorType.Unavailable or
-            ErrorType.Timeout or
-            ErrorType.Custom,
+            ErrorType.Timeout
+            || (error.Type is ErrorType.Custom && error.NumericType is not (>= 400 and <= 499)),
         _ => throw new ArgumentOutOfRangeException(nameof(statusPolicy), statusPolicy, message: null),
     };
 

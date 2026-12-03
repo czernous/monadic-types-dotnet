@@ -2080,7 +2080,7 @@
           "declaringType": "ValidationErrorProblemDetails",
           "name": "ToHttpResult",
           "signature": "ValidationProblem ToHttpResult(ValidationErrors validationErrors, HttpContext? httpContext)",
-          "summary": "Groups validation issues by path and preserves their machine-readable codes.",
+          "summary": "Groups validation issues by path and preserves their machine-readable codes. When any issue is a warning or information, the response also carries each issue's severity.",
           "familyReference": "api-reference.md#member-validationerrorproblemdetailstohttpresult",
           "reference": "api-reference.md#overload-validationproblem-tohttpresultvalidationerrors-validationerrors-httpcontext-httpcontext-on-validationerrorproblemdetails"
         }
@@ -2702,7 +2702,7 @@
           "declaringType": "ErrorActivityStatusPolicy",
           "name": "Automatic",
           "signature": "ErrorActivityStatusPolicy Automatic",
-          "summary": "Marks categories that normally represent server failures as errors.",
+          "summary": "Marks categories that normally represent server failures as errors. A custom error is marked unless its numeric type is an HTTP client status (400-499), which the HTTP boundary answers as the caller's outcome.",
           "familyReference": "api-reference.md#member-erroractivitystatuspolicyautomatic",
           "reference": "api-reference.md#overload-erroractivitystatuspolicy-automatic-on-erroractivitystatuspolicy"
         },
