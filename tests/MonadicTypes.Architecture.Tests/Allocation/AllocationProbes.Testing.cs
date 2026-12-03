@@ -5,7 +5,9 @@ namespace MonadicTypes.Architecture.Tests.Allocation;
 
 internal static partial class AllocationProbes
 {
-    // An assertion's failure path is the failed assertion: it describes what it received and throws.
+    /// <summary>
+    /// An assertion's failure path is the failed assertion: it describes what it received and throws.
+    /// </summary>
     private static readonly AllocationProbe[] TestingProbes =
     [
         new("M:MonadicTypes.Testing.MonadicAssertionException.#ctor(System.String)",

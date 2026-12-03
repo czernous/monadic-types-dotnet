@@ -5,8 +5,10 @@ namespace MonadicTypes.Architecture.Tests.Allocation;
 
 internal static partial class AllocationProbes
 {
-    // Every source and every callback completes synchronously (a completed Task is read from F), which is the
-    // path the operators promise not to allocate on; a pending one would fail the probe in F.Completed.
+    /// <summary>
+    /// Every source and every callback completes synchronously (a completed Task is read from F), which is the
+    /// path the operators promise not to allocate on; a pending one would fail the probe in F.Completed.
+    /// </summary>
     private static readonly AllocationProbe[] AsyncProbes =
     [
         new("M:MonadicTypes.Async.AsyncResultExtensions.Bind``3(System.Threading.Tasks.Task{MonadicTypes.Result{``0,``1}},System.Func{``0,MonadicTypes.Result{``2,``1}})",

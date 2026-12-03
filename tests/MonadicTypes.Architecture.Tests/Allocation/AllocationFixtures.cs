@@ -1,3 +1,4 @@
+using System.Diagnostics.CodeAnalysis;
 using System.Runtime.CompilerServices;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Http.HttpResults;
@@ -72,8 +73,15 @@ internal static class F
     public static readonly ProducesErrorAttribute ProducesError = new(ErrorType.NotFound);
     public static readonly ProducesErrorCatalogAttribute ProducesCatalog = new(ErrorType.NotFound, "MISSING", "The value does not exist.");
 
-    // A completed ValueTask is the 0 B case; one that is still pending would hide a Task or state machine
-    // allocation behind a blocking read, so it fails the probe instead of being read.
+    /// <summary>
+    /// A completed ValueTask is the 0 B case; one that is still pending would hide a Task or state machine
+    /// allocation behind a blocking read, so it fails the probe instead of being read.
+    /// </summary>
+    /// <typeparam name="T">Result type of the task.</typeparam>
+    /// <param name="task">Task that must already have completed successfully.</param>
+    /// <returns>The task's result.</returns>
+    /// <exception cref="InvalidOperationException"><paramref name="task"/> has not completed successfully.</exception>
+    [SuppressMessage("Bug", "S5034:ValueTask should be consumed correctly", Justification = "The result is read only after IsCompletedSuccessfully; a pending task fails the probe instead of being read, which is what this helper asserts.")]
     public static T Completed<T>(ValueTask<T> task) =>
         task.IsCompletedSuccessfully
             ? task.GetAwaiter().GetResult()
@@ -87,6 +95,7 @@ internal readonly record struct DomainError : IErrorConvertible<Error>
 }
 
 /// <summary>A second error type, for the operations that change it.</summary>
+/// <param name="Value">The code.</param>
 internal readonly record struct Code(int Value);
 
 internal readonly struct Inc : IValueFunction<int, int>

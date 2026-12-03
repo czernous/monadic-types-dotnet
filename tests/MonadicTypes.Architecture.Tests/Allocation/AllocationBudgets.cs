@@ -3,10 +3,10 @@ using System.Collections.Immutable;
 namespace MonadicTypes.Architecture.Tests.Allocation;
 
 /// <summary>The bytes one call of a public operation may allocate.</summary>
-/// <param name="Id">The operation's documentation id, as <c>docs/api-manifest.json</c> lists it.</param>
+/// <param name="Id">The operation's documentation id, as <c language="text">docs/api-manifest.json</c> lists it.</param>
 /// <param name="SuccessBytes">Bytes per call on the success path.</param>
 /// <param name="FailureBytes">
-/// Bytes per call on the failure or <c>None</c> path, beyond the error the caller already constructed; 0 for an
+/// Bytes per call on the failure or <c language="csharp">None</c> path, beyond the error the caller already constructed; 0 for an
 /// operation with no such path.
 /// </param>
 /// <param name="Reason">Why a non-zero figure is accepted; empty when both figures are 0.</param>
@@ -31,7 +31,7 @@ internal enum ThrowingPaths
     /// <summary>The success path throws.</summary>
     Success = 1,
 
-    /// <summary>The failure or <c>None</c> path throws.</summary>
+    /// <summary>The failure or <c language="csharp">None</c> path throws.</summary>
     Failure = 2,
 }
 
@@ -39,12 +39,12 @@ internal enum ThrowingPaths
 /// The allocation budget of every public operation in the runtime packages.
 /// </summary>
 /// <remarks>
-/// A success path is 0 B (<c>docs/adr/0006-success-paths-allocate-zero-bytes.md</c>). A non-zero figure is a
+/// A success path is 0 B (<c language="text">docs/adr/0006-success-paths-allocate-zero-bytes.md</c>). A non-zero figure is a
 /// measured fact with its reason, never a target: an operation that owns its result (a constructor, a string,
 /// an array, a problem response), a cold member (registration, catalog construction), or a known cost the
-/// performance work has yet to remove. <c>AllocationBudgetTests</c> holds every row both ways, so a budget
+/// performance work has yet to remove. <c language="csharp">AllocationBudgetTests</c> holds every row both ways, so a budget
 /// can only be lowered, by editing it down in the change that removes the allocation. Where the two target
-/// frameworks measure differently the row is written twice under <c>#if NET11_0_OR_GREATER</c>.
+/// frameworks measure differently the row is written twice under <c language="csharp">#if NET11_0_OR_GREATER</c>.
 /// </remarks>
 internal static class AllocationBudgets
 {
@@ -398,7 +398,7 @@ internal static class AllocationBudgets
         new("M:MonadicTypes.IErrorConvertible`1.ToError", 0, 0, ""),
         new("M:MonadicTypes.ResultErrorExtensions.BindWidened``4(MonadicTypes.Result{``0,``1}@,System.Func{``0,MonadicTypes.Result{``2,``3}})", 0, 0, ""),
         new("M:MonadicTypes.ValidationErrors.#ctor(MonadicTypes.ValidationIssue[])", 112, 0, "owns its result: the ValidationErrors and its own copy of the issues"),
-        new("M:MonadicTypes.ValidationErrors.#ctor(System.Collections.Generic.IEnumerable{MonadicTypes.ValidationIssue})", 112, 0, "owns its result: the ValidationErrors and its own copy of the issues"),
+        new("M:MonadicTypes.ValidationErrors.#ctor(System.Collections.Generic.IEnumerable{MonadicTypes.ValidationIssue})", 232, 0, "owns its result: the ValidationErrors and its own copy of the issues, copied from the sequence through an intermediate List because a runtime package may not call LINQ's ToArray"),
         new("M:MonadicTypes.ValidationErrors.AsSpan", 0, 0, ""),
         new("P:MonadicTypes.ValidationErrors.Count", 0, 0, ""),
         new("M:MonadicTypes.ValidationErrors.Create``1(System.Collections.Generic.IReadOnlyList{``0},System.Func{``0,MonadicTypes.ValidationIssue})", 112, 0, "owns its result: the ValidationErrors and its own copy of the issues"),

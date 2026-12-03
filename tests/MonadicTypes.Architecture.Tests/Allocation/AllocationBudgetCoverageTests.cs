@@ -35,7 +35,7 @@ public sealed class AllocationBudgetCoverageTests
         Assert.NotEmpty(AllocationBudgets.Rows);
         string[] duplicates = [.. AllocationBudgets.Rows
             .GroupBy(static row => row.Id, StringComparer.Ordinal)
-            .Where(static group => group.Count() > 1)
+            .Where(static group => group.Skip(1).Any())
             .Select(static group => group.Key)];
         Assert.True(duplicates.Length is 0, $"Duplicate budget rows:{Environment.NewLine}{string.Join(Environment.NewLine, duplicates)}");
     }

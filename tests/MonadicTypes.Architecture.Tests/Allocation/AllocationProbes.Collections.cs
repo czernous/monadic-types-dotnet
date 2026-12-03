@@ -5,7 +5,9 @@ namespace MonadicTypes.Architecture.Tests.Allocation;
 
 internal static partial class AllocationProbes
 {
-    // Three inputs; each failure probe fails on the last, after two values have been mapped.
+    /// <summary>
+    /// Three inputs; each failure probe fails on the last, after two values have been mapped.
+    /// </summary>
     private static readonly AllocationProbe[] CollectionsProbes =
     [
         new("M:MonadicTypes.Collections.ResultCollectionExtensions.SequenceToArray``2(System.ReadOnlySpan{MonadicTypes.Result{``0,``1}})",
