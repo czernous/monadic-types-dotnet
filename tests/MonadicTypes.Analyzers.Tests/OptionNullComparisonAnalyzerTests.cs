@@ -152,13 +152,13 @@ static class Sample
     {
         CSharpCompilation compilation = CSharpCompilation.Create(
             "AnalyzerTests",
-            [CSharpSyntaxTree.ParseText(source)],
+            [CSharpSyntaxTree.ParseText(source, cancellationToken: TestContext.Current.CancellationToken)],
             PlatformReferences,
             new CSharpCompilationOptions(OutputKind.DynamicallyLinkedLibrary));
-        Assert.DoesNotContain(compilation.GetDiagnostics(), static diagnostic => diagnostic.Severity == DiagnosticSeverity.Error);
+        Assert.DoesNotContain(compilation.GetDiagnostics(TestContext.Current.CancellationToken), static diagnostic => diagnostic.Severity == DiagnosticSeverity.Error);
 
         CompilationWithAnalyzers analyzed = compilation.WithAnalyzers([analyzer]);
-        return await analyzed.GetAnalyzerDiagnosticsAsync(CancellationToken.None);
+        return await analyzed.GetAnalyzerDiagnosticsAsync(TestContext.Current.CancellationToken);
     }
 
     private static readonly ImmutableArray<PortableExecutableReference> PlatformReferences =

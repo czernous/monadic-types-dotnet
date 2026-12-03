@@ -240,14 +240,14 @@ public static partial class Operations
     {
         CSharpCompilation compilation = CreateCompilation(source);
         GeneratorDriver driver = CSharpGeneratorDriver.Create(new ValueFunctionGenerator())
-            .RunGenerators(compilation);
+            .RunGenerators(compilation, TestContext.Current.CancellationToken);
 
         return driver.GetRunResult();
     }
 
     private static CSharpCompilation CreateCompilation(string source)
     {
-        CSharpSyntaxTree syntaxTree = (CSharpSyntaxTree)CSharpSyntaxTree.ParseText(source);
+        CSharpSyntaxTree syntaxTree = (CSharpSyntaxTree)CSharpSyntaxTree.ParseText(source, cancellationToken: TestContext.Current.CancellationToken);
         return CSharpCompilation.Create(
             "GeneratorTests",
             [syntaxTree],

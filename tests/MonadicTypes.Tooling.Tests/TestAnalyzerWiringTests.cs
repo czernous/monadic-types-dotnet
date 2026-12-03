@@ -17,8 +17,8 @@ public sealed class TestAnalyzerWiringTests
     {
         string root = FindRepositoryRoot();
         string[] suites = [.. Directory.GetFiles(Path.Combine(root, "tests"), "*.csproj", SearchOption.AllDirectories)
-            .Where(static path => Path.GetFileNameWithoutExtension(path).EndsWith("Tests", StringComparison.Ordinal))
-            .Where(static path => !string.Equals(
+            .Where(static path => Path.GetFileNameWithoutExtension(path).EndsWith("Tests", StringComparison.Ordinal)
+                && !string.Equals(
                 Path.GetFileNameWithoutExtension(path), "MonadicTypes.TestAnalyzers.Tests", StringComparison.Ordinal))];
 
         // A scan that found nothing would pass vacuously.
@@ -43,8 +43,13 @@ public sealed class TestAnalyzerWiringTests
     private static async Task<bool> LoadsAnalyzerAsync(string project)
     {
         using JsonDocument items = JsonDocument.Parse(await ProjectReferencesAsync(project));
-        return items.RootElement.GetProperty("Items").TryGetProperty("ProjectReference", out JsonElement references)
-            && references.EnumerateArray().Any(static reference =>
+        if (!items.RootElement.GetProperty("Items").TryGetProperty("ProjectReference", out JsonElement references))
+        {
+            return false;
+        }
+
+        using JsonElement.ArrayEnumerator entries = references.EnumerateArray();
+        return entries.Any(static reference =>
                 reference.GetProperty("Identity").GetString()!.EndsWith(AnalyzerProject, StringComparison.OrdinalIgnoreCase)
                 && HasMetadata(reference, "OutputItemType", "Analyzer")
                 && HasMetadata(reference, "ReferenceOutputAssembly", "false"));

@@ -52,18 +52,18 @@ public sealed class OpenApiXmlCommentAnalyzerTests
         string source,
         params CSharpSyntaxTree[] additionalTrees)
     {
-        CSharpSyntaxTree syntaxTree = (CSharpSyntaxTree)CSharpSyntaxTree.ParseText(source);
+        CSharpSyntaxTree syntaxTree = (CSharpSyntaxTree)CSharpSyntaxTree.ParseText(source, cancellationToken: TestContext.Current.CancellationToken);
         CSharpCompilation compilation = CSharpCompilation.Create(
             "AnalyzerTests",
             [syntaxTree, .. additionalTrees],
             PlatformReferences,
             new CSharpCompilationOptions(OutputKind.DynamicallyLinkedLibrary));
-        Assert.DoesNotContain(compilation.GetDiagnostics(), static diagnostic =>
+        Assert.DoesNotContain(compilation.GetDiagnostics(TestContext.Current.CancellationToken), static diagnostic =>
             diagnostic.Severity is DiagnosticSeverity.Error);
         CompilationWithAnalyzers analyzed = compilation.WithAnalyzers(
             [new OpenApiXmlCommentAnalyzer()]);
 
-        return await analyzed.GetAnalyzerDiagnosticsAsync(CancellationToken.None);
+        return await analyzed.GetAnalyzerDiagnosticsAsync(TestContext.Current.CancellationToken);
     }
 
     [SuppressMessage("Usage", "MA0136:Raw String contains an implicit end of line character", Justification = ".gitattributes checks every source file out with LF endings, so the test source and its expected positions are identical on every machine.")]
