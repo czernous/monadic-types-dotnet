@@ -22,6 +22,16 @@ Versioning as described in [the release policy](docs/releases.md).
 - `ProducesErrors` de-duplicates categories with a set over every possible
   `ErrorType` value. Its 32-bit mask would have treated a category numbered 32
   or above as a duplicate of the one 32 below it once the enum grew that far.
+- `MT0002` also reports a nested railway built through the library's own
+  extension operators: `Map` on a pending result, `MapAsync`, `MapTaskAsync`,
+  and LINQ `Select`, looking through a `ValueTask` or `Task`. It suggests the
+  matching bind (`Bind`, `BindAsync`, `BindTaskAsync`, `SelectMany`).
+- The value-function generator documents the `Functions` class it emits, so a
+  consumer that treats missing XML documentation as an error compiles clean.
+- The value-function generator's pipeline compares values instead of symbols,
+  so an edit that touches no attributed method reuses its previous output
+  instead of regenerating every callable, and no longer keeps old compilations
+  alive.
 - The value-function generator reports `MTGEN003` for a requested name that is a
   C# keyword, such as `[GenerateValueFunction("class")]`. It previously emitted
   generated source that did not compile.

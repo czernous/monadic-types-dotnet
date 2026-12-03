@@ -946,5 +946,5 @@ measured on .NET 10 is not a claim about .NET 11.
 | Caller-state overload for each delegate operation | review only |
 | Natural-syntax inference tests | review only |
 | Comments explain why; no unopenable references | review only |
-| Equatable incremental-generator models | review only |
+| Equatable incremental-generator models | `ValueFunctionGeneratorIncrementalTests.AnUnrelatedEditReusesEveryStep` |
 | Redesign caveat | review only |

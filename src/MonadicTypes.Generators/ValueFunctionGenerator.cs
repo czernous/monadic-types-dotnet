@@ -69,14 +69,16 @@ public sealed class ValueFunctionGenerator : IIncrementalGenerator
         IncrementalValuesProvider<MethodCandidate> methods = context.SyntaxProvider.ForAttributeWithMetadataName(
             AttributeMetadataName,
             static (node, _) => node is MethodDeclarationSyntax,
-            static (syntaxContext, _) => CreateCandidate(syntaxContext));
+            static (syntaxContext, cancellationToken) => CreateCandidate(syntaxContext, cancellationToken))
+            .WithTrackingName("ValueFunctionCandidates");
 
         context.RegisterSourceOutput(methods.Collect(), static (output, candidates) => Execute(output, candidates));
     }
 
-    private static MethodCandidate CreateCandidate(GeneratorAttributeSyntaxContext context)
+    private static MethodCandidate CreateCandidate(GeneratorAttributeSyntaxContext context, CancellationToken cancellationToken)
     {
         var method = (IMethodSymbol)context.TargetSymbol;
+        INamedTypeSymbol containingType = method.ContainingType;
         string generatedName = method.Name;
         AttributeData attribute = context.Attributes[0];
         if (attribute.ConstructorArguments.Length == 1
@@ -85,20 +87,49 @@ public sealed class ValueFunctionGenerator : IIncrementalGenerator
             generatedName = requestedName;
         }
 
-        return new MethodCandidate(method, generatedName, context.TargetNode.GetLocation());
+        bool methodIsValid = method.IsStatic
+            && !method.IsGenericMethod
+            && method.Parameters.Length == 1
+            && method.Parameters[0].RefKind == RefKind.None
+            && !method.IsAbstract
+            && !method.IsExtern;
+        bool isPartial = containingType.DeclaringSyntaxReferences
+            .Select(reference => reference.GetSyntax(cancellationToken))
+            .OfType<TypeDeclarationSyntax>()
+            .Any(static declaration => declaration.Modifiers.Any(SyntaxKind.PartialKeyword));
+        bool typeIsValid = containingType.IsStatic
+            && containingType.TypeParameters.Length == 0
+            && containingType.ContainingType is null
+            && isPartial;
+        Location location = context.TargetNode.GetLocation();
+
+        return new MethodCandidate(
+            containingType.ToDisplayString(SymbolDisplayFormat.FullyQualifiedFormat),
+            containingType.Name,
+            containingType.ContainingNamespace.IsGlobalNamespace
+                ? string.Empty
+                : containingType.ContainingNamespace.ToDisplayString(),
+            AccessibilityText(containingType.DeclaredAccessibility),
+            typeIsValid,
+            method.Name,
+            AccessibilityText(method.DeclaredAccessibility),
+            methodIsValid,
+            method.ReturnsVoid,
+            methodIsValid ? method.Parameters[0].Type.ToDisplayString(SymbolDisplayFormat.FullyQualifiedFormat) : string.Empty,
+            method.ReturnType.ToDisplayString(SymbolDisplayFormat.FullyQualifiedFormat),
+            methodIsValid ? method.Parameters[0].Name : string.Empty,
+            generatedName,
+            location.SourceTree?.FilePath ?? string.Empty,
+            location.SourceSpan,
+            location.GetLineSpan().Span);
     }
 
     private static void Execute(SourceProductionContext context, ImmutableArray<MethodCandidate> candidates)
     {
-        foreach (var typeGroup in candidates.GroupBy(
-                     static candidate => candidate.Method.ContainingType,
-                     SymbolEqualityComparer.Default))
+        foreach (IGrouping<string, MethodCandidate> typeGroup in candidates.GroupBy(
+                     static candidate => candidate.ContainingTypeKey,
+                     StringComparer.Ordinal))
         {
-            if (typeGroup.Key is not INamedTypeSymbol containingType)
-            {
-                continue;
-            }
-
             MethodCandidate[] validCandidates =
             [
                 .. typeGroup.Where(candidate => Validate(context, candidate)),
@@ -113,7 +144,7 @@ public sealed class ValueFunctionGenerator : IIncrementalGenerator
                     context.ReportDiagnostic(Diagnostic.Create(
                         DuplicateGeneratedName,
                         candidate.Location,
-                        containingType.Name,
+                        candidate.ContainingTypeName,
                         duplicate.Key));
                 }
             }
@@ -128,43 +159,25 @@ public sealed class ValueFunctionGenerator : IIncrementalGenerator
 
             if (uniqueCandidates.Length != 0)
             {
-                Emit(context, containingType, uniqueCandidates);
+                Emit(context, uniqueCandidates);
             }
         }
     }
 
     private static bool Validate(SourceProductionContext context, MethodCandidate candidate)
     {
-        IMethodSymbol method = candidate.Method;
-        bool methodIsValid = method.IsStatic
-            && !method.IsGenericMethod
-            && method.Parameters.Length == 1
-            && method.Parameters[0].RefKind == RefKind.None
-            && !method.IsAbstract
-            && !method.IsExtern;
-
-        if (!methodIsValid)
+        if (!candidate.MethodIsValid)
         {
-            context.ReportDiagnostic(Diagnostic.Create(InvalidMethod, candidate.Location, method.Name));
+            context.ReportDiagnostic(Diagnostic.Create(InvalidMethod, candidate.Location, candidate.MethodName));
             return false;
         }
 
-        INamedTypeSymbol containingType = method.ContainingType;
-        bool isPartial = containingType.DeclaringSyntaxReferences
-            .Select(reference => reference.GetSyntax(context.CancellationToken))
-            .OfType<TypeDeclarationSyntax>()
-            .Any(static declaration => declaration.Modifiers.Any(SyntaxKind.PartialKeyword));
-        bool typeIsValid = containingType.IsStatic
-            && containingType.TypeParameters.Length == 0
-            && containingType.ContainingType is null
-            && isPartial;
-
-        if (!typeIsValid)
+        if (!candidate.TypeIsValid)
         {
             context.ReportDiagnostic(Diagnostic.Create(
                 InvalidContainingType,
                 candidate.Location,
-                containingType.Name));
+                candidate.ContainingTypeName));
             return false;
         }
 
@@ -183,15 +196,11 @@ public sealed class ValueFunctionGenerator : IIncrementalGenerator
         return true;
     }
 
-    private static void Emit(
-        SourceProductionContext context,
-        INamedTypeSymbol containingType,
-        IReadOnlyList<MethodCandidate> candidates)
+    private static void Emit(SourceProductionContext context, IReadOnlyList<MethodCandidate> candidates)
     {
-        string namespaceName = containingType.ContainingNamespace.IsGlobalNamespace
-            ? string.Empty
-            : containingType.ContainingNamespace.ToDisplayString();
-        string typeAccessibility = AccessibilityText(containingType.DeclaredAccessibility);
+        MethodCandidate first = candidates[0];
+        string namespaceName = first.NamespaceName;
+        string typeAccessibility = first.TypeAccessibility;
         var source = new StringBuilder("// <auto-generated/>\n#nullable enable\n");
 
         if (namespaceName.Length != 0)
@@ -200,7 +209,10 @@ public sealed class ValueFunctionGenerator : IIncrementalGenerator
         }
 
         source.Append(typeAccessibility).Append(" static partial class ")
-            .Append(Escape(containingType.Name)).Append("\n{\n")
+            .Append(Escape(first.ContainingTypeName)).Append("\n{\n")
+            .Append("    /// <summary>Allocation-free callable tokens for the methods of <c>")
+            .Append(first.ContainingTypeName)
+            .Append("</c> marked with <c>[GenerateValueFunction]</c>.</summary>\n")
             .Append("    ").Append(typeAccessibility).Append(" static partial class Functions\n    {\n");
 
         foreach (MethodCandidate candidate in candidates)
@@ -216,43 +228,40 @@ public sealed class ValueFunctionGenerator : IIncrementalGenerator
         }
 
         source.Append("}\n");
-        string hintName = Sanitize(namespaceName + "." + containingType.Name) + ".ValueFunctions.g.cs";
+        string hintName = Sanitize(namespaceName + "." + first.ContainingTypeName) + ".ValueFunctions.g.cs";
         context.AddSource(hintName, SourceText.From(source.ToString(), Encoding.UTF8));
     }
 
     private static void AppendProperty(StringBuilder source, MethodCandidate candidate)
     {
-        string accessibility = AccessibilityText(candidate.Method.DeclaredAccessibility);
-        string input = candidate.Method.Parameters[0].Type.ToDisplayString(SymbolDisplayFormat.FullyQualifiedFormat);
-        string output = candidate.Method.ReturnType.ToDisplayString(SymbolDisplayFormat.FullyQualifiedFormat);
         string adapter = AdapterName(candidate);
 
         source.Append("        /// <summary>Gets the generated callable token for <c>")
-            .Append(candidate.Method.Name)
+            .Append(candidate.MethodName)
             .Append("</c>.</summary>\n")
             .Append("        /// <example><code>");
-        if (!candidate.Method.ReturnsVoid)
+        if (!candidate.ReturnsVoid)
         {
             source.Append("var result = ");
         }
 
-        source.Append(Escape(candidate.Method.ContainingType.Name))
+        source.Append(Escape(candidate.ContainingTypeName))
             .Append(".Functions.")
             .Append(Escape(candidate.GeneratedName))
             .Append(".Invoke(")
-            .Append(Escape(candidate.Method.Parameters[0].Name))
+            .Append(Escape(candidate.ParameterName))
             .Append(");</code></example>\n")
             .Append("        ")
-            .Append(accessibility)
+            .Append(candidate.MethodAccessibility)
             .Append(" static global::MonadicTypes.");
-        if (candidate.Method.ReturnsVoid)
+        if (candidate.ReturnsVoid)
         {
-            source.Append("ValueAction<").Append(input).Append(", ").Append(adapter).Append("> ");
+            source.Append("ValueAction<").Append(candidate.InputType).Append(", ").Append(adapter).Append("> ");
         }
         else
         {
-            source.Append("ValueFunction<").Append(input).Append(", ").Append(output).Append(", ")
-                .Append(adapter).Append("> ");
+            source.Append("ValueFunction<").Append(candidate.InputType).Append(", ").Append(candidate.OutputType)
+                .Append(", ").Append(adapter).Append("> ");
         }
 
         source.Append(Escape(candidate.GeneratedName)).Append(" => default;\n");
@@ -260,20 +269,19 @@ public sealed class ValueFunctionGenerator : IIncrementalGenerator
 
     private static void AppendAdapter(StringBuilder source, MethodCandidate candidate)
     {
-        string accessibility = AccessibilityText(candidate.Method.DeclaredAccessibility);
-        string input = candidate.Method.Parameters[0].Type.ToDisplayString(SymbolDisplayFormat.FullyQualifiedFormat);
-        string output = candidate.Method.ReturnType.ToDisplayString(SymbolDisplayFormat.FullyQualifiedFormat);
+        string input = candidate.InputType;
+        string output = candidate.OutputType;
         string adapter = AdapterName(candidate);
-        string method = Escape(candidate.Method.Name);
+        string method = Escape(candidate.MethodName);
 
         source.Append("    /// <summary>Forwards the input to <c>")
-            .Append(candidate.Method.Name)
+            .Append(candidate.MethodName)
             .Append("</c> without delegate dispatch.</summary>\n    ")
-            .Append(accessibility)
+            .Append(candidate.MethodAccessibility)
             .Append(" readonly struct ")
             .Append(adapter)
             .Append(" : global::MonadicTypes.");
-        if (candidate.Method.ReturnsVoid)
+        if (candidate.ReturnsVoid)
         {
             source.Append("IValueAction<").Append(input).Append(">\n")
                 .Append("    {\n")
@@ -353,13 +361,103 @@ internal sealed class GenerateValueFunctionAttribute : global::System.Attribute
 }
 """;
 
+    /// <summary>
+    /// What the output step needs from one attributed method, as values only. The incremental pipeline compares
+    /// these between runs; a symbol or a <see cref="Microsoft.CodeAnalysis.Location"/> would make every candidate
+    /// look new after any edit and keep the previous compilation alive, so neither is held here.
+    /// </summary>
+    /// <param name="containingTypeKey">The containing type's fully qualified name, which groups candidates.</param>
+    /// <param name="containingTypeName">The containing type's simple name.</param>
+    /// <param name="namespaceName">The containing namespace, or empty for the global namespace.</param>
+    /// <param name="typeAccessibility">The containing type's accessibility keyword.</param>
+    /// <param name="typeIsValid">Whether the containing type is a static, non-generic, top-level partial class.</param>
+    /// <param name="methodName">The attributed method's name.</param>
+    /// <param name="methodAccessibility">The attributed method's accessibility keyword.</param>
+    /// <param name="methodIsValid">Whether the method is static, non-generic and takes one by-value parameter.</param>
+    /// <param name="returnsVoid">Whether the method returns nothing.</param>
+    /// <param name="inputType">The parameter's fully qualified type, or empty for an invalid method.</param>
+    /// <param name="outputType">The return type, fully qualified.</param>
+    /// <param name="parameterName">The parameter's name, or empty for an invalid method.</param>
+    /// <param name="generatedName">The name the callable token is generated under.</param>
+    /// <param name="filePath">The path of the file declaring the method.</param>
+    /// <param name="span">The method declaration's span.</param>
+    /// <param name="lineSpan">The method declaration's line span.</param>
     private sealed class MethodCandidate(
-        IMethodSymbol method,
+        string containingTypeKey,
+        string containingTypeName,
+        string namespaceName,
+        string typeAccessibility,
+        bool typeIsValid,
+        string methodName,
+        string methodAccessibility,
+        bool methodIsValid,
+        bool returnsVoid,
+        string inputType,
+        string outputType,
+        string parameterName,
         string generatedName,
-        Location location)
+        string filePath,
+        TextSpan span,
+        LinePositionSpan lineSpan) : IEquatable<MethodCandidate>
     {
-        public IMethodSymbol Method { get; } = method;
+        public string ContainingTypeKey { get; } = containingTypeKey;
+
+        public string ContainingTypeName { get; } = containingTypeName;
+
+        public string NamespaceName { get; } = namespaceName;
+
+        public string TypeAccessibility { get; } = typeAccessibility;
+
+        public bool TypeIsValid { get; } = typeIsValid;
+
+        public string MethodName { get; } = methodName;
+
+        public string MethodAccessibility { get; } = methodAccessibility;
+
+        public bool MethodIsValid { get; } = methodIsValid;
+
+        public bool ReturnsVoid { get; } = returnsVoid;
+
+        public string InputType { get; } = inputType;
+
+        public string OutputType { get; } = outputType;
+
+        public string ParameterName { get; } = parameterName;
+
         public string GeneratedName { get; } = generatedName;
-        public Location Location { get; } = location;
+
+        public Location Location => Location.Create(filePath, span, lineSpan);
+
+        public bool Equals(MethodCandidate? other) =>
+            other is not null
+            && string.Equals(ContainingTypeKey, other.ContainingTypeKey, StringComparison.Ordinal)
+            && string.Equals(ContainingTypeName, other.ContainingTypeName, StringComparison.Ordinal)
+            && string.Equals(NamespaceName, other.NamespaceName, StringComparison.Ordinal)
+            && string.Equals(TypeAccessibility, other.TypeAccessibility, StringComparison.Ordinal)
+            && TypeIsValid == other.TypeIsValid
+            && string.Equals(MethodName, other.MethodName, StringComparison.Ordinal)
+            && string.Equals(MethodAccessibility, other.MethodAccessibility, StringComparison.Ordinal)
+            && MethodIsValid == other.MethodIsValid
+            && ReturnsVoid == other.ReturnsVoid
+            && string.Equals(InputType, other.InputType, StringComparison.Ordinal)
+            && string.Equals(OutputType, other.OutputType, StringComparison.Ordinal)
+            && string.Equals(ParameterName, other.ParameterName, StringComparison.Ordinal)
+            && string.Equals(GeneratedName, other.GeneratedName, StringComparison.Ordinal)
+            && string.Equals(filePath, other.FilePath, StringComparison.Ordinal)
+            && span.Equals(other.Span)
+            && lineSpan.Equals(other.LineSpan);
+
+        public override bool Equals(object? obj) => Equals(obj as MethodCandidate);
+
+        public override int GetHashCode() =>
+            (StringComparer.Ordinal.GetHashCode(ContainingTypeKey) * 31)
+            + (StringComparer.Ordinal.GetHashCode(MethodName) * 17)
+            + span.GetHashCode();
+
+        private string FilePath => filePath;
+
+        private TextSpan Span => span;
+
+        private LinePositionSpan LineSpan => lineSpan;
     }
 }
