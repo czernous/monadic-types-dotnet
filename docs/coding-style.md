@@ -138,7 +138,8 @@ explains it.
     ([14](#14-analyzers-and-generators)).
 20. Tests assert both branches and pass on `net10.0` and `net11.0`
     ([15](#15-tests)).
-21. A path newly accepted at 0 B gets a row in `SuccessPathAllocationTests`
+21. A new public operation gets a row in `AllocationBudgets` with its measured
+    figure, and a change that removes an allocation lowers that row
     ([15](#15-tests)).
 22. Every performance figure you write is labelled measured, cited or reasoned
     ([16](#16-performance-idioms-and-what-not-to-micro-optimize)).
@@ -851,11 +852,19 @@ Result<long, string> result = source.Map(GeneratedOperations.Functions.Widen);
 ```
 
 **Architecture.Tests holds the contracts as tests.**
-`Allocation/SuccessPathAllocationTests.cs` measures every accepted 0 B path with
-`GC.GetAllocatedBytesForCurrentThread` over 10,000 iterations after warm-up and
-requires exactly 0; a path added to the baseline at 0 B gets a test there in the
-same change. It runs under the JIT, so it catches per-call allocations but does
-not replace the NativeAOT benchmarks for timing.
+`Allocation/AllocationBudgets.cs` gives every public operation in
+`docs/api-manifest.json` (analyzers and generators aside) a budget: bytes per
+call on the success path and on the failure or `None` path, 0 by default, any
+other figure with its reason. `AllocationBudgetCoverageTests` fails on an
+operation without a row and a row without an operation; `AllocationBudgetTests`
+measures each probe with `GC.GetAllocatedBytesForCurrentThread` and fails both
+over the budget (a regression) and under it (an improvement not yet recorded),
+so a budget only ever moves down, edited in the change that earns it. A path
+whose whole cost is throwing an exception is held to a 1 KiB ceiling instead,
+because the stack trace it captures varies with call depth. The suite runs with
+tiered compilation off so a figure does not move between runs. It runs under
+the JIT, so it catches per-call allocations but does not replace the NativeAOT
+benchmarks for timing.
 `CompiledCode/ShippingAssemblyTests.cs` reads each runtime assembly through
 metadata and fails on any heap closure or reflection member call, with an
 allowlist whose every entry states its reason. Each rule is also run against a
@@ -931,7 +940,7 @@ measured on .NET 10 is not a claim about .NET 11.
 | No reflection types, `Activator`, `Expression`, `AssemblyLoadContext` | `BannedSymbols.txt` (banned API analyzer, `src/` only) |
 | No reflection members (`Type.GetMethod` and others) | trim and AOT analyzers; `ShippingAssemblyTests.RuntimePackagesCallNoReflectionMembers` |
 | No closures in runtime packages | `ShippingAssemblyTests.RuntimePackagesAllocateNoClosures` |
-| 0 B on accepted success paths | `SuccessPathAllocationTests` (JIT); NativeAOT benchmarks (manual) |
+| An allocation budget for every public operation; 0 B success paths | `AllocationBudgetTests`, `AllocationBudgetCoverageTests` (JIT); NativeAOT benchmarks (manual) |
 | Timing targets | NativeAOT benchmarks (manual, local or dispatched); [0013](adr/0013-timing-results-are-advisory-for-a-release.md) is proposed |
 | NativeAOT compatibility | `IsAotCompatible`, `EnableTrimAnalyzer` (build); AOT smoke publish (CI `native-aot` job) |
 | Public members documented | `CS1591` as error (each shipping `.csproj`) |

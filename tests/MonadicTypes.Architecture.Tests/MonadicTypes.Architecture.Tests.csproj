@@ -2,6 +2,12 @@
   <PropertyGroup>
     <IsPackable>false</IsPackable>
     <IsAotCompatible>false</IsAotCompatible>
+    <!--
+      The allocation budgets are exact figures. With tiered compilation on, a method can be measured before and
+      after tier-up and the throwing paths moved between runs (449 B against 424 B); fully optimized code from the
+      first call gives the same figure every run.
+    -->
+    <TieredCompilation>false</TieredCompilation>
   </PropertyGroup>
   <ItemGroup>
     <ProjectReference Include="..\..\src\MonadicTypes\MonadicTypes.csproj" />
