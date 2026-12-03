@@ -13,8 +13,10 @@
     <ImplicitUsings>enable</ImplicitUsings>
     <Nullable>enable</Nullable>
     <EnableNETAnalyzers>true</EnableNETAnalyzers>
-    <AnalysisLevel>11-recommended</AnalysisLevel>
+    <AnalysisLevel>latest-all</AnalysisLevel>
     <EnforceCodeStyleInBuild>true</EnforceCodeStyleInBuild>
+    <!-- The build reports unnecessary usings (IDE0005) only when the compiler parses documentation comments. -->
+    <GenerateDocumentationFile>true</GenerateDocumentationFile>
     <RunAnalyzersDuringBuild>true</RunAnalyzersDuringBuild>
     <RunAnalyzersDuringLiveAnalysis>true</RunAnalyzersDuringLiveAnalysis>
     <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
@@ -46,8 +48,16 @@
     <NuGetLockFilePath>$(BaseIntermediateOutputPath)benchmark.packages.lock.json</NuGetLockFilePath>
   </PropertyGroup>
   <ItemGroup>
-    <PackageReference Include="Meziantou.Analyzer" PrivateAssets="all" IncludeAssets="runtime; build; native; contentfiles; analyzers; buildtransitive" Condition="'$(SkipRepositoryAnalyzers)' != 'true'" />
+    <!-- Every project, shipping or not, runs every analyzer at error severity (.editorconfig). -->
+    <PackageReference Include="Meziantou.Analyzer" PrivateAssets="all" IncludeAssets="runtime; build; native; contentfiles; analyzers; buildtransitive" />
+    <PackageReference Include="Roslynator.Analyzers" PrivateAssets="all" IncludeAssets="runtime; build; native; contentfiles; analyzers; buildtransitive" />
+    <PackageReference Include="SonarAnalyzer.CSharp" PrivateAssets="all" IncludeAssets="runtime; build; native; contentfiles; analyzers; buildtransitive" />
+    <PackageReference Include="IDisposableAnalyzers" PrivateAssets="all" IncludeAssets="runtime; build; native; contentfiles; analyzers; buildtransitive" />
   </ItemGroup>
+  <!-- Every benchmark family shares the Benchmarks namespace whatever its project name. -->
+  <PropertyGroup Condition="$(MSBuildProjectName.EndsWith('.Benchmarks'))">
+    <RootNamespace>Benchmarks</RootNamespace>
+  </PropertyGroup>
   <PropertyGroup Condition="'$(MSBuildProjectName)' == 'MonadicTypes.Benchmarks'">
     <BaseOutputPath>$(MSBuildThisFileDirectory)artifacts\b\p\</BaseOutputPath>
     <BaseIntermediateOutputPath>$(MSBuildThisFileDirectory)artifacts\o\p\</BaseIntermediateOutputPath>

@@ -2,6 +2,8 @@
   <Import Project="..\NativeTool.props" />
   <PropertyGroup>
     <AssemblyName>mt-docs</AssemblyName>
+    <!-- The documentation tool shares the MonadicTypes.Tooling namespace with the other eng/ sources compiled into the tooling tests. -->
+    <RootNamespace>MonadicTypes.Tooling</RootNamespace>
   </PropertyGroup>
   <ItemGroup>
     <Compile Include="*.cs" />
