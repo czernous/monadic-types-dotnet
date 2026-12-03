@@ -11,3 +11,20 @@ T:System.Reflection.MethodInfo; Reflection is not permitted in this repository.
 T:System.Reflection.PropertyInfo; Reflection is not permitted in this repository.
 T:System.Reflection.Emit.AssemblyBuilder; Runtime code generation is not permitted.
 T:System.Runtime.Loader.AssemblyLoadContext; Runtime assembly loading is not permitted.
+# Ambient time and randomness make behaviour depend on when and where it runs; take a TimeProvider or a value.
+P:System.DateTime.Now; Ambient time is not permitted in shipping code; accept a TimeProvider or a value.
+P:System.DateTime.UtcNow; Ambient time is not permitted in shipping code; accept a TimeProvider or a value.
+P:System.DateTime.Today; Ambient time is not permitted in shipping code; accept a TimeProvider or a value.
+P:System.DateTimeOffset.Now; Ambient time is not permitted in shipping code; accept a TimeProvider or a value.
+P:System.DateTimeOffset.UtcNow; Ambient time is not permitted in shipping code; accept a TimeProvider or a value.
+M:System.Guid.NewGuid; Ambient randomness is not permitted in shipping code; accept the identifier from the caller.
+T:System.Random; Ambient randomness is not permitted in shipping code; accept the value from the caller.
+# Each Task.Wait overload is listed: a documentation id without a parameter list bans only the
+# parameterless one. Blocking on a task holds a thread and can deadlock a caller's synchronization context.
+M:System.Threading.Tasks.Task.Wait; Blocking waits are not permitted; await, or read a completed task's result.
+M:System.Threading.Tasks.Task.Wait(System.Int32); Blocking waits are not permitted; await, or read a completed task's result.
+M:System.Threading.Tasks.Task.Wait(System.TimeSpan); Blocking waits are not permitted; await, or read a completed task's result.
+M:System.Threading.Tasks.Task.Wait(System.Threading.CancellationToken); Blocking waits are not permitted; await, or read a completed task's result.
+M:System.Threading.Tasks.Task.Wait(System.Int32,System.Threading.CancellationToken); Blocking waits are not permitted; await, or read a completed task's result.
+M:System.Threading.Tasks.Task.Wait(System.TimeSpan,System.Threading.CancellationToken); Blocking waits are not permitted; await, or read a completed task's result.
+P:System.Threading.Tasks.Task`1.Result; Blocking reads are not permitted; await, or read only after IsCompletedSuccessfully.

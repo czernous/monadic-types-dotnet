@@ -136,6 +136,7 @@ public static class Effect
     [SuppressMessage("Performance", "CA1849:Call async methods when in an async method", Justification = "The synchronous fast path reads the result only after IsCompletedSuccessfully; awaiting a completed task would add a state machine to a path that must not allocate (AGENTS.md, accepted paths allocate 0 B).")]
     [SuppressMessage("Design", "MA0042:Do not use blocking calls in an async method", Justification = "The synchronous fast path reads the result only after IsCompletedSuccessfully; awaiting a completed task would add a state machine to a path that must not allocate (AGENTS.md, accepted paths allocate 0 B).")]
     [SuppressMessage("Roslynator", "RCS1229:Use async/await when necessary", Justification = "A pending task is handed to a private async helper that applies the same exception handling, so nothing escapes the try; making this method async would allocate a state machine on the completed fast path (AGENTS.md, accepted paths allocate 0 B).")]
+    [SuppressMessage("ApiDesign", "RS0030:Do not use banned APIs", Justification = "Task<T>.Result is read only after IsCompletedSuccessfully, so it never blocks; the synchronous read is the completed fast path that keeps a finished effect from allocating.")]
     public static ValueTask<Result<T, TError>> TryTaskAsync<T, TError>(
         Func<Task<T>> operation,
         Func<Exception, TError> mapException)
@@ -165,6 +166,7 @@ public static class Effect
     [SuppressMessage("Performance", "CA1849:Call async methods when in an async method", Justification = "The synchronous fast path reads the result only after IsCompletedSuccessfully; awaiting a completed task would add a state machine to a path that must not allocate (AGENTS.md, accepted paths allocate 0 B).")]
     [SuppressMessage("Design", "MA0042:Do not use blocking calls in an async method", Justification = "The synchronous fast path reads the result only after IsCompletedSuccessfully; awaiting a completed task would add a state machine to a path that must not allocate (AGENTS.md, accepted paths allocate 0 B).")]
     [SuppressMessage("Roslynator", "RCS1229:Use async/await when necessary", Justification = "A pending task is handed to a private async helper that applies the same exception handling, so nothing escapes the try; making this method async would allocate a state machine on the completed fast path (AGENTS.md, accepted paths allocate 0 B).")]
+    [SuppressMessage("ApiDesign", "RS0030:Do not use banned APIs", Justification = "Task<T>.Result is read only after IsCompletedSuccessfully, so it never blocks; the synchronous read is the completed fast path that keeps a finished effect from allocating.")]
     public static ValueTask<Result<T, TError>> TryTaskAsync<TState, T, TError>(
         TState state,
         Func<TState, Task<T>> operation,
@@ -194,6 +196,7 @@ public static class Effect
     [SuppressMessage("Performance", "CA1849:Call async methods when in an async method", Justification = "The synchronous fast path reads the result only after IsCompletedSuccessfully; awaiting a completed task would add a state machine to a path that must not allocate (AGENTS.md, accepted paths allocate 0 B).")]
     [SuppressMessage("Design", "MA0042:Do not use blocking calls in an async method", Justification = "The synchronous fast path reads the result only after IsCompletedSuccessfully; awaiting a completed task would add a state machine to a path that must not allocate (AGENTS.md, accepted paths allocate 0 B).")]
     [SuppressMessage("Roslynator", "RCS1229:Use async/await when necessary", Justification = "A pending task is handed to a private async helper that applies the same exception handling, so nothing escapes the try; making this method async would allocate a state machine on the completed fast path (AGENTS.md, accepted paths allocate 0 B).")]
+    [SuppressMessage("ApiDesign", "RS0030:Do not use banned APIs", Justification = "Task<T>.Result is read only after IsCompletedSuccessfully, so it never blocks; the synchronous read is the completed fast path that keeps a finished effect from allocating.")]
     public static ValueTask<Result<T, TError>> TryTaskAsync<T, TError, TException>(
         Func<Task<T>> operation,
         Func<TException, TError> mapException)
@@ -225,6 +228,7 @@ public static class Effect
     [SuppressMessage("Performance", "CA1849:Call async methods when in an async method", Justification = "The synchronous fast path reads the result only after IsCompletedSuccessfully; awaiting a completed task would add a state machine to a path that must not allocate (AGENTS.md, accepted paths allocate 0 B).")]
     [SuppressMessage("Design", "MA0042:Do not use blocking calls in an async method", Justification = "The synchronous fast path reads the result only after IsCompletedSuccessfully; awaiting a completed task would add a state machine to a path that must not allocate (AGENTS.md, accepted paths allocate 0 B).")]
     [SuppressMessage("Roslynator", "RCS1229:Use async/await when necessary", Justification = "A pending task is handed to a private async helper that applies the same exception handling, so nothing escapes the try; making this method async would allocate a state machine on the completed fast path (AGENTS.md, accepted paths allocate 0 B).")]
+    [SuppressMessage("ApiDesign", "RS0030:Do not use banned APIs", Justification = "Task<T>.Result is read only after IsCompletedSuccessfully, so it never blocks; the synchronous read is the completed fast path that keeps a finished effect from allocating.")]
     public static ValueTask<Result<T, TError>> TryTaskAsync<TState, T, TError, TException>(
         TState state,
         Func<TState, Task<T>> operation,
