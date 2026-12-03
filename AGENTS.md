@@ -48,6 +48,9 @@ These rules are enforced, not only stated ([decision 0014](docs/adr/0014-public-
   terms in staged additions, a stale skill mirror, and unformatted C#.
 - CI's **Commit hygiene** job runs the same rules over every commit a pull request
   or push adds, merge commits included, and is part of the required check.
+- Workflows pin every action to a full commit SHA with a `# vX.Y.Z` comment and
+  grant only read scopes at workflow level; a job that writes grants that scope
+  itself. `eng/workflow-hygiene.sh`, run by `eng/guardrails.test.sh`, enforces both.
 - Claude Code's hook (`.claude/hooks/guard-commands.sh`) blocks `gh pr merge`,
   `git add -A`/`.` and `--no-verify`. Other agents follow the same rules here.
 - **Never bypass a hook** (`--no-verify`, `-n`, unsetting `core.hooksPath`). Fix

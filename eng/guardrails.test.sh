@@ -1,8 +1,8 @@
 #!/usr/bin/env bash
-# Tests for the public-repository guardrails: eng/commit-hygiene.sh and .claude/hooks/guard-commands.sh.
-# Each rule is shown to fail on the input it exists to stop and to pass on the nearest acceptable one; a
-# guard that only ever passes is indistinguishable from one that checks nothing. CI runs this before the
-# real check.
+# Tests for the public-repository guardrails: eng/commit-hygiene.sh, eng/workflow-hygiene.sh and
+# .claude/hooks/guard-commands.sh. Each rule is shown to fail on the input it exists to stop and to pass on the
+# nearest acceptable one; a guard that only ever passes is indistinguishable from one that checks nothing. CI
+# runs this before the real check.
 set -uo pipefail
 
 root="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
@@ -110,6 +110,60 @@ expect pass "hook: explicit git add" hook "git add eng/commit-hygiene.sh"
 expect pass "hook: ordinary commit" hook "git commit -m \\\"fix: no -n here\\\""
 expect pass "hook: documentation that mentions gh pr merge" hook "printf 'never use gh pr merge here' > notes.txt"
 expect pass "hook: gh pr view" hook "gh pr view 45"
+
+# Workflow supply-chain rules: every action pinned to a commit SHA, no write grant at workflow level.
+workflows="$root/eng/workflow-hygiene.sh"
+sha="0123456789abcdef0123456789abcdef01234567"
+workflow() { # workflow <name> <body>: writes a fixture and prints its path
+    printf '%s\n' "$2" >"$work/$1.yml"
+    echo "$work/$1.yml"
+}
+pinned="$(workflow pinned "name: x
+on: push
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      id-token: write
+    steps:
+      - uses: actions/checkout@$sha # v7.0.1
+      - uses: './.github/actions/local'
+      - name: Quoted
+        uses: \"actions/setup-dotnet@$sha\"  # v6.1.0")"
+expect pass "workflow: pinned actions, read-only top level, job-level write" "$workflows" "$pinned"
+expect fail "workflow: action on a tag" "$workflows" "$(workflow tag "jobs:
+  b:
+    steps:
+      - uses: actions/checkout@v7")"
+expect fail "workflow: action on a branch" "$workflows" "$(workflow branch "jobs:
+  b:
+    steps:
+      - uses: actions/checkout@main # v7.0.1")"
+expect fail "workflow: SHA without a release comment" "$workflows" "$(workflow bare "jobs:
+  b:
+    steps:
+      - uses: actions/checkout@$sha")"
+expect fail "workflow: SHA with a major-only comment" "$workflows" "$(workflow major "jobs:
+  b:
+    steps:
+      - uses: actions/checkout@$sha # v7")"
+expect fail "workflow: abbreviated SHA" "$workflows" "$(workflow short "jobs:
+  b:
+    steps:
+      - uses: actions/checkout@${sha:0:12} # v7.0.1")"
+expect fail "workflow: write scope at top level" "$workflows" "$(workflow top-write "permissions:
+  contents: read
+  id-token: write
+jobs: {}")"
+expect fail "workflow: write-all at top level" "$workflows" "$(workflow write-all "permissions: write-all
+jobs: {}")"
+expect fail "workflow: inline write map at top level" "$workflows" "$(workflow inline "permissions: { contents: write }
+jobs: {}")"
+expect fail "workflow: one bad file among good ones" "$workflows" "$pinned" "$work/top-write.yml"
+expect pass "workflow: the repository's own workflows" "$workflows"
 
 echo "guardrails: $passed passed, $failed failed"
 ((failed == 0))

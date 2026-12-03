@@ -166,9 +166,10 @@ Linux. A changed project causes all reverse dependants to build; repository-wide
 compiler, package, analyzer, and engineering files invalidate the full graph.
 PRs also run dependency and license review.
 
-Relevant PRs run package creation and consumption before merge. After merge,
-`master` runs the affected Windows and Linux graph plus cross-platform NativeAOT
-where required. CodeQL runs on `master` and weekly. This avoids paying twice for
+Relevant PRs run package creation and consumption, and the Windows and Linux
+NativeAOT smoke applications, before merge. After merge, `master` runs the
+affected Windows and Linux graph plus the same NativeAOT smokes where required.
+CodeQL runs on `master` and weekly. This avoids paying twice for
 the same package validation while keeping PR feedback fast and making the
 releasable branch the authoritative integration boundary.
 
@@ -179,8 +180,8 @@ using that bypass still triggers the complete post-push `master` validation.
 ## Dependency Security
 
 NuGet dependencies are centrally pinned and lock files are committed. CI restore
-uses locked mode, audits direct and transitive dependencies, and treats moderate
-or higher advisories as build failures. The `mt-verify-locks` tool, built from source in CI, rejects
+uses locked mode, audits direct and transitive dependencies, and treats every
+advisory, low severity included, as a build failure. The `mt-verify-locks` tool, built from source in CI, rejects
 runtime-specific targets in shipping lock files before restore; explicit RID
 restores suppress lock writing for shipping projects. Dependabot checks NuGet and GitHub Action
 versions weekly. Packages that define the explicit FluentValidation and OpenAPI

@@ -30,9 +30,19 @@ locked restores enabled; do not regenerate locks during validation.
 
 Pull requests validate affected projects, including deletions and both sides of
 renames. The required `Pull request validation` check aggregates build/test,
-dependency review, and applicable native-tooling, package, and documentation
-jobs. Manual CI dispatch validates all tracked inputs and runs package consumption
-and NativeAOT checks, providing a full-validation path.
+dependency review, and applicable native-tooling, NativeAOT, package, and
+documentation jobs. The NativeAOT smoke applications publish and run on Windows
+and Linux for a pull request whenever one of them is in the affected closure, so
+an AOT or trimming regression fails before merge rather than on `master`. Manual
+CI dispatch validates all tracked inputs and runs package consumption and
+NativeAOT checks, providing a full-validation path.
+
+Every `uses:` in `.github/workflows` names a full commit SHA followed by the
+release it is (`# v7.0.1`); Dependabot updates both together. A workflow's
+top-level `permissions:` holds read scopes only, and each job that writes grants
+that scope itself. `eng/workflow-hygiene.sh` checks both, and
+`eng/guardrails.test.sh` proves it rejects a tag, a branch, an abbreviated SHA, a
+missing or major-only comment, and a workflow-level write grant.
 
 Restore, compile, and test from the repository root:
 
