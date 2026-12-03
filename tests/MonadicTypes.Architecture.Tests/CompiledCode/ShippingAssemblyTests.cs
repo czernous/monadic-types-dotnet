@@ -57,10 +57,13 @@ public sealed class ShippingAssemblyTests
         "MonadicTypes.AspNetCore.OpenApi.dll System.Type.GetProperty",
     };
 
-    // Synchronous reads of a task's result that cannot block, keyed "Assembly Caller -> Target", each with the
-    // reason. Shrink-only: an entry the scan no longer finds fails RuntimePackagesNeverBlock, so the list
-    // cannot go stale. A read belongs here only when a completed-task check guards every path to it. Overloads
-    // share a caller name, so one entry covers every overload of that name.
+    /// <summary>
+    /// Synchronous reads of a task's result that cannot block, keyed
+    /// <c language="text">Assembly Caller -&gt; Target</c>, each with the reason. Shrink-only: an entry the scan
+    /// no longer finds fails <see cref="RuntimePackagesNeverBlock"/>, so the list cannot go stale. A read belongs
+    /// here only when a completed-task check guards every path to it. Overloads share a caller name, so one
+    /// entry covers every overload of that name.
+    /// </summary>
     private static readonly Dictionary<string, string> KnownBlockingFastPaths = new(StringComparer.Ordinal)
     {
         [$"{AsyncPackage} AsyncResultExtensions.CompleteMap -> {ValueTaskResult}"] =
@@ -83,18 +86,14 @@ public sealed class ShippingAssemblyTests
             "completed ValueTask once, as CA2012 requires, and never blocks.",
     };
 
-    // System.Linq calls in shipping code that a fix row removes, keyed like the findings. Shrink-only, the same
-    // way as KnownBlockingFastPaths.
-    private static readonly Dictionary<string, string> KnownLinqCalls = new(StringComparer.Ordinal)
-    {
-        [$"{ErrorsPackage} ValidationErrors..ctor -> System.Linq.Enumerable.ToArray"] =
-            "B2: the compiler lowers the collection expression [.. issues] over an IEnumerable to Enumerable.ToArray. " +
-            "Failure-path construction, not a composition path; B2 rewrites this constructor to refuse a default issue.",
-    };
+    /// <summary>
+    /// <c language="csharp">System.Linq</c> calls in shipping code that a fix row removes, keyed like the
+    /// findings. Shrink-only, the same way as <see cref="KnownBlockingFastPaths"/>.
+    /// </summary>
+    private static readonly Dictionary<string, string> KnownLinqCalls = new(StringComparer.Ordinal);
 
     private const string AsyncPackage = "MonadicTypes.Async";
     private const string EffectsPackage = "MonadicTypes.Effects";
-    private const string ErrorsPackage = "MonadicTypes.Errors";
     private const string ValueTaskResult = "System.Threading.Tasks.ValueTask`1.get_Result";
 
     private const string SourceGuard =
@@ -183,8 +182,15 @@ public sealed class ShippingAssemblyTests
             nameof(KnownLinqCalls),
             "calls System.Linq, which allocates enumerators and delegates that an explicit loop does not");
 
-    // Fails on a finding the list does not name, and on a listed entry for this assembly the scan no longer
-    // finds, so a shrink-only list cannot keep an entry after its fix lands.
+    /// <summary>
+    /// Fails on a finding the list does not name, and on a listed entry for this assembly the scan no longer
+    /// finds, so a shrink-only list cannot keep an entry after its fix lands.
+    /// </summary>
+    /// <param name="assemblyPath">Path of the scanned assembly.</param>
+    /// <param name="findings">What the rule found in it.</param>
+    /// <param name="known">The rule's shrink-only list of accepted findings, each with its reason.</param>
+    /// <param name="listName">Name of that list, for the failure message.</param>
+    /// <param name="problem">What an unexpected finding does wrong, for the failure message.</param>
     private static void AssertOnlyKnown(
         string assemblyPath,
         ImmutableArray<string> findings,
@@ -237,8 +243,10 @@ public sealed class ShippingAssemblyTests
             ],
             PlantedFindings(CompiledCodeScanner.FindBlockingWaits(typeof(ShippingAssemblyTests).Assembly.Location)));
 
-    // Proves the state-machine exemption is exercised rather than vacuous: the compiled await is present in
-    // the call sites and absent from the findings.
+    /// <summary>
+    /// Proves the state-machine exemption is exercised rather than vacuous: the compiled
+    /// <see langword="await"/> is present in the call sites and absent from the findings.
+    /// </summary>
     [Fact]
     public void BlockingRuleExemptsTheCompiledAwait()
     {
@@ -286,15 +294,23 @@ internal static class PlantedViolations
 
     public static int BlocksOnTaskResult(Task<int> task) => task.Result;
 
+    [SuppressMessage("Bug", "S5034:ValueTask should be consumed correctly", Justification = "Planted violation: the blocking rule must find this synchronous ValueTask read in compiled metadata; the tests never call it.")]
     public static int BlocksOnValueTask(ValueTask<int> task) => task.Result;
 
     public static int BlocksOnAwaiter(Task<int> task) => task.GetAwaiter().GetResult();
 
-    // The compiler's own GetResult after an await is not a blocking wait and must not be reported.
+    /// <summary>
+    /// The compiler's own <c language="csharp">GetResult</c> after an <see langword="await"/> is not a blocking
+    /// wait and must not be reported.
+    /// </summary>
+    /// <param name="task">The task awaited.</param>
+    /// <returns>The task's result plus one.</returns>
     public static async Task<int> AwaitsTask(Task<int> task) => await task.ConfigureAwait(false) + 1;
 
     public static int CountsWithLinq(int[] values) => values.Count(static value => value > 0);
 
+    [SuppressMessage("Performance", "CA1812:Avoid uninstantiated internal classes", Justification = "Planted violation: the this-capture rule reads this type from compiled metadata; it is never instantiated.")]
+    [SuppressMessage("Major Code Smell", "S1144:Unused private types or members should be removed", Justification = "Planted violation: the this-capture rule reads this type from compiled metadata; it is never instantiated.")]
     internal sealed class ThisCapture(int offset)
     {
         public Func<int, int> Capture() => value => value + offset;
