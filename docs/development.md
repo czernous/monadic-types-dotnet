@@ -41,7 +41,7 @@ eng\tools\win-x64\mt-verify-locks.exe
 dotnet restore MonadicTypes.slnx
 dotnet build MonadicTypes.slnx -c Release --no-restore
 eng\tools\win-x64\mt-docs.exe verify .
-dotnet test MonadicTypes.slnx -c Release --no-build --no-restore
+dotnet test --solution MonadicTypes.slnx -c Release --no-build --no-restore
 ```
 
 Verify the NativeAOT integration boundary on Windows:

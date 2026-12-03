@@ -107,7 +107,8 @@ public static partial class Operations
 
         CSharpCompilation compilation = CreateCompilation(source);
         GeneratorDriver driver = CSharpGeneratorDriver.Create(new ValueFunctionGenerator());
-        _ = driver.RunGeneratorsAndUpdateCompilation(compilation, out Compilation output, out _);
+        _ = driver.RunGeneratorsAndUpdateCompilation(
+            compilation, out Compilation output, out _, TestContext.Current.CancellationToken);
 
         INamedTypeSymbol operations = output.GetTypeByMetadataName("Consumer.Operations")!;
         INamedTypeSymbol functions = Assert.Single(operations.GetTypeMembers("Functions"));
@@ -115,8 +116,8 @@ public static partial class Operations
         INamedTypeSymbol attribute = output.GetTypeByMetadataName(
             "MonadicTypes.GenerateValueFunctionAttribute")!;
 
-        string callableDocumentation = callable.GetDocumentationCommentXml() ?? string.Empty;
-        string attributeDocumentation = attribute.GetDocumentationCommentXml() ?? string.Empty;
+        string callableDocumentation = callable.GetDocumentationCommentXml(cancellationToken: TestContext.Current.CancellationToken) ?? string.Empty;
+        string attributeDocumentation = attribute.GetDocumentationCommentXml(cancellationToken: TestContext.Current.CancellationToken) ?? string.Empty;
         Assert.Contains("<example>", callableDocumentation, StringComparison.Ordinal);
         Assert.Contains("<code>", callableDocumentation, StringComparison.Ordinal);
         Assert.Contains("Operations.Functions.Widen.Invoke(value)", callableDocumentation, StringComparison.Ordinal);

@@ -133,7 +133,7 @@ public class ResultCollectionTests
             _ => ThrowResult(expected)));
 
         Assert.Same(expected, thrown);
-        Assert.Contains(nameof(ThrowResult), thrown.StackTrace, StringComparison.Ordinal);
+        Assert.Contains(nameof(ThrowResult), expected.StackTrace, StringComparison.Ordinal);
     }
 
     [Fact]

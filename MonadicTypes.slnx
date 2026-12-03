@@ -53,6 +53,8 @@
     <Project Path="tests/MonadicTypes.Linq.Tests/MonadicTypes.Linq.Tests.csproj" />
     <Project Path="tests/MonadicTypes.Tooling.Tests/MonadicTypes.Tooling.Tests.csproj" />
     <Project Path="tests/MonadicTypes.Testing.Tests/MonadicTypes.Testing.Tests.csproj" />
+    <Project Path="tests/MonadicTypes.TestAnalyzers/MonadicTypes.TestAnalyzers.csproj" />
+    <Project Path="tests/MonadicTypes.TestAnalyzers.Tests/MonadicTypes.TestAnalyzers.Tests.csproj" />
     <Project Path="tests/MonadicTypes.Tests/MonadicTypes.Tests.csproj" />
   </Folder>
 </Solution>

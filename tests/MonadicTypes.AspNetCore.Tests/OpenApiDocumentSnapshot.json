@@ -1,7 +1,7 @@
 {
   "openapi": "3.1.1",
   "info": {
-    "title": "testhost | v1",
+    "title": "MonadicTypes.AspNetCore.Tests | v1",
     "version": "1.0.0"
   },
   "servers": [
@@ -13,7 +13,7 @@
     "/catalog/{id}": {
       "get": {
         "tags": [
-          "testhost"
+          "MonadicTypes.AspNetCore.Tests"
         ],
         "parameters": [
           {
@@ -172,7 +172,7 @@
     "/explicit": {
       "get": {
         "tags": [
-          "testhost"
+          "MonadicTypes.AspNetCore.Tests"
         ],
         "responses": {
           "412": {
@@ -263,7 +263,7 @@
     "/custom": {
       "get": {
         "tags": [
-          "testhost"
+          "MonadicTypes.AspNetCore.Tests"
         ],
         "responses": {
           "200": {
@@ -328,7 +328,7 @@
     "/attributes": {
       "get": {
         "tags": [
-          "testhost"
+          "MonadicTypes.AspNetCore.Tests"
         ],
         "responses": {
           "200": {
@@ -434,7 +434,7 @@
     "/uncatalogued": {
       "get": {
         "tags": [
-          "testhost"
+          "MonadicTypes.AspNetCore.Tests"
         ],
         "responses": {
           "200": {
@@ -610,7 +610,7 @@
   },
   "tags": [
     {
-      "name": "testhost"
+      "name": "MonadicTypes.AspNetCore.Tests"
     },
     {
       "name": "OpenApiCompatibility"

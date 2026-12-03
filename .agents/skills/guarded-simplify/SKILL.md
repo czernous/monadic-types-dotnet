@@ -41,7 +41,7 @@ complicated without a measurement behind it. Cold-path clarity beats micro-optim
 1. Before changing anything, note the public surface: build Release and keep `docs/api-manifest.json` as
    generated; after the change, regenerate with `mt-docs` and confirm the manifest and reference did not
    change (unless the task was to change them).
-2. Run the affected test projects on both frameworks (`dotnet test tests/<Project> -c Release`), plus
+2. Run the affected test projects on both frameworks (`dotnet test --project tests/<Project> -c Release`), plus
    `tests/MonadicTypes.Architecture.Tests` for anything in a runtime package: its allocation and
    compiled-code rules catch a new closure, allocation or reflection call that functional tests miss.
 3. If a success or composition path changed shape at all, run the matching benchmark family and compare

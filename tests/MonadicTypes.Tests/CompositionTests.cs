@@ -269,7 +269,7 @@ public class CompositionTests
             .Traverse<int, int, string>(_ => ThrowTraverse(expected)));
 
         Assert.Same(expected, thrown);
-        Assert.Contains(nameof(ThrowTraverse), thrown.StackTrace, StringComparison.Ordinal);
+        Assert.Contains(nameof(ThrowTraverse), expected.StackTrace, StringComparison.Ordinal);
         Assert.Throws<InvalidOperationException>(() => Option<int>.Some(1)
             .Traverse(static _ => default(Result<int, string>)));
     }

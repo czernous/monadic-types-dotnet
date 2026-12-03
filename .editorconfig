@@ -148,6 +148,8 @@ dotnet_diagnostic.MA0048.severity = none
 dotnet_diagnostic.CA1707.severity = none
 dotnet_diagnostic.MA0004.severity = none
 dotnet_diagnostic.MA0048.severity = none
+# A test passes the run's cancellation token on, so an abandoned run stops promptly.
+dotnet_diagnostic.xUnit1051.severity = error
 
 # Async pipeline tests consume each ValueTask once through fluent extensions.
 [tests/MonadicTypes.Async.Tests/AsyncResultTests.cs]
