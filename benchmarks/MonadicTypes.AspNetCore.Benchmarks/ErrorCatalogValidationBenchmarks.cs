@@ -1,4 +1,5 @@
 using System.Buffers;
+using System.Diagnostics.CodeAnalysis;
 using System.Numerics;
 using BenchmarkDotNet.Attributes;
 using BenchmarkDotNet.Jobs;
@@ -12,6 +13,7 @@ namespace Benchmarks;
 [SimpleJob(RuntimeMoniker.NativeAot10_0, launchCount: 1, warmupCount: 3, iterationCount: 10)]
 [IterationTime(250)]
 [MemoryDiagnoser]
+[SuppressMessage("Maintainability", "CA1515:Consider making public types internal", Justification = "BenchmarkDotNet discovers and generates code only for public benchmark types and the public types their benchmark methods return.")]
 public class ErrorCatalogValidationBenchmarks
 {
     private ErrorCatalogEntry[] _smallEntries = null!;
@@ -147,10 +149,10 @@ public class ErrorCatalogValidationBenchmarks
         }
 
         int bucketCount = checked((int)BitOperations.RoundUpToPowerOf2((uint)entryCount * 2u));
-        int[]? rented = null;
-        Span<int> buckets = bucketCount <= 256
+        int[]? rented = bucketCount <= 256 ? null : ArrayPool<int>.Shared.Rent(bucketCount);
+        Span<int> buckets = rented is null
             ? stackalloc int[bucketCount]
-            : (rented = ArrayPool<int>.Shared.Rent(bucketCount)).AsSpan(0, bucketCount);
+            : rented.AsSpan(0, bucketCount);
         buckets.Clear();
 
         try
@@ -198,9 +200,10 @@ public class ErrorCatalogValidationBenchmarks
     private static ErrorCatalogEntry GetEntryAt(IList<object> metadata, int targetIndex)
     {
         var entries = new LegacyCatalogEntryEnumerator(metadata);
-        for (int index = 0; entries.MoveNext(); index++)
+        int index = -1;
+        while (entries.MoveNext())
         {
-            if (index == targetIndex)
+            if (++index == targetIndex)
             {
                 return entries.Current;
             }

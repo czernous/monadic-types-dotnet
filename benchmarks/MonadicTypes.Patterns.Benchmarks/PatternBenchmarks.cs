@@ -1,3 +1,4 @@
+using System.Diagnostics.CodeAnalysis;
 using BenchmarkDotNet.Attributes;
 using BenchmarkDotNet.Jobs;
 using MonadicTypes;
@@ -8,6 +9,7 @@ namespace Benchmarks;
 [SimpleJob(RuntimeMoniker.NativeAot10_0, launchCount: 1, warmupCount: 3, iterationCount: 10)]
 [IterationTime(250)]
 [MemoryDiagnoser]
+[SuppressMessage("Maintainability", "CA1515:Consider making public types internal", Justification = "BenchmarkDotNet discovers and generates code only for public benchmark types and the public types their benchmark methods return.")]
 public class PatternBenchmarks
 {
     private Result<int, PatternError> _success;
@@ -40,7 +42,7 @@ public class PatternBenchmarks
     public int ResultPatternSuccess() => _success switch
     {
         (true, int value, _) => value,
-        (false, _, PatternError error) => -error.Code
+        (false, _, PatternError error) => -error.Code,
     };
 
     /// <summary>Delegate Result success fold.</summary>
@@ -56,7 +58,7 @@ public class PatternBenchmarks
     public int ResultPatternFailure() => _failure switch
     {
         (true, int value, _) => value,
-        (false, _, PatternError error) => -error.Code
+        (false, _, PatternError error) => -error.Code,
     };
 
     /// <summary>Delegate Result failure fold.</summary>
@@ -72,7 +74,7 @@ public class PatternBenchmarks
     public int OptionPatternSome() => _some switch
     {
         (true, int value) => value,
-        (false, _) => -1
+        (false, _) => -1,
     };
 
     /// <summary>Delegate Option Some fold.</summary>
@@ -88,7 +90,7 @@ public class PatternBenchmarks
     public int OptionPatternNone() => _none switch
     {
         (true, int value) => value,
-        (false, _) => -1
+        (false, _) => -1,
     };
 
     /// <summary>Delegate Option None fold.</summary>
@@ -97,5 +99,5 @@ public class PatternBenchmarks
 
     /// <summary>Compact pattern benchmark error.</summary>
     /// <param name="Code">Failure code.</param>
-    public readonly record struct PatternError(int Code);
+    internal readonly record struct PatternError(int Code);
 }

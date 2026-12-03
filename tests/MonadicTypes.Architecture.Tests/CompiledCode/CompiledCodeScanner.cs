@@ -10,10 +10,12 @@ namespace MonadicTypes.Architecture.Tests.CompiledCode;
 /// </summary>
 internal static class CompiledCodeScanner
 {
-    // Member lookups and invocations that defeat trimming and NativeAOT. BannedSymbols.txt bans reflection
-    // *types*, and these are members of types it cannot ban (Type, Delegate, RuntimeHelpers), so a call such as
-    // typeof(T).GetMethod(...) compiles cleanly in a shipping project unless the trim analyzer happens to flag
-    // its particular overload.
+    /// <summary>
+    /// Member lookups and invocations that defeat trimming and NativeAOT. BannedSymbols.txt bans reflection
+    /// *types*, and these are members of types it cannot ban (Type, Delegate, RuntimeHelpers), so a call such as
+    /// typeof(T).GetMethod(...) compiles cleanly in a shipping project unless the trim analyzer happens to flag
+    /// its particular overload.
+    /// </summary>
     private static readonly ImmutableHashSet<string> ReflectionMembers = ImmutableHashSet.Create(
         StringComparer.Ordinal,
         "System.Type.GetMethod",
@@ -41,6 +43,8 @@ internal static class CompiledCodeScanner
     /// Heap-allocated closures: compiler-generated display classes. A display <i>struct</i> (captured by a
     /// local function and passed by reference) does not allocate and is not reported.
     /// </summary>
+    /// <param name="assemblyPath">Path of the compiled assembly to scan.</param>
+    /// <returns>One finding per heap-allocated closure, naming its type and captured fields.</returns>
     public static ImmutableArray<string> FindHeapClosures(string assemblyPath)
     {
         using FileStream stream = File.OpenRead(assemblyPath);
@@ -65,6 +69,8 @@ internal static class CompiledCodeScanner
     }
 
     /// <summary>Calls to the reflection members in <see cref="ReflectionMembers"/>.</summary>
+    /// <param name="assemblyPath">Path of the compiled assembly to scan.</param>
+    /// <returns>The forbidden reflection members the assembly references.</returns>
     public static ImmutableArray<string> FindReflectionCalls(string assemblyPath)
     {
         using FileStream stream = File.OpenRead(assemblyPath);

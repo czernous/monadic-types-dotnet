@@ -1,3 +1,4 @@
+using System.Diagnostics.CodeAnalysis;
 using System.Runtime.CompilerServices;
 
 namespace MonadicTypes.Effects;
@@ -8,7 +9,11 @@ public static class ResultEffectExtensions
     extension<T, TError>(in Result<T, TError> result) where TError : notnull
     {
         /// <summary>Maps success while converting recoverable callback exceptions to failures.</summary>
-        /// <example><code>Result&lt;Config, ReadError&gt; parsed = text.TryMap(ParseConfig, ReadError.FromException);</code></example>
+        /// <example>
+        /// <code language="csharp">
+        /// Result&lt;Config, ReadError&gt; parsed = text.TryMap(ParseConfig, ReadError.FromException);
+        /// </code>
+        /// </example>
         /// <typeparam name="TResult">Mapped success type.</typeparam>
         /// <param name="map">Potentially throwing callback invoked only for success.</param>
         /// <param name="mapException">Maps a caught exception to the result error type.</param>
@@ -34,7 +39,11 @@ public static class ResultEffectExtensions
         }
 
         /// <summary>Binds success while converting recoverable callback exceptions to failures.</summary>
-        /// <example><code>Result&lt;User, LoadError&gt; loaded = id.TryBind(LoadUser, LoadError.FromException);</code></example>
+        /// <example>
+        /// <code language="csharp">
+        /// Result&lt;User, LoadError&gt; loaded = id.TryBind(LoadUser, LoadError.FromException);
+        /// </code>
+        /// </example>
         /// <typeparam name="TResult">Continuation success type.</typeparam>
         /// <param name="bind">Potentially throwing continuation invoked only for success.</param>
         /// <param name="mapException">Maps a caught exception to the result error type.</param>
@@ -60,7 +69,11 @@ public static class ResultEffectExtensions
         }
 
         /// <summary>Runs a success side effect while converting recoverable callback exceptions to failures.</summary>
-        /// <example><code>Result&lt;User, LoadError&gt; observed = result.TryTap(Audit, LoadError.FromException);</code></example>
+        /// <example>
+        /// <code language="csharp">
+        /// Result&lt;User, LoadError&gt; observed = result.TryTap(Audit, LoadError.FromException);
+        /// </code>
+        /// </example>
         /// <param name="action">Potentially throwing action invoked only for success.</param>
         /// <param name="mapException">Maps a caught exception to the result error type.</param>
         /// <returns>The original result or a mapped exception failure.</returns>
@@ -84,11 +97,18 @@ public static class ResultEffectExtensions
         }
 
         /// <summary>Maps success asynchronously while converting recoverable exceptions to failures.</summary>
-        /// <example><code>Result&lt;UserDto, LoadError&gt; mapped = await result.TryMapAsync(LoadDtoAsync, LoadError.FromException);</code></example>
+        /// <example>
+        /// <code language="csharp">
+        /// Result&lt;UserDto, LoadError&gt; mapped = await result.TryMapAsync(LoadDtoAsync, LoadError.FromException);
+        /// </code>
+        /// </example>
         /// <typeparam name="TResult">Mapped success type.</typeparam>
         /// <param name="map">Potentially throwing asynchronous callback invoked only for success.</param>
         /// <param name="mapException">Maps a caught exception to the result error type.</param>
         /// <returns>An awaitable containing the mapped success, original failure, or exception failure.</returns>
+        [SuppressMessage("Design", "MA0042:Do not use blocking calls in an async method", Justification = "The synchronous fast path reads the result only after IsCompletedSuccessfully; awaiting a completed task would add a state machine to a path that must not allocate (AGENTS.md, accepted paths allocate 0 B).")]
+        [SuppressMessage("Roslynator", "RCS1229:Use async/await when necessary", Justification = "A pending task is handed to a private async helper that applies the same exception handling, so nothing escapes the try; making this method async would allocate a state machine on the completed fast path (AGENTS.md, accepted paths allocate 0 B).")]
+        [SuppressMessage("Bug", "S5034:ValueTask should be consumed correctly", Justification = "The synchronous fast path reads the result only after IsCompletedSuccessfully; awaiting a completed task would add a state machine to a path that must not allocate (AGENTS.md, accepted paths allocate 0 B).")]
         public ValueTask<Result<TResult, TError>> TryMapAsync<TResult>(
             Func<T, ValueTask<TResult>> map,
             Func<Exception, TError> mapException)
@@ -101,12 +121,9 @@ public static class ResultEffectExtensions
             try
             {
                 ValueTask<TResult> pending = map(result.Value);
-                if (pending.IsCompletedSuccessfully)
-                {
-                    return ValueTask.FromResult(Result<TResult, TError>.Ok(pending.Result));
-                }
-
-                return AwaitMap(pending, mapException);
+                return pending.IsCompletedSuccessfully
+                    ? ValueTask.FromResult(Result<TResult, TError>.Ok(pending.Result))
+                    : AwaitMap(pending, mapException);
             }
             catch (Exception exception) when (ExceptionFilter.IsRecoverable(exception))
             {
@@ -115,10 +132,17 @@ public static class ResultEffectExtensions
         }
 
         /// <summary>Runs an asynchronous success side effect and converts recoverable exceptions to failures.</summary>
-        /// <example><code>Result&lt;User, LoadError&gt; observed = await result.TryTapAsync(AuditAsync, LoadError.FromException);</code></example>
+        /// <example>
+        /// <code language="csharp">
+        /// Result&lt;User, LoadError&gt; observed = await result.TryTapAsync(AuditAsync, LoadError.FromException);
+        /// </code>
+        /// </example>
         /// <param name="action">Potentially throwing action invoked only for success.</param>
         /// <param name="mapException">Maps a caught exception to the result error type.</param>
         /// <returns>An awaitable containing the original result or mapped exception failure.</returns>
+        [SuppressMessage("Performance", "CA1849:Call async methods when in an async method", Justification = "The synchronous fast path reads the result only after IsCompletedSuccessfully; awaiting a completed task would add a state machine to a path that must not allocate (AGENTS.md, accepted paths allocate 0 B).")]
+        [SuppressMessage("Design", "MA0042:Do not use blocking calls in an async method", Justification = "The synchronous fast path reads the result only after IsCompletedSuccessfully; awaiting a completed task would add a state machine to a path that must not allocate (AGENTS.md, accepted paths allocate 0 B).")]
+        [SuppressMessage("Roslynator", "RCS1229:Use async/await when necessary", Justification = "A pending task is handed to a private async helper that applies the same exception handling, so nothing escapes the try; making this method async would allocate a state machine on the completed fast path (AGENTS.md, accepted paths allocate 0 B).")]
         public ValueTask<Result<T, TError>> TryTapAsync(
             Func<T, ValueTask> action,
             Func<Exception, TError> mapException)

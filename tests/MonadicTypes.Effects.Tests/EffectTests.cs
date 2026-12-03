@@ -27,12 +27,9 @@ public class EffectTests
     }
 
     [Fact]
-    public void Try_DoesNotConvertCancellationByDefault()
-    {
-        Assert.Throws<OperationCanceledException>(() => Effect.Try<int, string>(
-            static () => throw new OperationCanceledException(),
-            static _ => "cancelled"));
-    }
+    public void Try_DoesNotConvertCancellationByDefault() => _ = Assert.Throws<OperationCanceledException>(() => Effect.Try<int, string>(
+                                                                      static () => throw new OperationCanceledException(),
+                                                                      static _ => "cancelled"));
 
     [Fact]
     public void TypedTry_CanConvertExplicitCancellation()
@@ -98,13 +95,10 @@ public class EffectTests
     }
 
     [Fact]
-    public async Task TypedTryAsync_PropagatesUnselectedException()
-    {
-        await Assert.ThrowsAsync<InvalidOperationException>(async () =>
-            await Effect.TryAsync<int, string, TimeoutException>(
-                static () => ValueTask.FromException<int>(new InvalidOperationException("failed")),
-                static exception => exception.Message));
-    }
+    public async Task TypedTryAsync_PropagatesUnselectedException() => _ = await Assert.ThrowsAsync<InvalidOperationException>(async () =>
+                                                                                await Effect.TryAsync<int, string, TimeoutException>(
+                                                                                    static () => ValueTask.FromException<int>(new InvalidOperationException("failed")),
+                                                                                    static exception => exception.Message));
 
     [Fact]
     public async Task TryMapAsync_ConvertsSynchronousCallbackException()

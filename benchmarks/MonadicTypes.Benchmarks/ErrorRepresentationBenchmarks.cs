@@ -1,3 +1,4 @@
+using System.Diagnostics.CodeAnalysis;
 using System.Runtime.CompilerServices;
 using BenchmarkDotNet.Attributes;
 using BenchmarkDotNet.Jobs;
@@ -12,6 +13,7 @@ namespace Benchmarks;
     iterationCount: 10)]
 [IterationTime(250)]
 [MemoryDiagnoser]
+[SuppressMessage("Maintainability", "CA1515:Consider making public types internal", Justification = "BenchmarkDotNet discovers and generates code only for public benchmark types and the public types their benchmark methods return.")]
 public class ErrorRepresentationBenchmarks
 {
     private Result<int, Error> _referenceSuccess;
@@ -30,7 +32,7 @@ public class ErrorRepresentationBenchmarks
             (int)ErrorType.Validation,
             "INVALID_VALUE",
             _message,
-            true);
+IsMessagePublic: true);
         _referenceSuccess = Result<int, Error>.Ok(42);
         _referenceFailure = Result<int, Error>.Fail(referenceError);
         _structSuccess = Result<int, RichStructError>.Ok(42);
@@ -46,7 +48,7 @@ public class ErrorRepresentationBenchmarks
         (int)ErrorType.Validation,
         "INVALID_VALUE",
         _message,
-        true);
+IsMessagePublic: true);
 
     [Benchmark]
     public Result<int, Error> MapReferenceSuccess() =>
@@ -64,6 +66,8 @@ public class ErrorRepresentationBenchmarks
     public Result<int, RichStructError> PropagateStructFailure() =>
         _structFailure.Map(default(IncrementCallable));
 
+    [SuppressMessage("Design", "CA1034:Nested types should not be visible", Justification = "BenchmarkDotNet requires public benchmark methods, and their results carry this type, so it must be public; nesting keeps each benchmark family self-contained in one executable.")]
+    [SuppressMessage("Maintainability", "CA1515:Consider making public types internal", Justification = "BenchmarkDotNet discovers and generates code only for public benchmark types and the public types their benchmark methods return.")]
     public readonly record struct RichStructError(
         ErrorType Type,
         int NumericType,
@@ -71,7 +75,7 @@ public class ErrorRepresentationBenchmarks
         object Detail,
         bool IsMessagePublic);
 
-    public readonly struct IncrementCallable : IValueFunction<int, int>
+    internal readonly struct IncrementCallable : IValueFunction<int, int>
     {
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public int Invoke(int value) => value + 1;

@@ -1,4 +1,5 @@
 using System.Diagnostics;
+using System.Diagnostics.CodeAnalysis;
 using System.Globalization;
 
 namespace MonadicTypes.Tooling;
@@ -8,6 +9,7 @@ internal static class DocumentationPerformance
     private const int WarmupCount = 3;
     private const int SampleCount = 15;
 
+    [SuppressMessage("Major Code Smell", "S1215:GC.Collect should not be called", Justification = "This is a measurement tool: collecting before each sample isolates the allocation figure it reports.")]
     public static int Run(string root)
     {
         List<(string Assembly, string Xml)> inputs = DiscoverInputs(root);

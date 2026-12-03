@@ -5,16 +5,14 @@ namespace MonadicTypes.Tests;
 public class ErrorTelemetryTests
 {
     [Fact]
-    public void Record_IsANoOpWithoutAnActivity()
-    {
-        ErrorTelemetry.Record(null, default);
-    }
+    public void Record_IsANoOpWithoutAnActivity() =>
+        Assert.Null(Record.Exception(static () => ErrorTelemetry.Record(activity: null, error: null)));
 
     [Fact]
     public void Record_ExpectedErrorPreservesSpanStatus()
     {
         using Activity activity = new("request");
-        activity.Start();
+        _ = activity.Start();
 
         ErrorTelemetry.Record(activity, Error.Validation("INVALID", "Invalid input"));
 
@@ -30,7 +28,7 @@ public class ErrorTelemetryTests
     public void Record_UnexpectedExceptionMarksSpanAndAddsExceptionEvent()
     {
         using Activity activity = new("request");
-        activity.Start();
+        _ = activity.Start();
         InvalidOperationException cause = new("database unavailable");
 
         ErrorTelemetry.Record(activity, Error.Unexpected(cause));
@@ -48,7 +46,7 @@ public class ErrorTelemetryTests
     public void Record_StatusPolicyCanPreserveUnexpectedSpanStatus()
     {
         using Activity activity = new("request");
-        activity.Start();
+        _ = activity.Start();
 
         ErrorTelemetry.Record(
             activity,
@@ -62,7 +60,7 @@ public class ErrorTelemetryTests
     public void Record_DefaultPolicyOmitsPrivateMessage()
     {
         using Activity activity = new("request");
-        activity.Start();
+        _ = activity.Start();
 
         ErrorTelemetry.Record(activity, Error.Failure("PRIVATE", "secret"));
 
@@ -73,7 +71,7 @@ public class ErrorTelemetryTests
     public void Record_DefaultPolicyIncludesPublicMessage()
     {
         using Activity activity = new("request");
-        activity.Start();
+        _ = activity.Start();
 
         ErrorTelemetry.Record(activity, Error.Validation("INVALID", "bad input"));
 
@@ -86,7 +84,7 @@ public class ErrorTelemetryTests
     public void Record_IncludePolicyIncludesPrivateMessage()
     {
         using Activity activity = new("request");
-        activity.Start();
+        _ = activity.Start();
 
         ErrorTelemetry.Record(
             activity,
@@ -103,7 +101,7 @@ public class ErrorTelemetryTests
     public void Record_OmitPolicyOmitsPublicMessage()
     {
         using Activity activity = new("request");
-        activity.Start();
+        _ = activity.Start();
 
         ErrorTelemetry.Record(
             activity,
@@ -118,7 +116,7 @@ public class ErrorTelemetryTests
     public void Record_MessagePolicyDoesNotSuppressRetainedException()
     {
         using Activity activity = new("request");
-        activity.Start();
+        _ = activity.Start();
         InvalidOperationException cause = new("database unavailable");
 
         ErrorTelemetry.Record(
@@ -136,9 +134,9 @@ public class ErrorTelemetryTests
     public void Record_RejectsInvalidMessagePolicyOnSampledActivity()
     {
         using Activity activity = new("request");
-        activity.Start();
+        _ = activity.Start();
 
-        Assert.Throws<ArgumentOutOfRangeException>(() => ErrorTelemetry.Record(
+        _ = Assert.Throws<ArgumentOutOfRangeException>(() => ErrorTelemetry.Record(
             activity,
             Error.Failure("PRIVATE", "secret"),
             ErrorActivityStatusPolicy.Automatic,

@@ -11,7 +11,14 @@ public sealed class ValidationErrors : IReadOnlyList<ValidationIssue>
     private readonly ValidationIssue[] _issues;
 
     /// <summary>Copies a non-empty sequence of validation issues.</summary>
-    /// <example><code>ValidationErrors errors = new(issues);</code></example>
+    /// <example>
+    /// <code language="csharp">
+    /// ValidationErrors errors = new(issues);
+    /// </code>
+    /// </example>
+    /// <param name="issues">Issues to copy; at least one is required.</param>
+    /// <exception cref="ArgumentNullException"><paramref name="issues"/> is null.</exception>
+    /// <exception cref="ArgumentException"><paramref name="issues"/> contains no issues.</exception>
     public ValidationErrors(IEnumerable<ValidationIssue> issues)
     {
         ArgumentNullException.ThrowIfNull(issues);
@@ -23,6 +30,9 @@ public sealed class ValidationErrors : IReadOnlyList<ValidationIssue>
     }
 
     /// <summary>Copies a non-empty array of validation issues.</summary>
+    /// <param name="issues">Issues to copy; at least one is required.</param>
+    /// <exception cref="ArgumentNullException"><paramref name="issues"/> is null.</exception>
+    /// <exception cref="ArgumentException"><paramref name="issues"/> contains no issues.</exception>
     public ValidationErrors(params ValidationIssue[] issues)
     {
         ArgumentNullException.ThrowIfNull(issues);
@@ -35,7 +45,16 @@ public sealed class ValidationErrors : IReadOnlyList<ValidationIssue>
     }
 
     /// <summary>Maps a third-party validation list without coupling to its assembly.</summary>
-    /// <example><code>ValidationErrors errors = ValidationErrors.Create(failures, MapFailure);</code></example>
+    /// <example>
+    /// <code language="csharp">
+    /// ValidationErrors errors = ValidationErrors.Create(failures, MapFailure);
+    /// </code>
+    /// </example>
+    /// <typeparam name="TFailure">Third-party validation failure type.</typeparam>
+    /// <param name="failures">Failures to map; at least one is required.</param>
+    /// <param name="map">Maps each failure to a validation issue, in list order.</param>
+    /// <exception cref="ArgumentNullException"><paramref name="failures"/> or <paramref name="map"/> is null.</exception>
+    /// <exception cref="ArgumentException"><paramref name="failures"/> is empty.</exception>
     public static ValidationErrors Create<TFailure>(
         IReadOnlyList<TFailure> failures,
         Func<TFailure, ValidationIssue> map)
@@ -46,6 +65,13 @@ public sealed class ValidationErrors : IReadOnlyList<ValidationIssue>
     }
 
     /// <summary>Maps a third-party validation list with caller-owned state.</summary>
+    /// <typeparam name="TFailure">Third-party validation failure type.</typeparam>
+    /// <typeparam name="TState">Caller state type.</typeparam>
+    /// <param name="failures">Failures to map; at least one is required.</param>
+    /// <param name="state">State passed unchanged to <paramref name="map"/>.</param>
+    /// <param name="map">Maps each failure to a validation issue, in list order.</param>
+    /// <exception cref="ArgumentNullException"><paramref name="failures"/> or <paramref name="map"/> is null.</exception>
+    /// <exception cref="ArgumentException"><paramref name="failures"/> is empty.</exception>
     public static ValidationErrors Create<TFailure, TState>(
         IReadOnlyList<TFailure> failures,
         TState state,
@@ -68,6 +94,12 @@ public sealed class ValidationErrors : IReadOnlyList<ValidationIssue>
     }
 
     /// <summary>Maps a third-party validation list through an inlineable value function.</summary>
+    /// <typeparam name="TFailure">Third-party validation failure type.</typeparam>
+    /// <typeparam name="TMapper">Allocation-free callable that maps one failure to an issue.</typeparam>
+    /// <param name="failures">Failures to map; at least one is required.</param>
+    /// <param name="map">Maps each failure to a validation issue, in list order.</param>
+    /// <exception cref="ArgumentNullException"><paramref name="failures"/> is null.</exception>
+    /// <exception cref="ArgumentException"><paramref name="failures"/> is empty.</exception>
     public static ValidationErrors Create<TFailure, TMapper>(
         IReadOnlyList<TFailure> failures,
         TMapper map)
@@ -89,16 +121,34 @@ public sealed class ValidationErrors : IReadOnlyList<ValidationIssue>
     }
 
     /// <summary>Gets the number of validation issues.</summary>
-    /// <example><code>int count = errors.Count;</code></example>
+    /// <example>
+    /// <code language="csharp">
+    /// int count = errors.Count;
+    /// </code>
+    /// </example>
     public int Count => _issues.Length;
     /// <summary>Gets the issue at <paramref name="index"/>.</summary>
-    /// <example><code>ValidationIssue first = errors[0];</code></example>
+    /// <example>
+    /// <code language="csharp">
+    /// ValidationIssue first = errors[0];
+    /// </code>
+    /// </example>
+    /// <param name="index">Zero-based position of the issue.</param>
+    /// <exception cref="IndexOutOfRangeException"><paramref name="index"/> is negative or not less than <see cref="Count"/>.</exception>
     public ValidationIssue this[int index] => _issues[index];
     /// <summary>Returns a zero-allocation readonly view over the owned issues.</summary>
-    /// <example><code>foreach (ref readonly ValidationIssue issue in errors.AsSpan()) Consume(issue);</code></example>
+    /// <example>
+    /// <code language="csharp">
+    /// foreach (ref readonly ValidationIssue issue in errors.AsSpan()) Consume(issue);
+    /// </code>
+    /// </example>
     public ReadOnlySpan<ValidationIssue> AsSpan() => _issues;
     /// <summary>Returns an enumerator over the owned issues.</summary>
-    /// <example><code>foreach (ValidationIssue issue in errors) Consume(issue);</code></example>
+    /// <example>
+    /// <code language="csharp">
+    /// foreach (ValidationIssue issue in errors) Consume(issue);
+    /// </code>
+    /// </example>
     public IEnumerator<ValidationIssue> GetEnumerator() =>
         ((IEnumerable<ValidationIssue>)_issues).GetEnumerator();
     IEnumerator IEnumerable.GetEnumerator() => _issues.GetEnumerator();

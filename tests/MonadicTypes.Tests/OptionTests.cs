@@ -1,3 +1,4 @@
+using System.Diagnostics.CodeAnalysis;
 using System.Runtime.CompilerServices;
 using Vogen;
 
@@ -52,7 +53,7 @@ public class OptionTests
     {
         Option<string> present = Option<string>.Some("person");
 
-        Assert.Throws<ArgumentNullException>(() => present.Map(static _ => (Guid?)null));
+        _ = Assert.Throws<ArgumentNullException>(() => present.Map(static _ => (Guid?)null));
         Assert.True(present.Bind(static _ => Option.FromNullable((Guid?)null)).IsNone);
         Assert.True(present.Bind(static _ => Option.FromNullable((string?)null)).IsNone);
         Assert.Equal(42, present.Bind(static _ => Option.FromNullable((int?)42)).Value);
@@ -63,7 +64,7 @@ public class OptionTests
     public void MapNullable_FoldsNullReferenceAndValueProjectionsIntoNone()
     {
         Option<NullableProjectionSource> source = Option<NullableProjectionSource>.Some(
-            new NullableProjectionSource("name", null, null));
+            new NullableProjectionSource("name", Nickname: null, UserId: null));
 
         Option<string> nickname = source.MapNullable(static value => value.Nickname);
         Option<Guid> userId = source.MapNullableValue(static value => value.UserId);
@@ -89,7 +90,7 @@ public class OptionTests
         Option<int> option = default;
 
         Assert.True(option.IsNone);
-        Assert.Throws<InvalidOperationException>(() => option.Value);
+        _ = Assert.Throws<InvalidOperationException>(() => option.Value);
     }
 
     [Fact]
@@ -121,15 +122,12 @@ public class OptionTests
     }
 
     [Fact]
-    public void Some_RejectsNull()
-    {
-        Assert.Throws<ArgumentNullException>(() => Option<string>.Some(null!));
-    }
+    public void Some_RejectsNull() => _ = Assert.Throws<ArgumentNullException>(() => Option<string>.Some(null!));
 
     [Fact]
     public void NullImplicitConversion_ProducesNone()
     {
-        Option<string> option = (string)null!;
+        Option<string> option = null!;
 
         Assert.True(option.IsNone);
     }
@@ -155,12 +153,12 @@ public class OptionTests
         int someValue = some switch
         {
             (true, int value) => value,
-            (false, _) => -1
+            (false, _) => -1,
         };
         int noneValue = none switch
         {
             (true, int value) => value,
-            (false, _) => -1
+            (false, _) => -1,
         };
 
         Assert.Equal(42, someValue);
@@ -171,7 +169,7 @@ public class OptionTests
     public void NullableBridges_PreserveReferenceAndValuePresence()
     {
         Option<string> reference = Option.FromNullable("value");
-        Option<string> noReference = Option.FromNullable<string>(null);
+        Option<string> noReference = Option.FromNullable<string>(value: null);
         Option<int> value = Option.FromNullable((int?)42);
         Option<int> noValue = Option.FromNullable((int?)null);
 
@@ -315,11 +313,14 @@ public class OptionTests
 
         public override bool Equals(object? obj) => false;
 
+        [SuppressMessage("Minor Code Smell", "S3877:Exceptions should not be thrown from unexpected methods", Justification = "The test double proves the code under test never hashes an inactive payload; a hash call is the failure being detected.")]
         public override int GetHashCode() => throw new InvalidOperationException("Uninitialized value object.");
     }
 }
 
 #pragma warning disable MA0097 // Vogen owns the generated comparison surface.
 [ValueObject<int>(conversions: Conversions.None)]
+[SuppressMessage("Usage", "AddValidationMethod:Add validation method", Justification = "Vogen refactoring hint: the fixture deliberately accepts every int, so there is nothing to validate or normalize.")]
+[SuppressMessage("Usage", "AddNormalizeInputMethod:Add normalize input method", Justification = "Vogen refactoring hint: the fixture deliberately accepts every int, so there is nothing to validate or normalize.")]
 internal readonly partial struct GeneratedIdentifier;
 #pragma warning restore MA0097

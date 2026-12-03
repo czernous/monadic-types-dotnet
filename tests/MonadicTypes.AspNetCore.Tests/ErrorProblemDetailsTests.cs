@@ -1,3 +1,4 @@
+using System.Globalization;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Http.HttpResults;
 using Microsoft.AspNetCore.Mvc;
@@ -69,7 +70,7 @@ public class ErrorProblemDetailsTests
         Assert.Equal(status, details.Status);
         Assert.Equal(status, result.StatusCode);
         Assert.Equal(title, details.Title);
-        Assert.Equal($"urn:problem-type:http-{status}", details.Type);
+        Assert.Equal(string.Create(CultureInfo.InvariantCulture, $"urn:problem-type:http-{status}"), details.Type);
         Assert.Equal(details.Type, example.Type);
         Assert.Equal(title, example.Title);
         Assert.Null(details.Detail);
@@ -91,7 +92,7 @@ public class ErrorProblemDetailsTests
             statusCode);
 
         Assert.Equal("HTTP error", details.Title);
-        Assert.Equal($"urn:problem-type:http-{statusCode}", details.Type);
+        Assert.Equal(string.Create(CultureInfo.InvariantCulture, $"urn:problem-type:http-{statusCode}"), details.Type);
     }
 
     [Fact]
@@ -108,9 +109,9 @@ public class ErrorProblemDetailsTests
 
         foreach (int status in new[] { -1, 0, 200, 304, 399, 600, 10_001 })
         {
-            Assert.Throws<ArgumentOutOfRangeException>(() => ErrorProblemDetails.Create(error, status));
-            Assert.Throws<ArgumentOutOfRangeException>(() => ErrorProblemDetails.CreateExample(error, status));
-            Assert.Throws<ArgumentOutOfRangeException>(() => ErrorProblemDetails.ToHttpResult(error, status));
+            _ = Assert.Throws<ArgumentOutOfRangeException>(() => ErrorProblemDetails.Create(error, status));
+            _ = Assert.Throws<ArgumentOutOfRangeException>(() => ErrorProblemDetails.CreateExample(error, status));
+            _ = Assert.Throws<ArgumentOutOfRangeException>(() => ErrorProblemDetails.ToHttpResult(error, status));
         }
     }
 
@@ -118,7 +119,7 @@ public class ErrorProblemDetailsTests
     public void CreateExample_OmitsAmbientTraceIdentifier()
     {
         using System.Diagnostics.Activity activity = new("openapi-example");
-        activity.Start();
+        _ = activity.Start();
 
         ProblemDetails details = ErrorProblemDetails.CreateExample(
             Error.NotFound("MISSING", "The value was not found."));
@@ -176,7 +177,7 @@ public class ErrorProblemDetailsTests
             TypedResults.Ok,
             default);
 
-        Assert.IsType<NotFound>(mapped.Result);
+        _ = Assert.IsType<NotFound>(mapped.Result);
     }
 
     [Fact]
@@ -217,7 +218,7 @@ public class ErrorProblemDetailsTests
             MapDomainFailure);
 
         var failures = Assert.IsType<Results<NotFound<string>, Conflict<string>>>(mapped.Result);
-        Assert.IsType<Conflict<string>>(failures.Result);
+        _ = Assert.IsType<Conflict<string>>(failures.Result);
     }
 
     [Theory]
@@ -246,7 +247,7 @@ public class ErrorProblemDetailsTests
 
             ProblemDetails details = ErrorProblemDetails.CreateExample(new Error(type, "TEST", "failure"));
 
-            Assert.NotNull(details.Status);
+            _ = Assert.NotNull(details.Status);
             Assert.InRange(details.Status.Value, 400, 599);
             Assert.False(string.IsNullOrWhiteSpace(details.Title));
             Assert.False(string.IsNullOrWhiteSpace(details.Type));
@@ -328,7 +329,7 @@ public class ErrorProblemDetailsTests
         failure.Code switch
         {
             "ORDER_MISSING" => TypedResults.NotFound(failure.Code),
-            _ => TypedResults.Conflict(failure.Code)
+            _ => TypedResults.Conflict(failure.Code),
         };
 
     private readonly struct NotFoundMapper : IHttpResultMapper<Error, NotFound>

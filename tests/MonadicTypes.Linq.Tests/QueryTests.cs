@@ -1,4 +1,4 @@
-using MonadicTypes.Linq;
+using System.Diagnostics.CodeAnalysis;
 
 namespace MonadicTypes.Linq.Tests;
 
@@ -76,9 +76,10 @@ public class QueryTests
     {
         Result<int, string> source = default;
 
-        Assert.Throws<InvalidOperationException>(() => source.Select(static value => value + 1));
+        _ = Assert.Throws<InvalidOperationException>(() => source.Select(static value => value + 1));
     }
 
+    [SuppressMessage("Major Code Smell", "S1172:Unused method parameters should be removed", Justification = "The method stands in for a query selector, so its signature is the delegate's.")]
     private static Result<int, string> ThrowingResult(int _) => throw new InvalidOperationException();
 
     [System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.NoInlining)]

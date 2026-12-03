@@ -1,13 +1,14 @@
 using System.Collections.Immutable;
+using System.Diagnostics.CodeAnalysis;
 using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CSharp;
-using MonadicTypes.Generators;
 
 namespace MonadicTypes.Generators.Tests;
 
 public class ValueFunctionGeneratorTests
 {
     [Fact]
+    [SuppressMessage("Usage", "MA0136:Raw String contains an implicit end of line character", Justification = ".gitattributes checks every source file out with LF endings, so the test source and its expected positions are identical on every machine.")]
     public void ValidMethod_GeneratesCallableToken()
     {
         const string source = """
@@ -29,6 +30,7 @@ public static partial class Operations
     }
 
     [Fact]
+    [SuppressMessage("Usage", "MA0136:Raw String contains an implicit end of line character", Justification = ".gitattributes checks every source file out with LF endings, so the test source and its expected positions are identical on every machine.")]
     public void VoidMethod_GeneratesCallableActionToken()
     {
         const string source = """
@@ -50,6 +52,7 @@ public static partial class Operations
     }
 
     [Fact]
+    [SuppressMessage("Usage", "MA0136:Raw String contains an implicit end of line character", Justification = ".gitattributes checks every source file out with LF endings, so the test source and its expected positions are identical on every machine.")]
     public void GeneratedPublicContractIncludesXmlDocumentation()
     {
         const string source = """
@@ -65,7 +68,7 @@ public static partial class Operations
         GeneratorDriverRunResult result = Run(source);
         ImmutableArray<GeneratedSourceResult> sources =
         [
-            .. result.Results.SelectMany(static generator => generator.GeneratedSources)
+            .. result.Results.SelectMany(static generator => generator.GeneratedSources),
         ];
         string attribute = Assert.Single(
             sources,
@@ -93,6 +96,7 @@ public static partial class Operations
     }
 
     [Fact]
+    [SuppressMessage("Usage", "MA0136:Raw String contains an implicit end of line character", Justification = ".gitattributes checks every source file out with LF endings, so the test source and its expected positions are identical on every machine.")]
     public void GeneratedExamplesAreAvailableThroughRoslynSymbolDocumentation()
     {
         const string source = """
@@ -128,6 +132,7 @@ public static partial class Operations
     }
 
     [Fact]
+    [SuppressMessage("Usage", "MA0136:Raw String contains an implicit end of line character", Justification = ".gitattributes checks every source file out with LF endings, so the test source and its expected positions are identical on every machine.")]
     public void InstanceMethod_ReportsMethodDiagnostic()
     {
         const string source = """
@@ -147,6 +152,7 @@ public partial class Operations
     }
 
     [Fact]
+    [SuppressMessage("Usage", "MA0136:Raw String contains an implicit end of line character", Justification = ".gitattributes checks every source file out with LF endings, so the test source and its expected positions are identical on every machine.")]
     public void NonPartialType_ReportsContainingTypeDiagnostic()
     {
         const string source = """
@@ -166,6 +172,7 @@ public static class Operations
     }
 
     [Fact]
+    [SuppressMessage("Usage", "MA0136:Raw String contains an implicit end of line character", Justification = ".gitattributes checks every source file out with LF endings, so the test source and its expected positions are identical on every machine.")]
     public void DuplicateGeneratedName_ReportsCollisionDiagnostic()
     {
         const string source = """
@@ -191,6 +198,7 @@ public static partial class Operations
     [InlineData("not valid")]
     [InlineData("1Convert")]
     [InlineData("class")]
+    [SuppressMessage("Usage", "MA0136:Raw String contains an implicit end of line character", Justification = ".gitattributes checks every source file out with LF endings, so the test source and its expected positions are identical on every machine.")]
     public void InvalidGeneratedName_ReportsNameDiagnosticOnce(string name)
     {
         string source = $$"""
@@ -210,6 +218,7 @@ public static partial class Operations
     }
 
     [Fact]
+    [SuppressMessage("Usage", "MA0136:Raw String contains an implicit end of line character", Justification = ".gitattributes checks every source file out with LF endings, so the test source and its expected positions are identical on every machine.")]
     public void ValidExplicitGeneratedName_ReportsNoNameDiagnostic()
     {
         const string source = """
@@ -251,6 +260,6 @@ public static partial class Operations
         .. ((string)AppContext.GetData("TRUSTED_PLATFORM_ASSEMBLIES")!)
             .Split(Path.PathSeparator)
             .Select(static path => MetadataReference.CreateFromFile(path))
-            .Append(MetadataReference.CreateFromFile(typeof(IValueFunction<,>).Assembly.Location))
+            .Append(MetadataReference.CreateFromFile(typeof(IValueFunction<,>).Assembly.Location)),
     ];
 }

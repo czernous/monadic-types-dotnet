@@ -53,9 +53,12 @@ public sealed class AffectedProjectsTests
     public void RepositoryWideInputsRebuildEveryProject(string path) =>
         Assert.True(AffectedProjects.IsGlobalChange(System.Text.Encoding.UTF8.GetBytes(path)));
 
-    // MSBuild and the compiler read these from any directory above a project, so a copy below the root
-    // changes every project under it while belonging to none of them. Matching only root names left such
-    // a change with zero affected projects, and the pull request built nothing.
+    /// <summary>
+    /// MSBuild and the compiler read these from any directory above a project, so a copy below the root
+    /// changes every project under it while belonging to none of them. Matching only root names left such
+    /// a change with zero affected projects, and the pull request built nothing.
+    /// </summary>
+    /// <param name="path">Repository-relative path of the changed file.</param>
     [Theory]
     [InlineData("src/Directory.Build.targets")]
     [InlineData("tests/Directory.Build.props")]

@@ -1,5 +1,4 @@
 using Microsoft.AspNetCore.Builder;
-using MonadicTypes;
 
 namespace MonadicTypes.AspNetCore;
 
@@ -9,9 +8,14 @@ public static class ErrorEndpointConventionExtensions
     extension<TBuilder>(TBuilder builder) where TBuilder : IEndpointConventionBuilder
     {
         /// <summary>Adds one problem response metadata entry for each error category.</summary>
-        /// <example><code>app.MapGet("/users/{id}", GetUser).ProducesErrors(ErrorType.NotFound, ErrorType.Unavailable);</code></example>
+        /// <example>
+        /// <code language="csharp">
+        /// app.MapGet("/users/{id}", GetUser).ProducesErrors(ErrorType.NotFound, ErrorType.Unavailable);
+        /// </code>
+        /// </example>
         /// <param name="errorTypes">The categories the endpoint can return.</param>
         /// <returns>The same endpoint builder for continued convention composition.</returns>
+        /// <exception cref="ArgumentOutOfRangeException">An element of <paramref name="errorTypes"/> is not an initialized built-in category.</exception>
         public TBuilder ProducesErrors(params ReadOnlySpan<ErrorType> errorTypes)
         {
             uint seenTypes = 0;
@@ -26,7 +30,7 @@ public static class ErrorEndpointConventionExtensions
                 if ((seenTypes & bit) is 0)
                 {
                     seenTypes |= bit;
-                    builder.WithMetadata(new ProducesErrorAttribute(errorType));
+                    _ = builder.WithMetadata(new ProducesErrorAttribute(errorType));
                 }
             }
 
@@ -36,13 +40,17 @@ public static class ErrorEndpointConventionExtensions
         /// <summary>
         /// Adds stable error-code metadata and corresponding problem responses to an endpoint.
         /// </summary>
-        /// <example><code>app.MapGet("/users/{id}", GetUser).ProducesErrorCatalog(new(ErrorType.NotFound, "USER_NOT_FOUND", "User not found."));</code></example>
+        /// <example>
+        /// <code language="csharp">
+        /// app.MapGet("/users/{id}", GetUser).ProducesErrorCatalog(new(ErrorType.NotFound, "USER_NOT_FOUND", "User not found."));
+        /// </code>
+        /// </example>
         /// <param name="entries">The public errors the endpoint can return.</param>
         /// <returns>The same endpoint builder for continued convention composition.</returns>
         public TBuilder ProducesErrorCatalog(params ReadOnlySpan<ErrorCatalogEntry> entries)
         {
             ErrorCatalogMetadata catalog = new(entries);
-            builder.WithMetadata(catalog);
+            _ = builder.WithMetadata(catalog);
 
             ReadOnlySpan<ErrorCatalogEntry> ownedEntries = catalog.AsSpan();
             Span<ulong> seenStatuses = stackalloc ulong[4];
@@ -57,7 +65,7 @@ public static class ErrorEndpointConventionExtensions
                 if ((seen & bit) is 0)
                 {
                     seen |= bit;
-                    builder.WithMetadata(new ProducesErrorAttribute(entry.Type, status));
+                    _ = builder.WithMetadata(new ProducesErrorAttribute(entry.Type, status));
                 }
             }
 

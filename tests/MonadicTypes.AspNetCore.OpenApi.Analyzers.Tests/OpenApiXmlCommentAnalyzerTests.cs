@@ -1,8 +1,8 @@
 using System.Collections.Immutable;
+using System.Diagnostics.CodeAnalysis;
 using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CSharp;
 using Microsoft.CodeAnalysis.Diagnostics;
-using MonadicTypes.AspNetCore.OpenApi.Analyzers;
 
 namespace MonadicTypes.AspNetCore.OpenApi.Analyzers.Tests;
 
@@ -63,9 +63,10 @@ public sealed class OpenApiXmlCommentAnalyzerTests
         CompilationWithAnalyzers analyzed = compilation.WithAnalyzers(
             [new OpenApiXmlCommentAnalyzer()]);
 
-        return await analyzed.GetAnalyzerDiagnosticsAsync();
+        return await analyzed.GetAnalyzerDiagnosticsAsync(CancellationToken.None);
     }
 
+    [SuppressMessage("Usage", "MA0136:Raw String contains an implicit end of line character", Justification = ".gitattributes checks every source file out with LF endings, so the test source and its expected positions are identical on every machine.")]
     private const string DocumentedEndpoint = """
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Http;
@@ -86,6 +87,6 @@ public static class Endpoints
     [
         .. ((string)AppContext.GetData("TRUSTED_PLATFORM_ASSEMBLIES")!)
             .Split(Path.PathSeparator)
-            .Select(static path => MetadataReference.CreateFromFile(path))
+            .Select(static path => MetadataReference.CreateFromFile(path)),
     ];
 }

@@ -1,4 +1,6 @@
 using System.Diagnostics;
+using System.Diagnostics.CodeAnalysis;
+using System.Globalization;
 using MonadicTypes;
 using MonadicTypes.AspNetCore;
 
@@ -6,6 +8,7 @@ namespace Benchmarks;
 
 internal static class ColdHttpMeasurement
 {
+    [SuppressMessage("Globalization", "CA1303:Do not pass literals as localized parameters", Justification = "The measurement prints a fixed English notice to its own console; there is nothing to localize.")]
     internal static void Run()
     {
         Error error = Error.Conflict("STALE", "Reload the resource.");
@@ -16,9 +19,15 @@ internal static class ColdHttpMeasurement
         (long firstBytes, TimeSpan firstElapsed) = Measure(error, 412);
         (long secondBytes, TimeSpan secondElapsed) = Measure(error, 412);
 
-        Console.WriteLine($"First default response: {defaultBytes} B, {defaultElapsed.TotalMicroseconds:F3} us");
-        Console.WriteLine($"First explicit response: {firstBytes} B, {firstElapsed.TotalMicroseconds:F3} us");
-        Console.WriteLine($"Second explicit response: {secondBytes} B, {secondElapsed.TotalMicroseconds:F3} us");
+        Console.WriteLine(string.Create(
+            CultureInfo.InvariantCulture,
+            $"First default response: {defaultBytes} B, {defaultElapsed.TotalMicroseconds:F3} us"));
+        Console.WriteLine(string.Create(
+            CultureInfo.InvariantCulture,
+            $"First explicit response: {firstBytes} B, {firstElapsed.TotalMicroseconds:F3} us"));
+        Console.WriteLine(string.Create(
+            CultureInfo.InvariantCulture,
+            $"Second explicit response: {secondBytes} B, {secondElapsed.TotalMicroseconds:F3} us"));
         Console.WriteLine("Single-process cold observations, not steady-state timing baselines. Run the published NativeAOT executable in a fresh process.");
     }
 

@@ -1,3 +1,5 @@
+using System.Diagnostics.CodeAnalysis;
+using System.Globalization;
 using System.Runtime.CompilerServices;
 
 namespace MonadicTypes.Tests;
@@ -38,7 +40,7 @@ public class ResultTests
         Assert.False(result.IsInitialized);
         Assert.False(result.IsSuccess);
         Assert.False(result.IsFailure);
-        Assert.Throws<InvalidOperationException>(() => result.Match(static value => value, static _ => 0));
+        _ = Assert.Throws<InvalidOperationException>(() => result.Match(static value => value, static _ => 0));
     }
 
     [Fact]
@@ -49,7 +51,7 @@ public class ResultTests
         Assert.True(result.IsInitialized);
         Assert.True(result.IsSuccess);
         Assert.Equal(42, result.Value);
-        Assert.Throws<InvalidOperationException>(() => result.Error);
+        _ = Assert.Throws<InvalidOperationException>(() => result.Error);
     }
 
     [Fact]
@@ -59,7 +61,7 @@ public class ResultTests
 
         Assert.True(result.IsFailure);
         Assert.Equal("invalid", result.Error);
-        Assert.Throws<InvalidOperationException>(() => result.Value);
+        _ = Assert.Throws<InvalidOperationException>(() => result.Value);
     }
 
     [Fact]
@@ -87,10 +89,11 @@ public class ResultTests
     {
         Result<int, string> result = default;
 
-        Assert.Throws<InvalidOperationException>(() => result.Deconstruct(out _, out _, out _));
+        _ = Assert.Throws<InvalidOperationException>(() => result.Deconstruct(out _, out _, out _));
     }
 
     [Fact]
+    [SuppressMessage("Style", "IDE0072:Add missing cases to switch expression", Justification = "The test proves positional patterns over the success flag are exhaustive without a discard arm; adding one would hide that.")]
     public void PositionalPattern_MatchesSuccessAndErrorProperties()
     {
         Result<int, PatternError> success = Result<int, PatternError>.Ok(42);
@@ -99,13 +102,13 @@ public class ResultTests
         string successText = success switch
         {
             (true, int value, _) => value.ToString(System.Globalization.CultureInfo.InvariantCulture),
-            (false, _, PatternError error) => error.Code
+            (false, _, PatternError error) => error.Code,
         };
         string failureText = failure switch
         {
             (false, _, { Code: "missing" }) => "matched",
             (false, _, PatternError error) => error.Code,
-            (true, _, _) => "success"
+            (true, _, _) => "success",
         };
 
         Assert.Equal("42", successText);
@@ -157,7 +160,7 @@ public class ResultTests
 
         Assert.Equal(49, recovered.Value);
         Assert.Equal(7, unchanged.Value);
-        Assert.Throws<InvalidOperationException>(() => default(Result<int, string>).Recover(
+        _ = Assert.Throws<InvalidOperationException>(() => default(Result<int, string>).Recover(
             42,
             static (_, _) => Result<int, string>.Ok(0)));
     }
@@ -173,7 +176,7 @@ public class ResultTests
 
         Assert.Equal(49, recovered);
         Assert.Equal(7, unchanged);
-        Assert.Throws<InvalidOperationException>(() => default(Result<int, string>).ValueOrElse(
+        _ = Assert.Throws<InvalidOperationException>(() => default(Result<int, string>).ValueOrElse(
             42,
             static (_, _) => 0));
     }
@@ -255,7 +258,7 @@ public class ResultTests
     {
         Result<int, string> result = default;
 
-        Assert.Throws<InvalidOperationException>(() =>
+        _ = Assert.Throws<InvalidOperationException>(() =>
             result.Switch(static _ => { }, static _ => { }));
     }
 
@@ -269,7 +272,7 @@ public class ResultTests
         Result<int, string> ensured = source.Ensure(
             4,
             static (value, minimum) => value > minimum,
-            static (_, minimum) => $"less-than-{minimum}");
+            static (_, minimum) => string.Create(CultureInfo.InvariantCulture, $"less-than-{minimum}"));
         Result<int, int> mappedError = Result<int, string>.Fail("invalid")
             .MapError(2, static (error, multiplier) => error.Length * multiplier);
         int matchedSuccess = source.Match(
@@ -349,6 +352,7 @@ public class ResultTests
 
         public override bool Equals(object? obj) => false;
 
+        [SuppressMessage("Minor Code Smell", "S3877:Exceptions should not be thrown from unexpected methods", Justification = "The test double proves the code under test never hashes an inactive payload; a hash call is the failure being detected.")]
         public override int GetHashCode() => throw new InvalidOperationException("Uninitialized value object.");
     }
 

@@ -1,3 +1,4 @@
+using System.Globalization;
 using System.Runtime.CompilerServices;
 
 namespace MonadicTypes.Tests;
@@ -36,27 +37,24 @@ public class ErrorTests
         Result<int, Error> source = Result<int, Error>.Ok(42);
 
         Result<long, Error> result = source.BindWidened(
-            static value => Result<long, DomainError>.Fail(new DomainError($"E{value}")));
+            static value => Result<long, DomainError>.Fail(new DomainError(string.Create(CultureInfo.InvariantCulture, $"E{value}"))));
 
         Assert.Equal("E42", result.Error.Code);
     }
 
     [Fact]
-    public void ResultStoresErrorAsOneReferenceOnSuccess()
-    {
-        Assert.Equal(IntPtr.Size, Unsafe.SizeOf<Error>());
-    }
+    public void ResultStoresErrorAsOneReferenceOnSuccess() => Assert.Equal(IntPtr.Size, Unsafe.SizeOf<Error>());
 
     [Fact]
     public void Constructor_RequiresCodeAndMessage()
     {
-        Assert.Throws<ArgumentException>(() => new Error("", "message"));
-        Assert.Throws<ArgumentNullException>(() => new Error("CODE", null!));
-        Assert.Throws<ArgumentOutOfRangeException>(() =>
+        _ = Assert.Throws<ArgumentException>(() => new Error("", "message"));
+        _ = Assert.Throws<ArgumentNullException>(() => new Error("CODE", null!));
+        _ = Assert.Throws<ArgumentOutOfRangeException>(() =>
             new Error(ErrorType.Uninitialized, "CODE", "message"));
-        Assert.Throws<ArgumentOutOfRangeException>(() =>
+        _ = Assert.Throws<ArgumentOutOfRangeException>(() =>
             new Error(ErrorType.Custom, "CODE", "message"));
-        Assert.Throws<ArgumentOutOfRangeException>(() =>
+        _ = Assert.Throws<ArgumentOutOfRangeException>(() =>
             new Error((ErrorType)byte.MaxValue, "CODE", "message"));
     }
 
@@ -90,7 +88,7 @@ public class ErrorTests
         Error error = Error.Validation("invalid value");
         Span<char> destination = stackalloc char[64];
 
-        bool formatted = error.TryFormat(destination, out int written, default, null);
+        bool formatted = error.TryFormat(destination, out int written, default, provider: null);
 
         Assert.True(formatted);
         Assert.Equal("[VALIDATION_FAILURE] invalid value", destination[..written]);
@@ -102,7 +100,7 @@ public class ErrorTests
         Error error = Error.IO("failed");
         Span<char> destination = stackalloc char[4];
 
-        Assert.False(error.TryFormat(destination, out int written, default, null));
+        Assert.False(error.TryFormat(destination, out int written, default, provider: null));
         Assert.Equal(0, written);
     }
 
@@ -115,7 +113,7 @@ public class ErrorTests
         Assert.Equal(
             error.ToString(),
             error.ToString("G", System.Globalization.CultureInfo.InvariantCulture));
-        Assert.Throws<FormatException>(() => error.ToString("X", null));
+        _ = Assert.Throws<FormatException>(() => error.ToString("X", formatProvider: null));
     }
 
     [Fact]
@@ -181,7 +179,7 @@ public class ErrorTests
     [Fact]
     public void Custom_PreservesApplicationDefinedNumericType()
     {
-        Error error = Error.Custom(1001, "PAYMENT_DECLINED", "Payment declined", true);
+        Error error = Error.Custom(1001, "PAYMENT_DECLINED", "Payment declined", isMessagePublic: true);
 
         Assert.Equal(ErrorType.Custom, error.Type);
         Assert.Equal(1001, error.NumericType);

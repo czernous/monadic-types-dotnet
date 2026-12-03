@@ -1,3 +1,5 @@
+using System.Globalization;
+
 namespace MonadicTypes.Tests;
 
 public class CompositionTests
@@ -12,11 +14,11 @@ public class CompositionTests
         Assert.Equal(7, present.RequireSome("unused").Value);
         Assert.Equal("missing", absent.RequireSome("missing").Error);
         Assert.Equal("original", failed.RequireSome("unused").Error);
-        Assert.Equal("missing-42", absent.RequireSome(42, static id => $"missing-{id}").Error);
+        Assert.Equal("missing-42", absent.RequireSome(42, static id => string.Create(CultureInfo.InvariantCulture, $"missing-{id}")).Error);
         Assert.Equal(7, present.RequireSome(42, static _ => throw new InvalidOperationException()).Value);
         Assert.Equal("original", failed.RequireSome(42, static _ => throw new InvalidOperationException()).Error);
-        Assert.Throws<InvalidOperationException>(() => default(Result<Option<int>, string>).RequireSome("missing"));
-        Assert.Throws<InvalidOperationException>(() => default(Result<Option<int>, string>)
+        _ = Assert.Throws<InvalidOperationException>(() => default(Result<Option<int>, string>).RequireSome("missing"));
+        _ = Assert.Throws<InvalidOperationException>(() => default(Result<Option<int>, string>)
             .RequireSome(42, static _ => "missing"));
     }
 
@@ -62,7 +64,7 @@ public class CompositionTests
         [
             Result.Ok<string>(),
             Result.Fail<string>("first"),
-            Result.Fail<string>("second")
+            Result.Fail<string>("second"),
         ];
 
         Result<Unit, string> combined = ResultCombination.Combine(values.AsSpan());
@@ -80,7 +82,7 @@ public class CompositionTests
         Result<string, string> mapped = ResultCombination.Map(
             first,
             second,
-            static (left, right) => $"{left}:{right}");
+            static (left, right) => string.Create(CultureInfo.InvariantCulture, $"{left}:{right}"));
 
         Assert.Equal((4, 5L), zipped.Value);
         Assert.Equal("4:5", mapped.Value);
@@ -168,11 +170,11 @@ public class CompositionTests
         Result<Unit, string> failedUnit = Result.Fail<string>("later");
         Result<Unit, string> successfulUnit = Result.Ok<string>();
 
-        Assert.Throws<InvalidOperationException>(() => ResultCombination.Combine(uninitializedUnit, failedUnit));
-        Assert.Throws<InvalidOperationException>(() => ResultCombination.Combine(successfulUnit, uninitializedUnit));
-        Assert.Throws<InvalidOperationException>(() => ResultCombination.Zip(uninitialized, failure));
-        Assert.Throws<InvalidOperationException>(() => ResultCombination.Map(uninitialized, failure, static (a, b) => a + b));
-        Assert.Throws<InvalidOperationException>(() => ResultCombination.Bind(uninitialized, failure, static (a, b) => Result<int, string>.Ok(a + b)));
+        _ = Assert.Throws<InvalidOperationException>(() => ResultCombination.Combine(uninitializedUnit, failedUnit));
+        _ = Assert.Throws<InvalidOperationException>(() => ResultCombination.Combine(successfulUnit, uninitializedUnit));
+        _ = Assert.Throws<InvalidOperationException>(() => ResultCombination.Zip(uninitialized, failure));
+        _ = Assert.Throws<InvalidOperationException>(() => ResultCombination.Map(uninitialized, failure, static (a, b) => a + b));
+        _ = Assert.Throws<InvalidOperationException>(() => ResultCombination.Bind(uninitialized, failure, static (a, b) => Result<int, string>.Ok(a + b)));
     }
 
     [Fact]
@@ -270,7 +272,7 @@ public class CompositionTests
 
         Assert.Same(expected, thrown);
         Assert.Contains(nameof(ThrowTraverse), expected.StackTrace, StringComparison.Ordinal);
-        Assert.Throws<InvalidOperationException>(() => Option<int>.Some(1)
+        _ = Assert.Throws<InvalidOperationException>(() => Option<int>.Some(1)
             .Traverse(static _ => default(Result<int, string>)));
     }
 

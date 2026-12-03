@@ -15,10 +15,7 @@ public class GeneratedValueFunctionTests
     }
 
     [Fact]
-    public void AnnotatedMethod_RemainsDirectlyCallable()
-    {
-        Assert.Equal(43L, GeneratedOperations.Widen(42));
-    }
+    public void AnnotatedMethod_RemainsDirectlyCallable() => Assert.Equal(43L, GeneratedOperations.Widen(42));
 
     [Fact]
     public void GeneratedToken_InfersTypeChangingResultMap()
@@ -54,13 +51,13 @@ public class GeneratedValueFunctionTests
         GeneratedOperations.LastObserved = null;
         Result<int, string> source = Result<int, string>.Fail("failure");
 
-        source.TapError(GeneratedOperations.Functions.Observe);
+        _ = source.TapError(GeneratedOperations.Functions.Observe);
 
         Assert.Equal("failure", GeneratedOperations.LastObserved);
     }
 }
 
-public static partial class GeneratedOperations
+internal static partial class GeneratedOperations
 {
     [GenerateValueFunction]
     public static Result<long, string> Validate(int value) => value < 0

@@ -1,3 +1,5 @@
+using System.Diagnostics.CodeAnalysis;
+
 namespace MonadicTypes.Architecture.Tests.Allocation;
 
 /// <summary>
@@ -34,6 +36,7 @@ internal static class Allocations
 
     private static class Sink<T>
     {
+        [SuppressMessage("Major Code Smell", "S4487:Unread private fields should be removed", Justification = "A write-only sink: storing the result keeps the JIT from eliminating the allocation being measured.")]
         public static T? Value;
     }
 }

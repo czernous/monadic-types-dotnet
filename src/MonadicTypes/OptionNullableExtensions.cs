@@ -9,7 +9,7 @@ public static class OptionNullableExtensions
     {
         /// <summary>Returns the contained reference, or null for None.</summary>
         /// <example>
-        /// <code>
+        /// <code language="csharp">
         /// Option&lt;User&gt; user = Option.FromNullable(nullableUser);
         /// User? value = user.ToNullable();
         /// </code>
@@ -22,7 +22,7 @@ public static class OptionNullableExtensions
     {
         /// <summary>Returns the contained nullable value, or null for None.</summary>
         /// <example>
-        /// <code>
+        /// <code language="csharp">
         /// Option&lt;int&gt; age = Option&lt;int&gt;.Some(42);
         /// int? value = age.ToNullableValue();
         /// </code>

@@ -1,70 +1,129 @@
+using System.Diagnostics.CodeAnalysis;
+
 namespace MonadicTypes;
 
 /// <summary>Broad operational category used by adapters and telemetry policy.</summary>
-/// <example><code>ErrorType category = ErrorType.Validation;</code></example>
+/// <example>
+/// <code language="csharp">
+/// ErrorType category = ErrorType.Validation;
+/// </code>
+/// </example>
+[SuppressMessage("Design", "CA1028:Enum Storage should be Int32", Justification = "The byte underlying type is published API and keeps the values that embed it compact; widening it would be a breaking change (do not erode the developer surface).")]
 public enum ErrorType : byte
 {
     /// <summary>An invalid default value that no constructed error may use.</summary>
-    /// <example><code>ErrorType category = ErrorType.Uninitialized;</code></example>
-    Uninitialized,
+    /// <example>
+    /// <code language="csharp">
+    /// ErrorType category = ErrorType.Uninitialized;
+    /// </code>
+    /// </example>
+    Uninitialized = 0,
     /// <summary>A general expected operational failure.</summary>
-    /// <example><code>ErrorType category = ErrorType.Failure;</code></example>
-    Failure,
+    /// <example>
+    /// <code language="csharp">
+    /// ErrorType category = ErrorType.Failure;
+    /// </code>
+    /// </example>
+    Failure = 1,
     /// <summary>An unexpected or internal failure.</summary>
-    /// <example><code>ErrorType category = ErrorType.Unexpected;</code></example>
-    Unexpected,
+    /// <example>
+    /// <code language="csharp">
+    /// ErrorType category = ErrorType.Unexpected;
+    /// </code>
+    /// </example>
+    Unexpected = 2,
     /// <summary>Invalid input or business-rule validation.</summary>
-    /// <example><code>ErrorType category = ErrorType.Validation;</code></example>
-    Validation,
+    /// <example>
+    /// <code language="csharp">
+    /// ErrorType category = ErrorType.Validation;
+    /// </code>
+    /// </example>
+    Validation = 3,
     /// <summary>A state or concurrency conflict.</summary>
-    /// <example><code>ErrorType category = ErrorType.Conflict;</code></example>
-    Conflict,
+    /// <example>
+    /// <code language="csharp">
+    /// ErrorType category = ErrorType.Conflict;
+    /// </code>
+    /// </example>
+    Conflict = 4,
     /// <summary>A requested resource does not exist.</summary>
-    /// <example><code>ErrorType category = ErrorType.NotFound;</code></example>
-    NotFound,
+    /// <example>
+    /// <code language="csharp">
+    /// ErrorType category = ErrorType.NotFound;
+    /// </code>
+    /// </example>
+    NotFound = 5,
     /// <summary>Authentication is absent or invalid.</summary>
-    /// <example><code>ErrorType category = ErrorType.Unauthorized;</code></example>
-    Unauthorized,
+    /// <example>
+    /// <code language="csharp">
+    /// ErrorType category = ErrorType.Unauthorized;
+    /// </code>
+    /// </example>
+    Unauthorized = 6,
     /// <summary>The authenticated caller lacks permission.</summary>
-    /// <example><code>ErrorType category = ErrorType.Forbidden;</code></example>
-    Forbidden,
+    /// <example>
+    /// <code language="csharp">
+    /// ErrorType category = ErrorType.Forbidden;
+    /// </code>
+    /// </example>
+    Forbidden = 7,
     /// <summary>A dependency or service is temporarily unavailable.</summary>
-    /// <example><code>ErrorType category = ErrorType.Unavailable;</code></example>
-    Unavailable,
+    /// <example>
+    /// <code language="csharp">
+    /// ErrorType category = ErrorType.Unavailable;
+    /// </code>
+    /// </example>
+    Unavailable = 8,
     /// <summary>An operation exceeded its time budget.</summary>
-    /// <example><code>ErrorType category = ErrorType.Timeout;</code></example>
-    Timeout,
+    /// <example>
+    /// <code language="csharp">
+    /// ErrorType category = ErrorType.Timeout;
+    /// </code>
+    /// </example>
+    Timeout = 9,
     /// <summary>A caller exceeded a rate or quota limit.</summary>
-    /// <example><code>ErrorType category = ErrorType.RateLimited;</code></example>
-    RateLimited,
+    /// <example>
+    /// <code language="csharp">
+    /// ErrorType category = ErrorType.RateLimited;
+    /// </code>
+    /// </example>
+    RateLimited = 10,
     /// <summary>An operation was cancelled.</summary>
-    /// <example><code>ErrorType category = ErrorType.Cancelled;</code></example>
-    Cancelled,
+    /// <example>
+    /// <code language="csharp">
+    /// ErrorType category = ErrorType.Cancelled;
+    /// </code>
+    /// </example>
+    Cancelled = 11,
     /// <summary>A consumer-defined category identified by <see cref="Error.NumericType"/>.</summary>
-    /// <example><code>ErrorType category = ErrorType.Custom;</code></example>
+    /// <example>
+    /// <code language="csharp">
+    /// ErrorType category = ErrorType.Custom;
+    /// </code>
+    /// </example>
     Custom = 12,
     /// <summary>A payment or entitlement requirement prevented the operation.</summary>
-    PaymentRequired,
+    PaymentRequired = 13,
     /// <summary>The requested representation is not acceptable.</summary>
-    NotAcceptable,
+    NotAcceptable = 14,
     /// <summary>The client took too long to send the request.</summary>
-    RequestTimeout,
+    RequestTimeout = 15,
     /// <summary>The requested resource was deliberately removed.</summary>
-    Gone,
+    Gone = 16,
     /// <summary>A supplied request precondition was not met.</summary>
-    PreconditionFailed,
+    PreconditionFailed = 17,
     /// <summary>The request content exceeded the accepted limit.</summary>
-    ContentTooLarge,
+    ContentTooLarge = 18,
     /// <summary>The request media type is not supported.</summary>
-    UnsupportedMediaType,
+    UnsupportedMediaType = 19,
     /// <summary>The request was valid but could not be processed semantically.</summary>
-    UnprocessableContent,
+    UnprocessableContent = 20,
     /// <summary>The target resource is locked.</summary>
-    Locked,
+    Locked = 21,
     /// <summary>The request requires a precondition.</summary>
-    PreconditionRequired,
+    PreconditionRequired = 22,
     /// <summary>An upstream gateway returned an unusable response.</summary>
-    BadGateway,
+    BadGateway = 23,
     /// <summary>The requested operation is not implemented.</summary>
-    NotImplemented
+    NotImplemented = 24,
 }

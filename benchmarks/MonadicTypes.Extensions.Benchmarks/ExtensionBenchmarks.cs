@@ -1,3 +1,4 @@
+using System.Diagnostics.CodeAnalysis;
 using System.Runtime.CompilerServices;
 using BenchmarkDotNet.Attributes;
 using BenchmarkDotNet.Jobs;
@@ -11,6 +12,7 @@ namespace Benchmarks;
 [SimpleJob(RuntimeMoniker.NativeAot10_0, launchCount: 1, warmupCount: 3, iterationCount: 10)]
 [IterationTime(250)]
 [MemoryDiagnoser]
+[SuppressMessage("Maintainability", "CA1515:Consider making public types internal", Justification = "BenchmarkDotNet discovers and generates code only for public benchmark types and the public types their benchmark methods return.")]
 public class ExtensionBenchmarks
 {
     private IReadOnlyList<int> _source = null!;
@@ -29,6 +31,7 @@ public class ExtensionBenchmarks
     private Option<NonReflexiveValue> _none;
     private Result<NonReflexiveValue, BenchmarkError> _failedWithInactiveValue;
     private ValueAction<int, Accumulate> _statefulAction;
+    [SuppressMessage("Major Code Smell", "S1450:Private fields only used as local variables in methods should become local variables", Justification = "Setup creates the accumulator once so the measured stateful action reuses it instead of allocating per invocation.")]
     private Accumulator _accumulator = null!;
 
     /// <summary>Creates inputs and delegates outside measured operations.</summary>
@@ -192,6 +195,7 @@ public class ExtensionBenchmarks
 
         public override bool Equals(object? obj) => false;
 
+        [SuppressMessage("Minor Code Smell", "S3877:Exceptions should not be thrown from unexpected methods", Justification = "The value proves the measured path never hashes an inactive payload; a hash call is the failure being guarded against.")]
         public override int GetHashCode() => throw new InvalidOperationException();
     }
 
@@ -202,5 +206,7 @@ public class ExtensionBenchmarks
 
     /// <summary>Compact benchmark-only error.</summary>
     /// <param name="Code">Stable error code.</param>
+    [SuppressMessage("Design", "CA1034:Nested types should not be visible", Justification = "BenchmarkDotNet requires public benchmark methods, and their results carry this type, so it must be public; nesting keeps each benchmark family self-contained in one executable.")]
+    [SuppressMessage("Maintainability", "CA1515:Consider making public types internal", Justification = "BenchmarkDotNet discovers and generates code only for public benchmark types and the public types their benchmark methods return.")]
     public readonly record struct BenchmarkError(int Code);
 }

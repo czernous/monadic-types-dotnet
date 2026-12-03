@@ -2,7 +2,7 @@ using MonadicTypes;
 
 namespace MonadicTypes.PackageSmoke;
 
-public static partial class PackageOperations
+internal static partial class PackageOperations
 {
     [GenerateValueFunction]
     public static Result<long, Error> Widen(int value) => Result<long, Error>.Ok(value + 1L);

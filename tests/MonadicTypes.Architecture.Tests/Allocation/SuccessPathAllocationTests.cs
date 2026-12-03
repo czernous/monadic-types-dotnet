@@ -1,3 +1,4 @@
+using System.Diagnostics.CodeAnalysis;
 using System.Runtime.CompilerServices;
 using MonadicTypes.Async;
 using MonadicTypes.Effects;
@@ -6,7 +7,7 @@ using MonadicTypes.Linq;
 namespace MonadicTypes.Architecture.Tests.Allocation;
 
 /// <summary>
-/// The success and composition paths that <c>benchmarks/baseline.md</c> accepts at 0 B, each held to it by a
+/// The success and composition paths that <c language="text">benchmarks/baseline.md</c> accepts at 0 B, each held to it by a
 /// test. A path added to the baseline at 0 B gets a test here in the same change.
 /// </summary>
 public sealed class SuccessPathAllocationTests
@@ -105,8 +106,15 @@ public sealed class SuccessPathAllocationTests
                 select first + second));
     }
 
-    // A completed ValueTask is the 0 B case; one that is still pending would hide a Task or state machine
-    // allocation behind a blocking read, so it fails here instead of being read.
+    /// <summary>
+    /// A completed ValueTask is the 0 B case; one that is still pending would hide a Task or state machine
+    /// allocation behind a blocking read, so it fails here instead of being read.
+    /// </summary>
+    /// <typeparam name="T">Result type of the task.</typeparam>
+    /// <param name="task">Task that must already have completed successfully.</param>
+    /// <returns>The task's result.</returns>
+    /// <exception cref="InvalidOperationException"><paramref name="task"/> has not completed successfully.</exception>
+    [SuppressMessage("Bug", "S5034:ValueTask should be consumed correctly", Justification = "The result is read only after IsCompletedSuccessfully; a pending task fails the test instead of being read, which is what this helper asserts.")]
     private static T Completed<T>(ValueTask<T> task) =>
         task.IsCompletedSuccessfully
             ? task.GetAwaiter().GetResult()

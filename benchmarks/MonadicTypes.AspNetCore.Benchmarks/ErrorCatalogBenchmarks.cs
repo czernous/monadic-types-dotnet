@@ -1,3 +1,4 @@
+using System.Diagnostics.CodeAnalysis;
 using BenchmarkDotNet.Attributes;
 using BenchmarkDotNet.Jobs;
 using MonadicTypes;
@@ -9,6 +10,7 @@ namespace Benchmarks;
 [SimpleJob(RuntimeMoniker.NativeAot10_0, launchCount: 1, warmupCount: 3, iterationCount: 10)]
 [IterationTime(250)]
 [MemoryDiagnoser]
+[SuppressMessage("Maintainability", "CA1515:Consider making public types internal", Justification = "BenchmarkDotNet discovers and generates code only for public benchmark types and the public types their benchmark methods return.")]
 public class ErrorCatalogBenchmarks
 {
     private ErrorCatalogEntry[] _entries = null!;
@@ -28,7 +30,7 @@ public class ErrorCatalogBenchmarks
             new ErrorCatalogEntry(
                 ErrorType.Unavailable,
                 "STORE_UNAVAILABLE",
-                "The item store is unavailable.")
+                "The item store is unavailable."),
         ];
         _metadata = new ErrorCatalogMetadata(_entries);
     }

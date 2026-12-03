@@ -2,7 +2,6 @@ using System.Diagnostics;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Http.HttpResults;
 using Microsoft.AspNetCore.Mvc;
-using MonadicTypes;
 
 namespace MonadicTypes.AspNetCore;
 
@@ -10,7 +9,11 @@ namespace MonadicTypes.AspNetCore;
 public static class ErrorProblemDetails
 {
     /// <summary>Creates problem details with an explicit HTTP error status and the existing visibility and trace policy.</summary>
-    /// <example><code>ProblemDetails problem = ErrorProblemDetails.Create(error, 422, httpContext);</code></example>
+    /// <example>
+    /// <code language="csharp">
+    /// ProblemDetails problem = ErrorProblemDetails.Create(error, 422, httpContext);
+    /// </code>
+    /// </example>
     /// <param name="error">The initialized error to convert.</param>
     /// <param name="statusCode">HTTP error status from 400 through 599, independent of the error's numeric category.</param>
     /// <param name="httpContext">Optional request context supplying a fallback trace identifier.</param>
@@ -25,37 +28,12 @@ public static class ErrorProblemDetails
         return CreateCore(error, traceId, statusCode);
     }
 
-    /// <summary>Creates a deterministic example with an explicit HTTP error status and no ambient trace data.</summary>
-    /// <example><code>ProblemDetails example = ErrorProblemDetails.CreateExample(error, 412);</code></example>
-    /// <param name="error">The initialized error to convert.</param>
-    /// <param name="statusCode">HTTP error status from 400 through 599.</param>
-    /// <returns>Problem details without a trace identifier.</returns>
-    public static ProblemDetails CreateExample(in Error error, int statusCode)
-    {
-        EnsureInitialized(error);
-        ValidateStatusCode(statusCode);
-        return CreateCore(error, traceId: null, statusCode);
-    }
-
-    /// <summary>Creates a typed problem result with an explicit HTTP error status.</summary>
-    /// <example><code>var response = ErrorProblemDetails.ToHttpResult(error, 413, httpContext);</code></example>
-    /// <param name="error">The initialized error to convert.</param>
-    /// <param name="statusCode">HTTP error status from 400 through 599.</param>
-    /// <param name="httpContext">Optional request context included in the problem payload.</param>
-    /// <returns>A typed problem result preserving the error's code and visibility policy.</returns>
-    public static ProblemHttpResult ToHttpResult(in Error error, int statusCode, HttpContext? httpContext = null) =>
-        TypedResults.Problem(Create(error, statusCode, httpContext));
-
-    internal static void ValidateStatusCode(int statusCode)
-    {
-        if (statusCode is < 400 or > 599)
-        {
-            throw new ArgumentOutOfRangeException(nameof(statusCode), statusCode, "Expected an HTTP error status from 400 through 599.");
-        }
-    }
-
     /// <summary>Creates problem details using the built-in category, visibility, and trace policy.</summary>
-    /// <example><code>ProblemDetails problem = ErrorProblemDetails.Create(error, httpContext);</code></example>
+    /// <example>
+    /// <code language="csharp">
+    /// ProblemDetails problem = ErrorProblemDetails.Create(error, httpContext);
+    /// </code>
+    /// </example>
     /// <param name="error">The initialized error to convert.</param>
     /// <param name="httpContext">An optional context supplying a fallback trace identifier.</param>
     /// <returns>A populated problem-details value.</returns>
@@ -67,16 +45,69 @@ public static class ErrorProblemDetails
         return CreateCore(error, traceId);
     }
 
+    /// <summary>Creates a deterministic example with an explicit HTTP error status and no ambient trace data.</summary>
+    /// <example>
+    /// <code language="csharp">
+    /// ProblemDetails example = ErrorProblemDetails.CreateExample(error, 412);
+    /// </code>
+    /// </example>
+    /// <param name="error">The initialized error to convert.</param>
+    /// <param name="statusCode">HTTP error status from 400 through 599.</param>
+    /// <returns>Problem details without a trace identifier.</returns>
+    public static ProblemDetails CreateExample(in Error error, int statusCode)
+    {
+        EnsureInitialized(error);
+        ValidateStatusCode(statusCode);
+        return CreateCore(error, traceId: null, statusCode);
+    }
+
     /// <summary>
     /// Creates deterministic problem details for documentation without request or activity data.
     /// </summary>
-    /// <example><code>ProblemDetails example = ErrorProblemDetails.CreateExample(error);</code></example>
+    /// <example>
+    /// <code language="csharp">
+    /// ProblemDetails example = ErrorProblemDetails.CreateExample(error);
+    /// </code>
+    /// </example>
     /// <param name="error">The initialized error to convert.</param>
     /// <returns>Problem details without a trace identifier.</returns>
     public static ProblemDetails CreateExample(in Error error)
     {
         EnsureInitialized(error);
         return CreateCore(error, traceId: null);
+    }
+
+    /// <summary>Creates a typed problem result with an explicit HTTP error status.</summary>
+    /// <example>
+    /// <code language="csharp">
+    /// var response = ErrorProblemDetails.ToHttpResult(error, 413, httpContext);
+    /// </code>
+    /// </example>
+    /// <param name="error">The initialized error to convert.</param>
+    /// <param name="statusCode">HTTP error status from 400 through 599.</param>
+    /// <param name="httpContext">Optional request context included in the problem payload.</param>
+    /// <returns>A typed problem result preserving the error's code and visibility policy.</returns>
+    public static ProblemHttpResult ToHttpResult(in Error error, int statusCode, HttpContext? httpContext = null) =>
+        TypedResults.Problem(Create(error, statusCode, httpContext));
+
+    /// <summary>Creates a strongly typed problem HTTP result for an error.</summary>
+    /// <example>
+    /// <code language="csharp">
+    /// ProblemHttpResult result = ErrorProblemDetails.ToHttpResult(error, httpContext);
+    /// </code>
+    /// </example>
+    /// <param name="error">The initialized error to convert.</param>
+    /// <param name="httpContext">An optional context supplying a fallback trace identifier.</param>
+    /// <returns>A strongly typed problem result.</returns>
+    public static ProblemHttpResult ToHttpResult(in Error error, HttpContext? httpContext = null) =>
+        TypedResults.Problem(Create(error, httpContext));
+
+    internal static void ValidateStatusCode(int statusCode)
+    {
+        if (statusCode is < 400 or > 599)
+        {
+            throw new ArgumentOutOfRangeException(nameof(statusCode), statusCode, "Expected an HTTP error status from 400 through 599.");
+        }
     }
 
     private static ProblemDetails CreateCore(in Error error, string? traceId, int? statusCode = null)
@@ -91,7 +122,7 @@ public static class ErrorProblemDetails
             Status = effectiveStatus,
             Title = title,
             Detail = error.IsMessagePublic ? error.Message : null,
-            Type = type
+            Type = type,
         };
 
         details.Extensions["code"] = error.Code;
@@ -103,18 +134,15 @@ public static class ErrorProblemDetails
         return details;
     }
 
-    /// <summary>Creates a strongly typed problem HTTP result for an error.</summary>
-    /// <example><code>ProblemHttpResult result = ErrorProblemDetails.ToHttpResult(error, httpContext);</code></example>
-    /// <param name="error">The initialized error to convert.</param>
-    /// <param name="httpContext">An optional context supplying a fallback trace identifier.</param>
-    /// <returns>A strongly typed problem result.</returns>
-    public static ProblemHttpResult ToHttpResult(in Error error, HttpContext? httpContext = null) =>
-        TypedResults.Problem(Create(error, httpContext));
-
     /// <summary>Gets the default HTTP status code for an error category.</summary>
-    /// <example><code>int status = ErrorProblemDetails.GetStatusCode(ErrorType.NotFound);</code></example>
+    /// <example>
+    /// <code language="csharp">
+    /// int status = ErrorProblemDetails.GetStatusCode(ErrorType.NotFound);
+    /// </code>
+    /// </example>
     /// <param name="type">The initialized error category.</param>
     /// <returns>The corresponding HTTP status code.</returns>
+    /// <exception cref="ArgumentOutOfRangeException"><paramref name="type"/> is <c language="csharp">Uninitialized</c> or not a defined category.</exception>
     public static int GetStatusCode(ErrorType type) => type switch
     {
         ErrorType.Validation => StatusCodes.Status400BadRequest,
@@ -139,11 +167,16 @@ public static class ErrorProblemDetails
         ErrorType.Unavailable => StatusCodes.Status503ServiceUnavailable,
         ErrorType.NotImplemented => StatusCodes.Status501NotImplemented,
         ErrorType.Failure or ErrorType.Unexpected or ErrorType.Custom => StatusCodes.Status500InternalServerError,
-        _ => throw new ArgumentOutOfRangeException(nameof(type), type, "Uninitialized error type.")
+        ErrorType.Uninitialized => throw new ArgumentOutOfRangeException(nameof(type), type, "Uninitialized error type."),
+        _ => throw new ArgumentOutOfRangeException(nameof(type), type, "Uninitialized error type."),
     };
 
     /// <summary>Gets the HTTP status for an initialized error, honoring valid HTTP numeric custom categories.</summary>
-    /// <example><code>int status = ErrorProblemDetails.GetStatusCode(error);</code></example>
+    /// <example>
+    /// <code language="csharp">
+    /// int status = ErrorProblemDetails.GetStatusCode(error);
+    /// </code>
+    /// </example>
     /// <param name="error">The initialized error to map.</param>
     /// <returns>The mapped status, or 500 for a non-HTTP custom category.</returns>
     public static int GetStatusCode(in Error error)
@@ -179,7 +212,8 @@ public static class ErrorProblemDetails
         ErrorType.Unavailable => "Service unavailable",
         ErrorType.NotImplemented => "Not Implemented",
         ErrorType.Failure or ErrorType.Unexpected or ErrorType.Custom => "An unexpected error occurred",
-        _ => throw new ArgumentOutOfRangeException(nameof(type), type, "Uninitialized error type.")
+        ErrorType.Uninitialized => throw new ArgumentOutOfRangeException(nameof(type), type, "Uninitialized error type."),
+        _ => throw new ArgumentOutOfRangeException(nameof(type), type, "Uninitialized error type."),
     };
 
     private static string GetTypeUri(ErrorType type) => type switch
@@ -206,13 +240,11 @@ public static class ErrorProblemDetails
         ErrorType.Unavailable => "urn:problem-type:unavailable",
         ErrorType.NotImplemented => "urn:problem-type:not-implemented",
         ErrorType.Failure or ErrorType.Unexpected or ErrorType.Custom => "urn:problem-type:unexpected",
-        _ => throw new ArgumentOutOfRangeException(nameof(type), type, "Uninitialized error type.")
+        ErrorType.Uninitialized => throw new ArgumentOutOfRangeException(nameof(type), type, "Uninitialized error type."),
+        _ => throw new ArgumentOutOfRangeException(nameof(type), type, "Uninitialized error type."),
     };
 
-    private static void EnsureInitialized(in Error error)
-    {
-        ArgumentNullException.ThrowIfNull(error);
-    }
+    private static void EnsureInitialized(in Error error) => ArgumentNullException.ThrowIfNull(error);
 
     private static bool IsCustomHttpStatus(in Error error) =>
         error.Type is ErrorType.Custom && error.NumericType is >= 400 and <= 599;

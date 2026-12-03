@@ -65,7 +65,7 @@ internal static class DocumentationIdentity
         type = namespaceSeparator < 0 ? type : type[(namespaceSeparator + 1)..];
         type = RemoveGenericArity(type);
         name = RemoveGenericArity(name);
-        return name.IsEmpty ? type.ToString() : string.Concat(type, ".", name);
+        return name.IsEmpty ? type.ToString() : $"{type}.{name}";
     }
 
     private static string DisplayMemberName(ReadOnlySpan<char> value, string declaringType)
@@ -74,15 +74,15 @@ internal static class DocumentationIdentity
         ReadOnlySpan<char> name = genericArity < 0 ? value : value[..genericArity];
         string display = name switch
         {
-            "#ctor" => declaringType.AsSpan(0, declaringType.IndexOf('<') switch
+            "#ctor" => declaringType.AsSpan(0, declaringType.IndexOf('<', StringComparison.Ordinal) switch
             {
                 < 0 => declaringType.Length,
-                var index => index
+                var index => index,
             }).ToString(),
             "op_Implicit" => "implicit operator",
             "op_Explicit" => "explicit operator",
             "Item" => "this[]",
-            _ => name.ToString()
+            _ => name.ToString(),
         };
         if (genericArity < 0)
         {
@@ -140,7 +140,7 @@ internal static class DocumentationIdentity
         for (int index = 0; index < value.Length; index++)
         {
             char character = value[index];
-            if (character is >= 'A' and <= 'Z' or >= 'a' and <= 'z' or >= '0' and <= '9' or '_' or '.' or '+' or '`')
+            if (character is (>= 'A' and <= 'Z') or (>= 'a' and <= 'z') or (>= '0' and <= '9') or '_' or '.' or '+' or '`')
             {
                 identifierStart = identifierStart < 0 ? index : identifierStart;
                 continue;
@@ -153,7 +153,7 @@ internal static class DocumentationIdentity
                 '{' => '<',
                 '}' => '>',
                 '@' => '&',
-                _ => character
+                _ => character,
             });
         }
 

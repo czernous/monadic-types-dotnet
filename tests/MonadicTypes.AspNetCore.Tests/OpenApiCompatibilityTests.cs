@@ -1,6 +1,6 @@
+using System.Diagnostics.CodeAnalysis;
 using System.Text.Json;
 using Microsoft.AspNetCore.Builder;
-using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.TestHost;
@@ -15,23 +15,23 @@ public sealed class OpenApiCompatibilityTests
     public async Task ExplicitStatuses_KeepRuntimeAndCatalogExamplesAligned()
     {
         WebApplicationBuilder builder = WebApplication.CreateBuilder();
-        builder.WebHost.UseTestServer();
-        builder.Services.AddErrorCatalogOpenApi();
-        builder.Services.AddControllers().AddApplicationPart(typeof(OpenApiCompatibilityController).Assembly);
+        _ = builder.WebHost.UseTestServer();
+        _ = builder.Services.AddErrorCatalogOpenApi();
+        _ = builder.Services.AddControllers().AddApplicationPart(typeof(OpenApiCompatibilityController).Assembly);
         await using WebApplication app = builder.Build();
-        app.MapOpenApi();
-        app.MapGet("/explicit", static () => ErrorProblemDetails.ToHttpResult(
+        _ = app.MapOpenApi();
+        _ = app.MapGet("/explicit", static () => ErrorProblemDetails.ToHttpResult(
                 Error.Conflict("STALE", "Reload the resource."), 412))
             .ProducesErrorCatalog(
                 new(ErrorType.Conflict, "STALE", "Reload the resource.", 412),
                 new(ErrorType.Conflict, "PRECONDITION_REQUIRED", "Supply If-Match.", 428));
-        app.MapControllers();
+        _ = app.MapControllers();
         await app.StartAsync(TestContext.Current.CancellationToken);
 
         using HttpClient client = app.GetTestClient();
-        using HttpResponseMessage response = await client.GetAsync("/explicit", TestContext.Current.CancellationToken);
+        using HttpResponseMessage response = await client.GetAsync(new Uri("/explicit", UriKind.Relative), TestContext.Current.CancellationToken);
         using JsonDocument runtime = JsonDocument.Parse(await response.Content.ReadAsStringAsync(TestContext.Current.CancellationToken));
-        using JsonDocument document = JsonDocument.Parse(await client.GetStringAsync("/openapi/v1.json", TestContext.Current.CancellationToken));
+        using JsonDocument document = JsonDocument.Parse(await client.GetStringAsync(new Uri("/openapi/v1.json", UriKind.Relative), TestContext.Current.CancellationToken));
 
         Assert.Equal(412, (int)response.StatusCode);
         Assert.Equal("urn:problem-type:http-412", runtime.RootElement.GetProperty("type").GetString());
@@ -52,23 +52,24 @@ public sealed class OpenApiCompatibilityTests
     public async Task GeneratedDocumentIncludesMinimalAndControllerProblemResponses()
     {
         WebApplicationBuilder builder = WebApplication.CreateBuilder();
-        builder.WebHost.UseTestServer();
-        builder.Services.AddErrorCatalogOpenApi();
-        builder.Services
+        _ = builder.WebHost.UseTestServer();
+        _ = builder.Services.AddErrorCatalogOpenApi();
+        _ = builder.Services
             .AddControllers()
             .AddApplicationPart(typeof(OpenApiCompatibilityController).Assembly);
 
         await using WebApplication app = builder.Build();
         Assert.Null(app.Services.GetService<IProblemDetailsService>());
-        app.MapOpenApi();
-        app.MapGet("/minimal/{id:int}", (int id) => TypedResults.Ok(id))
+        _ = app.MapOpenApi();
+        _ = app.MapGet("/minimal/{id:int}", (int id) => TypedResults.Ok(id))
             .ProducesErrorCatalog(
                 new(ErrorType.NotFound, "ITEM_NOT_FOUND", "The item was not found."),
                 new(ErrorType.Conflict, "ITEM_CONFLICT", "The item conflicts with existing state."));
-        app.MapControllers();
+        _ = app.MapControllers();
         await app.StartAsync(TestContext.Current.CancellationToken);
 
-        string document = await app.GetTestClient().GetStringAsync("/openapi/v1.json", TestContext.Current.CancellationToken);
+        using HttpClient client = app.GetTestClient();
+        string document = await client.GetStringAsync(new Uri("/openapi/v1.json", UriKind.Relative), TestContext.Current.CancellationToken);
         using JsonDocument json = JsonDocument.Parse(document);
 
         AssertProblemResponse(json.RootElement, "/minimal/{id}", "404");
@@ -98,12 +99,12 @@ public sealed class OpenApiCompatibilityTests
     public async Task GeneratedDocumentRejectsDuplicateCodesAcrossStatuses()
     {
         WebApplicationBuilder builder = WebApplication.CreateBuilder();
-        builder.WebHost.UseTestServer();
-        builder.Services.AddErrorCatalogOpenApi();
+        _ = builder.WebHost.UseTestServer();
+        _ = builder.Services.AddErrorCatalogOpenApi();
 
         await using WebApplication app = builder.Build();
-        app.MapOpenApi();
-        app.MapGet("/duplicate", static () => TypedResults.Ok(1))
+        _ = app.MapOpenApi();
+        _ = app.MapGet("/duplicate", static () => TypedResults.Ok(1))
             .WithMetadata(
                 new ProducesErrorCatalogAttribute(
                     ErrorType.NotFound,
@@ -115,8 +116,9 @@ public sealed class OpenApiCompatibilityTests
                     "Conflict."));
         await app.StartAsync(TestContext.Current.CancellationToken);
 
+        using HttpClient client = app.GetTestClient();
         InvalidOperationException exception = await Assert.ThrowsAsync<InvalidOperationException>(() =>
-            app.GetTestClient().GetStringAsync("/openapi/v1.json", TestContext.Current.CancellationToken));
+            client.GetStringAsync(new Uri("/openapi/v1.json", UriKind.Relative), TestContext.Current.CancellationToken));
 
         Assert.Contains("duplicate code 'DUPLICATE'", exception.Message, StringComparison.Ordinal);
     }
@@ -156,7 +158,8 @@ public sealed class OpenApiCompatibilityTests
             .GetProperty("enum");
         JsonElement example = mediaType.GetProperty("examples").GetProperty(code);
 
-        Assert.Contains(codes.EnumerateArray(), value => string.Equals(
+        using JsonElement.ArrayEnumerator values = codes.EnumerateArray();
+        Assert.Contains(values, value => string.Equals(
             value.GetString(),
             code,
             StringComparison.Ordinal));
@@ -170,6 +173,7 @@ public sealed class OpenApiCompatibilityTests
 
 [ApiController]
 [Route("compatibility/controller")]
+[SuppressMessage("Maintainability", "CA1515:Consider making public types internal", Justification = "MVC discovers only public controllers, and the test needs this one in the generated document.")]
 public sealed class OpenApiCompatibilityController : ControllerBase
 {
     [HttpGet("explicit")]

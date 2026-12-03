@@ -1,7 +1,4 @@
 using System.Text.Json;
-using Microsoft.AspNetCore.Builder;
-using Microsoft.AspNetCore.Hosting;
-using Microsoft.Extensions.DependencyInjection;
 using MonadicTypes;
 using MonadicTypes.AspNetCore;
 using MonadicTypes.AspNetCore.OpenApi;
@@ -26,12 +23,7 @@ app.MapGet("/items/{id:int}", static (int id) => TypedResults.Ok(id))
 app.MapOpenApi();
 
 await app.StartAsync();
-string? address = null;
-foreach (string candidate in app.Urls)
-{
-    address = candidate;
-    break;
-}
+string? address = app.Urls.FirstOrDefault();
 
 if (address is null)
 {
@@ -40,7 +32,7 @@ if (address is null)
 
 using HttpClient client = new();
 using JsonDocument document = JsonDocument.Parse(
-    await client.GetStringAsync($"{address}/openapi/v1.json"));
+    await client.GetStringAsync(new Uri($"{address}/openapi/v1.json"), CancellationToken.None));
 JsonElement operation = document.RootElement
     .GetProperty("paths")
     .GetProperty("/items/{id}")
@@ -65,8 +57,8 @@ JsonElement requiredExample = operation.GetProperty("responses").GetProperty("42
     .GetProperty("content").GetProperty("application/problem+json")
     .GetProperty("examples").GetProperty("PRECONDITION_REQUIRED").GetProperty("value");
 
-return notFoundCodes[0].GetString() is "ITEM_NOT_FOUND"
+return string.Equals(notFoundCodes[0].GetString(), "ITEM_NOT_FOUND", StringComparison.Ordinal)
     && staleExample.GetProperty("status").GetInt32() is 412
-    && staleExample.GetProperty("type").GetString() is "urn:problem-type:http-412"
+    && string.Equals(staleExample.GetProperty("type").GetString(), "urn:problem-type:http-412", StringComparison.Ordinal)
     && requiredExample.GetProperty("status").GetInt32() is 428
     ? 0 : 1;
