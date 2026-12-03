@@ -34,28 +34,14 @@ public sealed class ShippingAssemblyTests
     /// a cold path (registration, document generation, an error path) and removing it would cost clarity for
     /// no measurable gain; a request or composition path never belongs here.
     /// </summary>
-    private static readonly HashSet<string> AllowedClosures = new(StringComparer.Ordinal)
-    {
-        // System.Text.Json source-generator output for the OpenAPI problem-details context, not authored code:
-        // its property-metadata initializer captures the options. Runs once per options instance while the
-        // document is built. Verified by emitting the generated sources (EmitCompilerGeneratedFiles).
-        "MonadicTypes.AspNetCore.OpenApi.ErrorCatalogJsonSerializerContext+<>c__DisplayClass3_0 captures [options]",
-    };
+    private static readonly HashSet<string> AllowedClosures = new(StringComparer.Ordinal);
 
     /// <summary>
     /// Reflection members allowed per assembly, each with the reason. The rule reads member references, which
     /// belong to an assembly rather than a call site, so an entry here also hides a hand-written call to the
     /// same member in the same assembly. Keep entries to generated code and re-verify them when they change.
     /// </summary>
-    private static readonly HashSet<string> AllowedReflection = new(StringComparer.Ordinal)
-    {
-        // System.Text.Json source-generator output: the AttributeProviderFactory and
-        // ConstructorAttributeProviderFactory lambdas resolve ProblemDetails members only when a caller asks
-        // for attribute providers. The generator emits them as NativeAOT-compatible; verified by emitting the
-        // generated sources (EmitCompilerGeneratedFiles).
-        "MonadicTypes.AspNetCore.OpenApi.dll System.Type.GetConstructor",
-        "MonadicTypes.AspNetCore.OpenApi.dll System.Type.GetProperty",
-    };
+    private static readonly HashSet<string> AllowedReflection = new(StringComparer.Ordinal);
 
     /// <summary>
     /// Synchronous reads of a task's result that cannot block, keyed
