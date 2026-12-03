@@ -308,7 +308,6 @@ public readonly record struct Option<T>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public Option<T> Tap(Action<T> action)
     {
-        ArgumentNullException.ThrowIfNull(action);
         if (HasValue)
         {
             action(_value!);
@@ -357,7 +356,6 @@ public readonly record struct Option<T>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public Option<T> Tap<TState>(TState state, Action<T, TState> action)
     {
-        ArgumentNullException.ThrowIfNull(action);
         if (HasValue)
         {
             action(_value!, state);

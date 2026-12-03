@@ -3978,7 +3978,7 @@ Converts validation issues to strongly typed validation problem results.
 
 | Member | Description |
 | --- | --- |
-| [`ToHttpResult`](#member-validationerrorproblemdetailstohttpresult) | Groups validation issues by path and preserves their machine-readable codes. |
+| [`ToHttpResult`](#member-validationerrorproblemdetailstohttpresult) | Groups validation issues by path and preserves their machine-readable codes. When any issue is a warning or information, the response also carries each issue's severity. |
 
 #### Member: `ValidationErrorProblemDetails.ToHttpResult`
 
@@ -3990,11 +3990,11 @@ ValidationProblem result = ValidationErrorProblemDetails.ToHttpResult(errors, ht
 
 | Overload | Description |
 | --- | --- |
-| [`ValidationProblem ToHttpResult(ValidationErrors validationErrors, HttpContext? httpContext)`](#overload-validationproblem-tohttpresultvalidationerrors-validationerrors-httpcontext-httpcontext-on-validationerrorproblemdetails) | Groups validation issues by path and preserves their machine-readable codes. |
+| [`ValidationProblem ToHttpResult(ValidationErrors validationErrors, HttpContext? httpContext)`](#overload-validationproblem-tohttpresultvalidationerrors-validationerrors-httpcontext-httpcontext-on-validationerrorproblemdetails) | Groups validation issues by path and preserves their machine-readable codes. When any issue is a warning or information, the response also carries each issue's severity. |
 
 ##### Overload: `ValidationProblem ToHttpResult(ValidationErrors validationErrors, HttpContext? httpContext)` on `ValidationErrorProblemDetails`
 
-Groups validation issues by path and preserves their machine-readable codes.
+Groups validation issues by path and preserves their machine-readable codes. When any issue is a warning or information, the response also carries each issue's severity.
 
 **Parameters**
 
@@ -5040,7 +5040,7 @@ ErrorActivityStatusPolicy policy = ErrorActivityStatusPolicy.Automatic;
 
 | Member | Description |
 | --- | --- |
-| [`Automatic`](#member-erroractivitystatuspolicyautomatic) | Marks categories that normally represent server failures as errors. |
+| [`Automatic`](#member-erroractivitystatuspolicyautomatic) | Marks categories that normally represent server failures as errors. A custom error is marked unless its numeric type is an HTTP client status (400-499), which the HTTP boundary answers as the caller's outcome. |
 | [`MarkError`](#member-erroractivitystatuspolicymarkerror) | Marks every recorded error category as an activity error. |
 | [`Preserve`](#member-erroractivitystatuspolicypreserve) | Records error tags and events without changing the activity status. |
 
@@ -5054,11 +5054,11 @@ ErrorActivityStatusPolicy policy = ErrorActivityStatusPolicy.Automatic;
 
 | Overload | Description |
 | --- | --- |
-| [`ErrorActivityStatusPolicy Automatic`](#overload-erroractivitystatuspolicy-automatic-on-erroractivitystatuspolicy) | Marks categories that normally represent server failures as errors. |
+| [`ErrorActivityStatusPolicy Automatic`](#overload-erroractivitystatuspolicy-automatic-on-erroractivitystatuspolicy) | Marks categories that normally represent server failures as errors. A custom error is marked unless its numeric type is an HTTP client status (400-499), which the HTTP boundary answers as the caller's outcome. |
 
 ##### Overload: `ErrorActivityStatusPolicy Automatic` on `ErrorActivityStatusPolicy`
 
-Marks categories that normally represent server failures as errors.
+Marks categories that normally represent server failures as errors. A custom error is marked unless its numeric type is an HTTP client status (400-499), which the HTTP boundary answers as the caller's outcome.
 
 #### Member: `ErrorActivityStatusPolicy.MarkError`
 

@@ -318,6 +318,29 @@ public class ErrorProblemDetailsTests
         Assert.Equal(["REQUIRED", "FORMAT"], codes["email"]);
     }
 
+    [Fact]
+    public void ValidationErrors_PublishSeveritiesWhenAnIssueIsNotAnError()
+    {
+        ValidationProblem problem = ValidationErrorProblemDetails.ToHttpResult(new ValidationErrors(
+            new ValidationIssue("email", "REQUIRED", "Email is required."),
+            new ValidationIssue("email", "UNUSUAL", "Email domain is unusual.", ValidationSeverity.Warning),
+            new ValidationIssue("name", "SHORT", "Name is short.", ValidationSeverity.Information)));
+
+        Dictionary<string, string[]> severities =
+            Assert.IsType<Dictionary<string, string[]>>(problem.ProblemDetails.Extensions["severities"]);
+        Assert.Equal(["error", "warning"], severities["email"]);
+        Assert.Equal(["information"], severities["name"]);
+    }
+
+    [Fact]
+    public void ValidationErrors_OmitSeveritiesWhenEveryIssueIsAnError()
+    {
+        ValidationProblem problem = ValidationErrorProblemDetails.ToHttpResult(new ValidationErrors(
+            new ValidationIssue("email", "REQUIRED", "Email is required.")));
+
+        Assert.False(problem.ProblemDetails.Extensions.ContainsKey("severities"));
+    }
+
     private readonly record struct DomainFailure(string Code);
 
     private readonly record struct ConvertibleDomainFailure(string Code) : IErrorConvertible<Error>

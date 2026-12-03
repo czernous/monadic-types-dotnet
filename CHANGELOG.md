@@ -7,6 +7,18 @@ Versioning as described in [the release policy](docs/releases.md).
 
 ### Fixed
 
+- `ErrorActivityStatusPolicy.Automatic` no longer marks a span as an error for a
+  custom error whose numeric type is an HTTP client status (400-499); the HTTP
+  boundary answers those as the caller's outcome. Every other custom value is
+  still marked.
+- `ValidationErrors` refuses a default `ValidationIssue`, from its constructors
+  and from a `Create` mapper, instead of failing later when the problem
+  response reads its missing path or code.
+- A validation problem now carries a `severities` member (per path, in order)
+  whenever an issue is a warning or information, so non-blocking issues are no
+  longer indistinguishable from errors. An all-error response is unchanged.
+- `Option.Tap` no longer null-checks its callback, matching every other
+  composition operator: `None.Tap(null)` returns `None`.
 - The value-function generator reports `MTGEN003` for a requested name that is a
   C# keyword, such as `[GenerateValueFunction("class")]`. It previously emitted
   generated source that did not compile.
