@@ -3,6 +3,7 @@ using System.Buffers.Binary;
 using System.Diagnostics;
 using System.Globalization;
 using System.IO.Compression;
+using System.Text;
 
 namespace MonadicTypes.Tooling;
 
@@ -149,6 +150,11 @@ internal static class Pack
             requiredResult = RequireEntry(archive, packageId, "NOTICE");
         }
 
+        if (requiredResult is 0)
+        {
+            requiredResult = VerifyDependencies(archive, packageId);
+        }
+
         return requiredResult is not 0
             ? requiredResult
             : packageId switch
@@ -158,6 +164,95 @@ internal static class Pack
                 "MonadicTypes.NET.AspNetCore.OpenApi" => VerifyOpenApi(archive, packageId),
                 _ => VerifyRuntimeAssembly(archive, packageId),
             };
+    }
+
+    /// <summary>
+    /// The package boundaries in <c language="text">AGENTS.md</c>, as the dependencies each package's nuspec may
+    /// name: a package that may depend on nothing. The compiled reference rule in the architecture suite checks
+    /// what an assembly loads; this checks what NuGet pulls into a consumer's graph, which a stray
+    /// <c language="text">PackageReference</c> changes without touching the compiled references.
+    /// </summary>
+    private static readonly string[] NoDependencies = [];
+    private static readonly string[] CoreOnly = ["MonadicTypes.NET"];
+    private static readonly string[] ErrorsAndCore = ["MonadicTypes.NET", "MonadicTypes.NET.Errors"];
+    private static readonly string[] OpenApiDependencies =
+    [
+        "MonadicTypes.NET",
+        "MonadicTypes.NET.Errors",
+        "MonadicTypes.NET.AspNetCore",
+        "Microsoft.AspNetCore.OpenApi",
+        "Microsoft.OpenApi",
+    ];
+
+    private static string[] AllowedDependencies(string packageId) => packageId switch
+    {
+        "MonadicTypes.NET" or "MonadicTypes.NET.Generators" or "MonadicTypes.NET.Analyzers" => NoDependencies,
+        "MonadicTypes.NET.Errors" or "MonadicTypes.NET.Async" or "MonadicTypes.NET.Collections"
+            or "MonadicTypes.NET.Linq" or "MonadicTypes.NET.Effects" or "MonadicTypes.NET.Testing" => CoreOnly,
+        "MonadicTypes.NET.Diagnostics" or "MonadicTypes.NET.AspNetCore" => ErrorsAndCore,
+        "MonadicTypes.NET.AspNetCore.OpenApi" => OpenApiDependencies,
+        _ => throw new ArgumentOutOfRangeException(nameof(packageId)),
+    };
+
+    private static int VerifyDependencies(ZipArchive archive, string packageId)
+    {
+        if (archive.GetEntry($"{packageId}.nuspec") is not { } entry)
+        {
+            return Fail($"{packageId} does not contain its Nuspec.");
+        }
+
+        using Stream stream = entry.Open();
+        using MemoryStream copy = new();
+        stream.CopyTo(copy);
+        return FindUnlistedDependency(copy.GetBuffer().AsSpan(0, checked((int)copy.Length)), packageId) is { } unlisted
+            ? Fail($"{packageId} depends on {unlisted}, which its package boundary does not allow.")
+            : 0;
+    }
+
+    /// <summary>
+    /// The first dependency, in any target-framework group of <paramref name="nuspec"/>, that the package
+    /// boundary of <paramref name="packageId"/> does not allow; <see langword="null"/> when every one is allowed.
+    /// </summary>
+    /// <param name="nuspec">The nuspec's UTF-8 bytes.</param>
+    /// <param name="packageId">The package whose boundary the dependencies are checked against.</param>
+    /// <returns>The first disallowed dependency id, or <see langword="null"/>.</returns>
+    internal static string? FindUnlistedDependency(ReadOnlySpan<byte> nuspec, string packageId)
+    {
+        string[] allowed = AllowedDependencies(packageId);
+        ReadOnlySpan<byte> marker = "<dependency"u8;
+        while (nuspec.IndexOf(marker) is >= 0 and var markerOffset)
+        {
+            nuspec = nuspec[(markerOffset + marker.Length)..];
+            int tagEnd = nuspec.IndexOf((byte)'>');
+            if (tagEnd < 0)
+            {
+                return "an unterminated dependency element";
+            }
+
+            // "<dependencies>" shares the marker and carries no id.
+            ReadOnlySpan<byte> id = ReadXmlAttribute(nuspec[..tagEnd], "id"u8);
+            if (!id.IsEmpty && !IsAllowed(allowed, id))
+            {
+                return Encoding.UTF8.GetString(id);
+            }
+
+            nuspec = nuspec[(tagEnd + 1)..];
+        }
+
+        return null;
+    }
+
+    private static bool IsAllowed(string[] allowed, ReadOnlySpan<byte> id)
+    {
+        foreach (string candidate in allowed)
+        {
+            if (Ascii.Equals(id, candidate))
+            {
+                return true;
+            }
+        }
+
+        return false;
     }
 
     private static int VerifyAnalyzerPackage(ZipArchive archive, string packageId, string assembly)
