@@ -18,7 +18,7 @@ lockfile sections of `docs/development.md`.
 - **Licence review for every new or updated package.** Read the licence the package declares in its nuspec,
   not from memory. The licence must permit commercial and AI-assisted use, and it is recorded in
   `docs/dependency-policy.md`.
-- **Vulnerability audit** runs on restore (`NuGetAuditMode=all`, level moderate). Never silence it.
+- **Vulnerability audit** runs on restore (`NuGetAuditMode=all`, level low). Never silence it.
 
 ## Lockfiles
 - Lockfiles are committed and portable. CI restores with `--locked-mode`; never regenerate locks inside

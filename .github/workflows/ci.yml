@@ -33,10 +33,10 @@ jobs:
       tooling: ${{ steps.affected.outputs.tooling }}
       tooling-projects: ${{ steps.affected.outputs.tooling-projects }}
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           fetch-depth: 0
-      - uses: actions/setup-dotnet@v6
+      - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
         with:
           global-json-file: global.json
       - name: Build the affected-project resolver from source
@@ -71,7 +71,7 @@ jobs:
     if: github.event_name != 'workflow_dispatch'
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           fetch-depth: 0
       - name: Test the guardrails
@@ -113,8 +113,8 @@ jobs:
             rid: win-x64
     runs-on: ${{ matrix.os }}
     steps:
-      - uses: actions/checkout@v7
-      - uses: actions/setup-dotnet@v6
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
         with:
           global-json-file: global.json
       - name: Compile NativeAOT tools from source
@@ -134,8 +134,8 @@ jobs:
       run:
         shell: bash
     steps:
-      - uses: actions/checkout@v7
-      - uses: actions/setup-dotnet@v6
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
         with:
           # global.json pins the SDK that builds every target framework. The .NET 10 SDK is
           # installed only for its shared runtimes, including ASP.NET Core, which run the
@@ -179,8 +179,8 @@ jobs:
       run:
         shell: bash
     steps:
-      - uses: actions/checkout@v7
-      - uses: actions/setup-dotnet@v6
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
         with:
           # global.json pins the SDK that builds every target framework. The .NET 10 SDK is
           # installed only for its shared runtimes, including ASP.NET Core, which run the
@@ -222,7 +222,15 @@ jobs:
   native-aot:
     name: NativeAOT (${{ matrix.rid }})
     needs: [changes, master-quality]
-    if: github.event_name != 'pull_request' && needs.changes.outputs.aot == 'true'
+    # The aot output is true when an AotSmoke project is in the affected closure, so a pull request that
+    # touches code those smokes compile is published under NativeAOT before it merges. On master the smokes
+    # still wait for the master build; on a pull request that job is skipped by design, so its result is
+    # checked only on the other events.
+    if: >-
+      !cancelled() &&
+      needs.changes.result == 'success' &&
+      needs.changes.outputs.aot == 'true' &&
+      (github.event_name == 'pull_request' || needs.master-quality.result == 'success')
     strategy:
       fail-fast: false
       matrix:
@@ -236,8 +244,8 @@ jobs:
       run:
         shell: bash
     steps:
-      - uses: actions/checkout@v7
-      - uses: actions/setup-dotnet@v6
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
         with:
           global-json-file: global.json
       - name: Restore audited NativeAOT toolchain
@@ -268,8 +276,8 @@ jobs:
       run:
         shell: bash
     steps:
-      - uses: actions/checkout@v7
-      - uses: actions/setup-dotnet@v6
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
         with:
           # global.json pins the SDK that builds every target framework. The .NET 10 SDK is
           # installed only for its shared runtimes, including ASP.NET Core, which run the
@@ -292,7 +300,7 @@ jobs:
         run: dotnet run --project eng/MonadicTypes.Docs.Tool/MonadicTypes.Docs.Tool.csproj -c Release --no-restore -- verify .
       - name: Consume packages under NativeAOT
         run: dotnet artifacts/tools/mt-test-packages/mt-test-packages.dll 0.1.0-ci.${{ github.run_number }} linux-x64
-      - uses: actions/upload-artifact@v7
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: packages-${{ github.sha }}
           path: |
@@ -309,8 +317,8 @@ jobs:
       run:
         shell: bash
     steps:
-      - uses: actions/checkout@v7
-      - uses: actions/setup-dotnet@v6
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
         with:
           # global.json pins the SDK that builds every target framework. The .NET 10 SDK is
           # installed only for its shared runtimes, including ASP.NET Core, which run the
@@ -337,14 +345,14 @@ jobs:
     if: github.event_name == 'pull_request'
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v7
-      - uses: actions/dependency-review-action@v5
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/dependency-review-action@bbc44d14a204704ccc493733616cd1e93a0321ec # v5.0.1
         with:
           config-file: ./.github/dependency-review-config.yml
 
   required:
     name: Pull request validation
-    needs: [changes, commit-hygiene, tooling, pull-request, packages, documentation, dependency-review]
+    needs: [changes, commit-hygiene, tooling, pull-request, native-aot, packages, documentation, dependency-review]
     if: always() && github.event_name == 'pull_request'
     runs-on: ubuntu-latest
     steps:
@@ -358,6 +366,7 @@ jobs:
             .["pull-request"].result == "success" and
             .["dependency-review"].result == "success" and
             (if .changes.outputs.tooling == "true" then .tooling.result == "success" else .tooling.result == "skipped" end) and
+            (if .changes.outputs.aot == "true" then .["native-aot"].result == "success" else .["native-aot"].result == "skipped" end) and
             (if .changes.outputs.packages == "true" then .packages.result == "success" else .packages.result == "skipped" end) and
             (if .changes.outputs.documentation == "true" and .changes.outputs.packages != "true" then .documentation.result == "success" else .documentation.result == "skipped" end)
           ' <<< "$JOBS"
