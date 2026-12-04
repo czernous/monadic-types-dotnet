@@ -14,12 +14,12 @@ namespace MonadicTypes.Architecture.Tests.Allocation;
 /// </remarks>
 internal static class ApiManifest
 {
-    private static readonly HashSet<string> CompilerPackages = new(StringComparer.Ordinal)
-    {
+    private static readonly string[] CompilerPackages =
+    [
         "MonadicTypes.Analyzers",
         "MonadicTypes.AspNetCore.OpenApi.Analyzers",
         "MonadicTypes.Generators",
-    };
+    ];
 
     public static IReadOnlyList<string> OperationIds(string manifestPath)
     {
@@ -29,7 +29,7 @@ internal static class ApiManifest
         using JsonElement.ArrayEnumerator packages = document.RootElement.GetProperty("packages").EnumerateArray();
         foreach (JsonElement package in packages)
         {
-            if (CompilerPackages.Contains(package.GetProperty("project").GetString()!))
+            if (CompilerPackages.Contains(package.GetProperty("project").GetString()!, StringComparer.Ordinal))
             {
                 continue;
             }

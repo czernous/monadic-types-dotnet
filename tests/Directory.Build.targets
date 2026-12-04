@@ -24,4 +24,9 @@
                       OutputItemType="Analyzer"
                       ReferenceOutputAssembly="false" />
   </ItemGroup>
+
+  <!-- Union tests need C# 15, which only net11.0 compiles (docs/adr/0016-union-cases-are-opt-in.md). -->
+  <ItemGroup Condition="'$(TargetFramework)' != 'net11.0'">
+    <Compile Remove="**/*.Union.cs" />
+  </ItemGroup>
 </Project>
