@@ -66,6 +66,31 @@ public readonly record struct ErrorCatalogEntry
     /// </example>
     public int? StatusCode => _statusCode == 0 ? null : _statusCode;
 
+    /// <summary>
+    /// Builds the error this entry documents, so a code, its category and its description are written once. The
+    /// description becomes the error's message and is public, since a catalog publishes it.
+    /// </summary>
+    /// <remarks>
+    /// A <see cref="ErrorType.Custom"/> entry becomes <see cref="Error.Custom"/> with its <see cref="StatusCode"/> as
+    /// the numeric type, so it needs one; without a status there is no number to give the error.
+    /// </remarks>
+    /// <example>
+    /// <code language="csharp">
+    /// return Result&lt;Order, Error&gt;.Fail(Catalog.OrderLocked.ToError());
+    /// </code>
+    /// </example>
+    /// <returns>An error with this entry's category, code and description.</returns>
+    /// <exception cref="InvalidOperationException">
+    /// The entry is <see cref="ErrorType.Custom"/> without a <see cref="StatusCode"/>, or is uninitialized.
+    /// </exception>
+    public Error ToError() => (Type, _statusCode) switch
+    {
+        _ when Code is null => throw new InvalidOperationException("The error catalog entry is uninitialized."),
+        (not ErrorType.Custom, _) => new Error(Type, Code, Description, isMessagePublic: true),
+        (_, not 0) => Error.Custom(_statusCode, Code, Description, isMessagePublic: true),
+        _ => throw new InvalidOperationException($"Custom catalog entry '{Code}' has no status code to become an error's numeric type."),
+    };
+
     /// <summary>Gets the application category used for the default HTTP mapping when no status override is supplied.</summary>
     /// <example>
     /// <code language="csharp">

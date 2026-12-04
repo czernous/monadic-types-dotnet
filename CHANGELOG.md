@@ -18,6 +18,12 @@ Versioning as described in [the release policy](docs/releases.md).
   and allocates nothing; `default(Option<T>)` is `None`. No existing member
   changes meaning, and nothing changes on .NET 10 or for code that does not
   import the namespace (docs/adr/0016-union-cases-are-opt-in.md).
+- An error and its catalog entry build each other: `error.ToCatalogEntry()`
+  (refusing a private message, which a catalog would publish; pass a description
+  instead) and `entry.ToError()`, so a code, its category and its description
+  are written once. `ErrorCatalogMetadata.Merge` combines catalogs that overlap,
+  keeping identical entries once and refusing two different entries for one
+  code.
 - Every delegate-taking operation has a caller-state overload, so a callback
   that needs an ambient value can stay `static` and allocate nothing: the whole
   of `MonadicTypes.Async` on every receiver, the `Effects` `Try*` family,

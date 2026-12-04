@@ -2205,6 +2205,6 @@ criteria, and published changes remain subject to human direction and review.
 
 [Complete API reference](docs/api-reference.md)
 
-445 documented public members
+450 documented public members
 
 <!-- END GENERATED API INDEX -->
