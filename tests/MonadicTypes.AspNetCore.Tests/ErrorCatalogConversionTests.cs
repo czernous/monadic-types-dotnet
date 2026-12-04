@@ -51,6 +51,23 @@ public sealed class ErrorCatalogConversionTests
     }
 
     [Fact]
+    public void AnEntryWhoseStatusOverridesItsCategoryIsRefused()
+    {
+        // A Conflict renders as 409; an entry that publishes 412 for the same code would become an error the
+        // caller receives as 409, the documented-versus-received mismatch a catalog exists to prevent.
+        InvalidOperationException refused = Assert.Throws<InvalidOperationException>(
+            static () => new ErrorCatalogEntry(ErrorType.Conflict, "STALE", "Reload the resource.", 412).ToError());
+
+        Assert.Contains("STALE", refused.Message, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void AnEntryWhoseStatusMatchesItsCategoryStillBecomesAnError() =>
+        Assert.Equal(
+            ErrorType.Conflict,
+            new ErrorCatalogEntry(ErrorType.Conflict, "STALE", "Reload the resource.", 409).ToError().Type);
+
+    [Fact]
     public void AnErrorRoundTripsThroughItsEntry()
     {
         Error original = Error.Conflict("ORDER_LOCKED", "The order is locked.", isMessagePublic: true);

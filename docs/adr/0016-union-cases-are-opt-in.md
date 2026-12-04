@@ -31,15 +31,27 @@ opt-in namespace on 2026-12-04.
 - `Result<T, E>` is a union of `Ok<T>` and `Fail<E>`; `Option<T>` of `Some<T>` and `None`. The protocol is on a
   nested `IUnionMembers` interface, implemented explicitly; no existing member changes meaning.
 - **`None` is a real case** and `default(Option<T>)` is it, so a switch that forgets it is reported. An
-  uninitialized `Result<T, E>` is the union's empty state, and a case switch over it throws, as every other
-  operation on it does.
+  uninitialized `Result<T, E>` is the union's empty state: a case switch over it throws
+  `SwitchExpressionException`, where the other operations on it throw `InvalidOperationException`.
 - The union surface exists **on `net11.0` only**, in `*.Union.cs` files and the `Cases` folder, which the
   `net10.0` build excludes. `LangVersion` is 15.0 for `net11.0` and stays 14.0 for `net10.0`.
 
 ## Consequences
 
-- Nothing changes for code that does not import `MonadicTypes.Cases`, on either framework. A guard in the
-  ASP.NET Core suite imports `MonadicTypes` beside `HttpResults` and names `Ok<T>`, so the root namespace can
+- **One source break on `net11.0`, for code that never imports `MonadicTypes.Cases`.** A union's type patterns
+  are checked against its cases, so matching a result or option against its own type - `r is Result<T, E> same`,
+  a `case Result<T, E> x:` arm, or a type pattern for an unrelated type - no longer compiles (CS8121); and
+  `default(Result<T, E>) is null` now compiles and is `true`, because the empty union holds no case. Property
+  patterns, positional patterns, `Deconstruct`, `is { }` and a boxed `object is Result<T, E>` behave exactly as
+  before. Found by the 2026-12-04 review and accepted rather than avoided, since the union is the point and the
+  affected patterns restate a type the compiler already knows; recorded under "Breaking" in the changelog
+  ([0015](0015-a-breaking-change-is-recorded-before-it-merges.md)) and pinned by a test that compiles each shape.
+  Nothing changes on `net10.0`.
+- **A case that is itself a payload converts as the payload.** The existing conversions from `T` and `E` win over
+  the union's case conversions, so `Result<Fail<string>, string> r = new Fail<string>("a")` is a *success* holding
+  that value, and `Option<None> o = new None()` is `Some`. Construct with the factories when the payload type is a
+  case type.
+- A guard in the ASP.NET Core suite imports `MonadicTypes` beside `HttpResults` and names `Ok<T>`, so the root namespace can
   never gain a colliding name without that suite failing to compile.
 - A file that imports both `MonadicTypes.Cases` and `HttpResults` still meets the ambiguity; an alias
   (`using HttpOk = Microsoft.AspNetCore.Http.HttpResults.Ok<int>;`) or a qualified name resolves it.

@@ -825,7 +825,9 @@ in their own namespace so that importing `MonadicTypes` never makes ASP.NET
 Core's `Ok<T>` ambiguous; a file that imports both `MonadicTypes.Cases` and
 `Microsoft.AspNetCore.Http.HttpResults` needs an alias for one of them. Nothing
 changes on .NET 10, and `Match`, `Switch` and the positional patterns keep
-working on both.
+working on both. On .NET 11 a type pattern over a result or option is checked
+against its cases, so `result is Result<T, E> same` no longer compiles; match
+on a property or a case instead.
 
 ### Combining Independent Results
 

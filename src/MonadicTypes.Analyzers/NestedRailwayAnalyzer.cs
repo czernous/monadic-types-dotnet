@@ -62,7 +62,8 @@ public sealed class NestedRailwayAnalyzer : DiagnosticAnalyzer
             || outer.TypeArguments.Length <= (isErrorMap ? 1 : 0)
             || outer.TypeArguments[isErrorMap ? 1 : 0] is not INamedTypeSymbol inner
             || !IsMonadicType(inner)
-            || !string.Equals(inner.Name, outer.Name, StringComparison.Ordinal))
+            || !string.Equals(inner.Name, outer.Name, StringComparison.Ordinal)
+            || !FlattensInto(outer, inner, isErrorMap))
         {
             // Only same-railway nesting is reported: Bind flattens a Result into a Result and an Option into an
             // Option, and BindError a Result in the error slot. Result<Option<T>, E> and Option<Result<T, E>> are
@@ -76,6 +77,26 @@ public sealed class NestedRailwayAnalyzer : DiagnosticAnalyzer
             methodName,
             inner.Name,
             replacement));
+    }
+
+    /// <summary>
+    /// Whether Bind (or BindError) could flatten <paramref name="inner"/> into <paramref name="outer"/>: a Result's
+    /// Bind keeps the error type and BindError keeps the value type, so the other argument must already match, or the
+    /// operator the diagnostic recommends would not compile. An Option has one argument and always matches.
+    /// </summary>
+    /// <param name="outer">The railway the projection returns into.</param>
+    /// <param name="inner">The railway the projection produces.</param>
+    /// <param name="isErrorMap">Whether the projection is a MapError, which BindError flattens.</param>
+    /// <returns><see langword="true"/> when the recommended operator would accept the projection.</returns>
+    private static bool FlattensInto(INamedTypeSymbol outer, INamedTypeSymbol inner, bool isErrorMap)
+    {
+        if (outer.Arity != 2)
+        {
+            return true;
+        }
+
+        int kept = isErrorMap ? 0 : 1;
+        return SymbolEqualityComparer.Default.Equals(outer.TypeArguments[kept], inner.TypeArguments[kept]);
     }
 
     /// <summary>The awaited type of a <c language="csharp">ValueTask&lt;T&gt;</c> or <c language="csharp">Task&lt;T&gt;</c>, or the type itself.</summary>
