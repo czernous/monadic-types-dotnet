@@ -3656,13 +3656,13 @@ return Result<Order, Error>.Fail(Catalog.OrderLocked.ToError());
 
 Builds the error this entry documents, so a code, its category and its description are written once. The description becomes the error's message and is public, since a catalog publishes it.
 
-A `Custom` entry becomes `Custom` with its `StatusCode` as the numeric type, so it needs one; without a status there is no number to give the error.
+A `Custom` entry becomes `Custom` with its `StatusCode` as the numeric type, so it needs one; without a status there is no number to give the error. Any other entry whose `StatusCode` differs from its category's own status is refused: the error would render with the category's status, and the caller would receive a different status from the one the catalog publishes.
 
 **Returns:** An error with this entry's category, code and description.
 
 **Throws**
 
-- `InvalidOperationException`: The entry is `Custom` without a `StatusCode`, or is uninitialized.
+- `InvalidOperationException`: The entry is `Custom` without a `StatusCode`, publishes a status its category does not render as, or is uninitialized.
 
 #### Member: `ErrorCatalogEntry.Type`
 

@@ -5,6 +5,15 @@ Versioning as described in [the release policy](docs/releases.md).
 
 ## Unreleased
 
+### Breaking
+
+- On .NET 11 only, because `Result<T, E>` and `Option<T>` are now C# unions,
+  a type pattern over one is checked against its cases: `r is Result<T, E> x`
+  (matching a value against its own type) no longer compiles (CS8121), and
+  `default(Result<T, E>) is null` compiles and is `true`. Property patterns,
+  positional patterns and `Deconstruct` are unchanged, and nothing changes on
+  .NET 10 (docs/adr/0016-union-cases-are-opt-in.md).
+
 ### Added
 
 - `Error.IsFault` says whether an error is a serving-side fault (`Failure`,
@@ -16,12 +25,15 @@ Versioning as described in [the release policy](docs/releases.md).
   `Ok<T>`/`Fail<E>` and `Some<T>`/`None`, in the opt-in namespace
   `MonadicTypes.Cases`. A `switch` over the cases is checked for exhaustiveness
   and allocates nothing; `default(Option<T>)` is `None`. No existing member
-  changes meaning, and nothing changes on .NET 10 or for code that does not
-  import the namespace (docs/adr/0016-union-cases-are-opt-in.md).
+  changes meaning, and nothing changes on .NET 10; on .NET 11 the one source
+  change is the self-type pattern described under Breaking
+  (docs/adr/0016-union-cases-are-opt-in.md).
 - An error and its catalog entry build each other: `error.ToCatalogEntry()`
   (refusing a private message, which a catalog would publish; pass a description
   instead) and `entry.ToError()`, so a code, its category and its description
-  are written once. `ErrorCatalogMetadata.Merge` combines catalogs that overlap,
+  are written once; an entry whose status override differs from its
+  category's own status is refused rather than turned into an error that
+  renders with a different status. `ErrorCatalogMetadata.Merge` combines catalogs that overlap,
   keeping identical entries once and refusing two different entries for one
   code.
 - Every delegate-taking operation has a caller-state overload, so a callback
@@ -36,8 +48,10 @@ Versioning as described in [the release policy](docs/releases.md).
 
 - MT0002 no longer reports a projection whose payload is the other railway -
   `Result<Option<T>, E>` or `Option<Result<T, E>>` - and so no longer
-  recommends a `Bind` that cannot flatten it; same-railway nesting is reported
-  as before (#25).
+  recommends a `Bind` that cannot flatten it, nor a `Result` nested in a
+  `Result` with a different error type (or, for `MapError`, a different value
+  type); nesting that `Bind` or `BindError` can flatten is reported as before
+  (#25).
 - `AddErrorCatalogOpenApi` describes the problem payload with hand-written JSON
   metadata instead of a source-generated context, whose output reflected over
   `ProblemDetails` (`Type.GetProperty`, `Type.GetConstructor`) and captured its

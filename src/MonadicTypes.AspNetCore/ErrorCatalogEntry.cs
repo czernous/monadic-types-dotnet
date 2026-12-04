@@ -72,7 +72,9 @@ public readonly record struct ErrorCatalogEntry
     /// </summary>
     /// <remarks>
     /// A <see cref="ErrorType.Custom"/> entry becomes <see cref="Error.Custom"/> with its <see cref="StatusCode"/> as
-    /// the numeric type, so it needs one; without a status there is no number to give the error.
+    /// the numeric type, so it needs one; without a status there is no number to give the error. Any other entry
+    /// whose <see cref="StatusCode"/> differs from its category's own status is refused: the error would render with
+    /// the category's status, and the caller would receive a different status from the one the catalog publishes.
     /// </remarks>
     /// <example>
     /// <code language="csharp">
@@ -81,12 +83,17 @@ public readonly record struct ErrorCatalogEntry
     /// </example>
     /// <returns>An error with this entry's category, code and description.</returns>
     /// <exception cref="InvalidOperationException">
-    /// The entry is <see cref="ErrorType.Custom"/> without a <see cref="StatusCode"/>, or is uninitialized.
+    /// The entry is <see cref="ErrorType.Custom"/> without a <see cref="StatusCode"/>, publishes a status its category
+    /// does not render as, or is uninitialized.
     /// </exception>
     public Error ToError() => (Type, _statusCode) switch
     {
         _ when Code is null => throw new InvalidOperationException("The error catalog entry is uninitialized."),
-        (not ErrorType.Custom, _) => new Error(Type, Code, Description, isMessagePublic: true),
+        (not ErrorType.Custom, 0) => new Error(Type, Code, Description, isMessagePublic: true),
+        (not ErrorType.Custom, var status) when status == ErrorProblemDetails.GetStatusCode(Type) =>
+            new Error(Type, Code, Description, isMessagePublic: true),
+        (not ErrorType.Custom, _) => throw new InvalidOperationException(
+            $"Catalog entry '{Code}' publishes status {_statusCode}, which a {Type} error does not render as; build it with Error.Custom instead."),
         (_, not 0) => Error.Custom(_statusCode, Code, Description, isMessagePublic: true),
         _ => throw new InvalidOperationException($"Custom catalog entry '{Code}' has no status code to become an error's numeric type."),
     };

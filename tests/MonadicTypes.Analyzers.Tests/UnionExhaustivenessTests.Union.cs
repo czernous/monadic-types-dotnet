@@ -30,6 +30,37 @@ public sealed class UnionExhaustivenessTests
         Assert.Empty(NotExhaustive("Option<int> o", "o switch { Some<int> s => s.Value, None => 0 }"));
     }
 
+    /// <summary>
+    /// The one source break the union declaration makes on .NET 11, pinned so it is a recorded decision rather than a
+    /// surprise (docs/adr/0016-union-cases-are-opt-in.md): a union's type patterns are checked against its cases, so
+    /// matching a result or option against its own type no longer compiles. Property and positional patterns are
+    /// untouched.
+    /// </summary>
+    /// <param name="parameter">The method's one parameter.</param>
+    /// <param name="expression">A pattern over it.</param>
+    /// <param name="refused">Whether the compiler now refuses it (CS8121).</param>
+    [Theory]
+    [InlineData("Result<int, string> r", "r is Result<int, string> same", true)]
+    [InlineData("Option<int> o", "o is Option<int> same", true)]
+    [InlineData("Result<int, string> r", "r is { IsSuccess: true }", false)]
+    [InlineData("Option<int> o", "o is { HasValue: true }", false)]
+    [InlineData("Result<int, string> r", "r is (true, 7, _)", false)]
+    public void ASelfTypePatternIsTheOneSourceBreak(string parameter, string expression, bool refused)
+    {
+        string source =
+            $"using MonadicTypes; static class Sample {{ static bool Check({parameter}) => {expression}; }}";
+        CSharpCompilation compilation = CSharpCompilation.Create(
+            "UnionSelfPattern",
+            [CSharpSyntaxTree.ParseText(source, new CSharpParseOptions(LanguageVersion.CSharp15), cancellationToken: TestContext.Current.CancellationToken)],
+            PlatformReferences,
+            new CSharpCompilationOptions(OutputKind.DynamicallyLinkedLibrary));
+
+        bool cs8121 = compilation.GetDiagnostics(TestContext.Current.CancellationToken)
+            .Any(static diagnostic => string.Equals(diagnostic.Id, "CS8121", StringComparison.Ordinal));
+
+        Assert.Equal(refused, cs8121);
+    }
+
     /// <summary>The CS8509 messages a one-expression method over <paramref name="parameter"/> produces.</summary>
     /// <param name="parameter">The method's one parameter, declared as in source.</param>
     /// <param name="expression">The method's body.</param>

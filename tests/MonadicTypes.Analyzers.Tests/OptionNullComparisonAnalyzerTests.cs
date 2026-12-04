@@ -120,8 +120,8 @@ static class Sample
 using MonadicTypes;
 static class Sample
 {
-    static Result<int, Result<string, string>> Check(Result<int, string> result) =>
-        result.MapError(static error => Result<string, string>.Ok(error));
+    static Result<int, Result<int, string>> Check(Result<int, string> result) =>
+        result.MapError(static error => Result<int, string>.Fail(error));
 }
 """, new NestedRailwayAnalyzer());
 
@@ -208,6 +208,8 @@ static class Sample
     [InlineData("pending.Result.MapAsync(static value => ValueTask.FromResult(Option<int>.Some(value)))")]
     [InlineData("ResultCombination.Map(result, result, static (left, right) => Option<int>.Some(left + right))")]
     [InlineData("result.Select(static value => Option<int>.Some(value))")]
+    [InlineData("result.Map(static value => Result<int, long>.Ok(value))")]
+    [InlineData("result.MapError(static error => Result<long, string>.Ok(error.Length))")]
     [SuppressMessage("Usage", "MA0136:Raw String contains an implicit end of line character", Justification = ".gitattributes checks every source file out with LF endings, so the test source and its expected positions are identical on every machine.")]
     public async Task LeavesACrossRailwayPayloadAlone(string expression)
     {
