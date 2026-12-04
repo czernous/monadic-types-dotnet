@@ -1,6 +1,6 @@
 # Standards pass: guardrails and audit fixes
 
-- Status: Draft, for owner approval
+- Status: Implemented (approved 2026-12-03, complete 2026-12-04; see the plan in `docs/plans/2026-12-03-standards-pass.md`)
 - Date: 2026-12-03
 - Base: `master` at `21a50b2`
 
