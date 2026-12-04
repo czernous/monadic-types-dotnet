@@ -30,20 +30,6 @@ public sealed class ShippingAssemblyTests
     ];
 
     /// <summary>
-    /// Capturing lambdas allowed in shipping code, each with the reason. Keep this empty unless a capture is on
-    /// a cold path (registration, document generation, an error path) and removing it would cost clarity for
-    /// no measurable gain; a request or composition path never belongs here.
-    /// </summary>
-    private static readonly HashSet<string> AllowedClosures = new(StringComparer.Ordinal);
-
-    /// <summary>
-    /// Reflection members allowed per assembly, each with the reason. The rule reads member references, which
-    /// belong to an assembly rather than a call site, so an entry here also hides a hand-written call to the
-    /// same member in the same assembly. Keep entries to generated code and re-verify them when they change.
-    /// </summary>
-    private static readonly HashSet<string> AllowedReflection = new(StringComparer.Ordinal);
-
-    /// <summary>
     /// Synchronous reads of a task's result that cannot block, keyed
     /// <c language="text">Assembly Caller -&gt; Target</c>, each with the reason. Shrink-only: an entry the scan
     /// no longer finds fails <see cref="RuntimePackagesNeverBlock"/>, so the list cannot go stale. A read belongs
@@ -115,8 +101,8 @@ public sealed class ShippingAssemblyTests
     [MemberData(nameof(RuntimeAssemblies))]
     public void RuntimePackagesAllocateNoClosures(string assemblyPath)
     {
-        string[] unexpected = [.. CompiledCodeScanner.FindHeapClosures(assemblyPath)
-            .Where(static finding => !AllowedClosures.Contains(finding))];
+        // No allowlist: shipping code, generated code included, captures nothing.
+        string[] unexpected = [.. CompiledCodeScanner.FindHeapClosures(assemblyPath)];
         Assert.True(
             unexpected.Length is 0,
             $"{Path.GetFileName(assemblyPath)} allocates closures. Pass state through a caller-state overload " +
@@ -127,9 +113,8 @@ public sealed class ShippingAssemblyTests
     [MemberData(nameof(RuntimeAssemblies))]
     public void RuntimePackagesCallNoReflectionMembers(string assemblyPath)
     {
-        string assembly = Path.GetFileName(assemblyPath);
-        string[] calls = [.. CompiledCodeScanner.FindReflectionCalls(assemblyPath)
-            .Where(call => !AllowedReflection.Contains($"{assembly} {call}"))];
+        // No allowlist: shipping code, generated code included, reflects over nothing.
+        string[] calls = [.. CompiledCodeScanner.FindReflectionCalls(assemblyPath)];
         Assert.True(
             calls.Length is 0,
             $"{Path.GetFileName(assemblyPath)} calls reflection members that defeat trimming and NativeAOT:" +
