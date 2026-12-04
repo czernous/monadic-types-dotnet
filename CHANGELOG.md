@@ -7,6 +7,11 @@ Versioning as described in [the release policy](docs/releases.md).
 
 ### Fixed
 
+- `AddErrorCatalogOpenApi` describes the problem payload with hand-written JSON
+  metadata instead of a source-generated context, whose output reflected over
+  `ProblemDetails` (`Type.GetProperty`, `Type.GetConstructor`) and captured its
+  options in a closure. The published OpenAPI document is unchanged.
+
 - `ErrorActivityStatusPolicy.Automatic` no longer marks a span as an error for a
   custom error whose numeric type is an HTTP client status (400-499); the HTTP
   boundary answers those as the caller's outcome. Every other custom value is
