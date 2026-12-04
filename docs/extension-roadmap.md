@@ -106,6 +106,12 @@ its NativeAOT code-size cost, and be smaller than an application-local solution.
   `ActivitySource` and `Meter` adapter remains independent from core errors;
   production audits must justify additional signals.
 - Applicative validation only after an accumulating production use case exists.
+- An exception-filter predicate on the Effects `Try*` family, deciding in the
+  `catch` filter which exceptions of a type become errors and which propagate
+  unwound. The family is already 20 overloads, and the `TException` overloads
+  cover filtering by type; a predicate would roughly double it. Revisit when a
+  consumer must leave some exceptions of one type unwound by a value test,
+  which a type filter cannot express.
 
 Deferred candidates are not part of the release commitment. They should remain
 outside the core package and may be rejected when application-local composition
