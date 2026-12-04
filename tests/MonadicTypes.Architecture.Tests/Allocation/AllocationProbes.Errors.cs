@@ -34,6 +34,8 @@ internal static partial class AllocationProbes
             static () => PerCall(0, static _ => Error.IO("The read failed."))),
         new("M:MonadicTypes.Error.IO(System.String,System.String,System.Boolean,System.Exception)",
             static () => PerCall(0, static _ => Error.IO("IO", "The read failed.", isMessagePublic: false, cause: null))),
+        new("P:MonadicTypes.Error.IsFault",
+            static () => PerCall(F.Err, static error => error.IsFault)),
         new("P:MonadicTypes.Error.IsMessagePublic",
             static () => PerCall(F.Err, static error => error.IsMessagePublic)),
         new("P:MonadicTypes.Error.Message",

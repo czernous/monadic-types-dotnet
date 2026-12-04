@@ -7157,6 +7157,7 @@ Error error = Error.NotFound("USER_NOT_FOUND", "The user does not exist.");
 | [`Forbidden`](#member-errorforbidden) | Creates an authorization-denied error. |
 | [`GetHashCode`](#member-errorgethashcode) | Hashes the same fields used by `Equals`. |
 | [`IO`](#member-errorio) | Creates a general input/output failure with the standard code. |
+| [`IsFault`](#member-errorisfault) | Gets whether this error is a fault on the serving side - something an operator should look at - rather than an outcome the caller caused or can correct. |
 | [`IsMessagePublic`](#member-errorismessagepublic) | Gets whether adapters may safely expose `Message` to clients. |
 | [`Message`](#member-errormessage) | Gets the diagnostic message. |
 | [`NotFound`](#member-errornotfound) | Creates a resource-not-found error. |
@@ -7469,6 +7470,24 @@ Creates an input/output failure with a caller-defined code, visibility, and opti
 - `cause`: Optional exception retained for telemetry and `ThrowCause`.
 
 **Returns:** The input/output failure.
+
+#### Member: `Error.IsFault`
+
+**Example**
+
+```csharp
+LogLevel level = error.IsFault ? LogLevel.Warning : LogLevel.Debug;
+```
+
+| Overload | Description |
+| --- | --- |
+| [`bool IsFault`](#overload-bool-isfault-on-error) | Gets whether this error is a fault on the serving side - something an operator should look at - rather than an outcome the caller caused or can correct. |
+
+##### Overload: `bool IsFault` on `Error`
+
+Gets whether this error is a fault on the serving side - something an operator should look at - rather than an outcome the caller caused or can correct.
+
+`Failure`, `Unexpected`, `Unavailable`, `Timeout`, `BadGateway` and `NotImplemented` are faults; every other built-in category is the caller's to resolve. A `Custom` error is a fault unless its `NumericType` is an HTTP client-error status (400-499). This is the classification the Diagnostics package's automatic span status uses.
 
 #### Member: `Error.IsMessagePublic`
 
