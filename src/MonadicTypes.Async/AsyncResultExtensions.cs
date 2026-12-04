@@ -8,8 +8,17 @@ namespace MonadicTypes.Async;
 /// and <see cref="ValueTask{TResult}"/> receivers. Every operator consumes its source once
 /// and converges on <see cref="ValueTask{TResult}"/> for continued composition.
 /// </summary>
+/// <example>
+/// <code language="csharp">
+/// Result&lt;Account, LoadError&gt; account = await FindUserAsync(userId).Map(static user =&gt; user.AccountId).BindAsync(LoadAccountAsync);
+/// </code>
+/// </example>
 public static class AsyncResultExtensions
 {
+    /// <summary>Composes asynchronous continuations over a completed result.</summary>
+    /// <typeparam name="T">Success value type.</typeparam>
+    /// <typeparam name="TError">Error type.</typeparam>
+    /// <param name="result">Result to compose.</param>
     extension<T, TError>(in Result<T, TError> result) where TError : notnull
     {
         /// <summary>Maps a successful value through an asynchronous callback.</summary>
@@ -26,6 +35,11 @@ public static class AsyncResultExtensions
             MapResultAsync(result, map);
 
         /// <summary>Maps a successful value through a generated ValueTask-returning callable.</summary>
+        /// <example>
+        /// <code language="csharp">
+        /// Result&lt;UserDto, LoadError&gt; mapped = await result.MapAsync(UserOperations.Functions.LoadDtoAsync);
+        /// </code>
+        /// </example>
         /// <typeparam name="TResult">Mapped success type.</typeparam>
         /// <typeparam name="TFunction">Generated callable adapter type.</typeparam>
         /// <param name="map">Allocation-free callable token invoked only for success.</param>
@@ -49,6 +63,11 @@ public static class AsyncResultExtensions
             MapResultTaskAsync(result, map);
 
         /// <summary>Maps a successful value through a generated Task-returning callable.</summary>
+        /// <example>
+        /// <code language="csharp">
+        /// Result&lt;UserDto, LoadError&gt; mapped = await result.MapTaskAsync(UserOperations.Functions.LoadDtoTaskAsync);
+        /// </code>
+        /// </example>
         /// <typeparam name="TResult">Mapped success type.</typeparam>
         /// <typeparam name="TFunction">Generated callable adapter type.</typeparam>
         /// <param name="map">Allocation-free callable token invoked only for success.</param>
@@ -72,6 +91,11 @@ public static class AsyncResultExtensions
             Func<T, ValueTask<Result<TResult, TError>>> bind) => BindResultAsync(result, bind);
 
         /// <summary>Binds a successful value through a generated ValueTask-returning callable.</summary>
+        /// <example>
+        /// <code language="csharp">
+        /// Result&lt;Account, LoadError&gt; account = await result.BindAsync(UserOperations.Functions.LoadAccountAsync);
+        /// </code>
+        /// </example>
         /// <typeparam name="TResult">Continuation success type.</typeparam>
         /// <typeparam name="TFunction">Generated callable adapter type.</typeparam>
         /// <param name="bind">Allocation-free callable token invoked only for success.</param>
@@ -95,6 +119,11 @@ public static class AsyncResultExtensions
             Func<T, Task<Result<TResult, TError>>> bind) => BindResultTaskAsync(result, bind);
 
         /// <summary>Binds a successful value through a generated Task-returning callable.</summary>
+        /// <example>
+        /// <code language="csharp">
+        /// Result&lt;Account, LoadError&gt; account = await result.BindTaskAsync(UserOperations.Functions.LoadAccountTaskAsync);
+        /// </code>
+        /// </example>
         /// <typeparam name="TResult">Continuation success type.</typeparam>
         /// <typeparam name="TFunction">Generated callable adapter type.</typeparam>
         /// <param name="bind">Allocation-free callable token invoked only for success.</param>
@@ -119,6 +148,11 @@ public static class AsyncResultExtensions
             where TNextError : notnull => BindErrorResultAsync(result, bind);
 
         /// <summary>Binds a failure through a generated ValueTask-returning callable.</summary>
+        /// <example>
+        /// <code language="csharp">
+        /// Result&lt;User, FinalError&gt; recovered = await result.BindErrorAsync(UserOperations.Functions.RetryAsync);
+        /// </code>
+        /// </example>
         /// <typeparam name="TNextError">Continuation error type.</typeparam>
         /// <typeparam name="TFunction">Generated callable adapter type.</typeparam>
         /// <param name="bind">Allocation-free callable token invoked only for failure.</param>
@@ -144,6 +178,11 @@ public static class AsyncResultExtensions
             where TNextError : notnull => BindErrorResultTaskAsync(result, bind);
 
         /// <summary>Binds a failure through a generated Task-returning callable.</summary>
+        /// <example>
+        /// <code language="csharp">
+        /// Result&lt;User, FinalError&gt; recovered = await result.BindErrorTaskAsync(UserOperations.Functions.RetryTaskAsync);
+        /// </code>
+        /// </example>
         /// <typeparam name="TNextError">Continuation error type.</typeparam>
         /// <typeparam name="TFunction">Generated callable adapter type.</typeparam>
         /// <param name="bind">Allocation-free callable token invoked only for failure.</param>
@@ -156,6 +195,10 @@ public static class AsyncResultExtensions
             BindErrorResultTaskAsync(result, bind);
     }
 
+    /// <summary>Composes continuations over a ValueTask-backed result.</summary>
+    /// <typeparam name="T">Success value type.</typeparam>
+    /// <typeparam name="TError">Error type.</typeparam>
+    /// <param name="source">Completed or pending result to compose.</param>
     extension<T, TError>(in ValueTask<Result<T, TError>> source) where TError : notnull
     {
         /// <summary>Maps a completed or pending result through a synchronous callback.</summary>
@@ -197,6 +240,11 @@ public static class AsyncResultExtensions
             where TNextError : notnull => BindErrorSource(source, bind);
 
         /// <summary>Maps a completed or pending result through an asynchronous callback.</summary>
+        /// <example>
+        /// <code language="csharp">
+        /// Result&lt;UserDto, LoadError&gt; mapped = await pending.MapAsync(LoadDtoAsync);
+        /// </code>
+        /// </example>
         /// <typeparam name="TResult">Mapped success type.</typeparam>
         /// <param name="map">Callback invoked only for success.</param>
         /// <returns>A single-consumption awaitable containing the mapped result.</returns>
@@ -204,6 +252,11 @@ public static class AsyncResultExtensions
             MapSourceAsync(source, map);
 
         /// <summary>Maps a completed or pending result through a generated ValueTask-returning callable.</summary>
+        /// <example>
+        /// <code language="csharp">
+        /// Result&lt;UserDto, LoadError&gt; mapped = await pending.MapAsync(UserOperations.Functions.LoadDtoAsync);
+        /// </code>
+        /// </example>
         /// <typeparam name="TResult">Mapped success type.</typeparam>
         /// <typeparam name="TFunction">Generated callable adapter type.</typeparam>
         /// <param name="map">Allocation-free callable token invoked only for success.</param>
@@ -214,6 +267,11 @@ public static class AsyncResultExtensions
             MapSourceAsync(source, map);
 
         /// <summary>Maps a completed or pending result through a Task-returning callback.</summary>
+        /// <example>
+        /// <code language="csharp">
+        /// Result&lt;UserDto, LoadError&gt; mapped = await pending.MapTaskAsync(LoadDtoTaskAsync);
+        /// </code>
+        /// </example>
         /// <typeparam name="TResult">Mapped success type.</typeparam>
         /// <param name="map">Callback invoked only for success.</param>
         /// <returns>A single-consumption awaitable containing the mapped result.</returns>
@@ -221,6 +279,11 @@ public static class AsyncResultExtensions
             MapSourceTaskAsync(source, map);
 
         /// <summary>Maps a completed or pending result through a generated Task-returning callable.</summary>
+        /// <example>
+        /// <code language="csharp">
+        /// Result&lt;UserDto, LoadError&gt; mapped = await pending.MapTaskAsync(UserOperations.Functions.LoadDtoTaskAsync);
+        /// </code>
+        /// </example>
         /// <typeparam name="TResult">Mapped success type.</typeparam>
         /// <typeparam name="TFunction">Generated callable adapter type.</typeparam>
         /// <param name="map">Allocation-free callable token invoked only for success.</param>
@@ -231,6 +294,11 @@ public static class AsyncResultExtensions
             MapSourceTaskAsync(source, map);
 
         /// <summary>Binds a completed or pending result through an asynchronous continuation.</summary>
+        /// <example>
+        /// <code language="csharp">
+        /// Result&lt;Account, LoadError&gt; account = await pending.BindAsync(LoadAccountAsync);
+        /// </code>
+        /// </example>
         /// <typeparam name="TResult">Continuation success type.</typeparam>
         /// <param name="bind">Continuation invoked only for success.</param>
         /// <returns>A single-consumption awaitable containing the continuation result.</returns>
@@ -238,6 +306,11 @@ public static class AsyncResultExtensions
             Func<T, ValueTask<Result<TResult, TError>>> bind) => BindSourceAsync(source, bind);
 
         /// <summary>Binds a completed or pending result through a generated ValueTask-returning callable.</summary>
+        /// <example>
+        /// <code language="csharp">
+        /// Result&lt;Account, LoadError&gt; account = await pending.BindAsync(UserOperations.Functions.LoadAccountAsync);
+        /// </code>
+        /// </example>
         /// <typeparam name="TResult">Continuation success type.</typeparam>
         /// <typeparam name="TFunction">Generated callable adapter type.</typeparam>
         /// <param name="bind">Allocation-free callable token invoked only for success.</param>
@@ -248,6 +321,11 @@ public static class AsyncResultExtensions
             BindSourceAsync(source, bind);
 
         /// <summary>Binds a completed or pending result through a Task-returning continuation.</summary>
+        /// <example>
+        /// <code language="csharp">
+        /// Result&lt;Account, LoadError&gt; account = await pending.BindTaskAsync(LoadAccountTaskAsync);
+        /// </code>
+        /// </example>
         /// <typeparam name="TResult">Continuation success type.</typeparam>
         /// <param name="bind">Continuation invoked only for success.</param>
         /// <returns>A single-consumption awaitable containing the continuation result.</returns>
@@ -255,6 +333,11 @@ public static class AsyncResultExtensions
             Func<T, Task<Result<TResult, TError>>> bind) => BindSourceTaskAsync(source, bind);
 
         /// <summary>Binds a completed or pending result through a generated Task-returning callable.</summary>
+        /// <example>
+        /// <code language="csharp">
+        /// Result&lt;Account, LoadError&gt; account = await pending.BindTaskAsync(UserOperations.Functions.LoadAccountTaskAsync);
+        /// </code>
+        /// </example>
         /// <typeparam name="TResult">Continuation success type.</typeparam>
         /// <typeparam name="TFunction">Generated callable adapter type.</typeparam>
         /// <param name="bind">Allocation-free callable token invoked only for success.</param>
@@ -265,6 +348,11 @@ public static class AsyncResultExtensions
             BindSourceTaskAsync(source, bind);
 
         /// <summary>Binds a completed or pending failure through an asynchronous continuation.</summary>
+        /// <example>
+        /// <code language="csharp">
+        /// Result&lt;User, FinalError&gt; recovered = await pending.BindErrorAsync(RetryAsync);
+        /// </code>
+        /// </example>
         /// <typeparam name="TNextError">Continuation error type.</typeparam>
         /// <param name="bind">Continuation invoked only for failure.</param>
         /// <returns>A single-consumption awaitable containing the resulting value.</returns>
@@ -273,6 +361,11 @@ public static class AsyncResultExtensions
             where TNextError : notnull => BindErrorSourceAsync(source, bind);
 
         /// <summary>Binds a completed or pending failure through a generated ValueTask-returning callable.</summary>
+        /// <example>
+        /// <code language="csharp">
+        /// Result&lt;User, FinalError&gt; recovered = await pending.BindErrorAsync(UserOperations.Functions.RetryAsync);
+        /// </code>
+        /// </example>
         /// <typeparam name="TNextError">Continuation error type.</typeparam>
         /// <typeparam name="TFunction">Generated callable adapter type.</typeparam>
         /// <param name="bind">Allocation-free callable token invoked only for failure.</param>
@@ -284,6 +377,11 @@ public static class AsyncResultExtensions
             BindErrorSourceAsync(source, bind);
 
         /// <summary>Binds a completed or pending failure through a Task-returning continuation.</summary>
+        /// <example>
+        /// <code language="csharp">
+        /// Result&lt;User, FinalError&gt; recovered = await pending.BindErrorTaskAsync(RetryTaskAsync);
+        /// </code>
+        /// </example>
         /// <typeparam name="TNextError">Continuation error type.</typeparam>
         /// <param name="bind">Continuation invoked only for failure.</param>
         /// <returns>A single-consumption awaitable containing the resulting value.</returns>
@@ -292,6 +390,11 @@ public static class AsyncResultExtensions
             where TNextError : notnull => BindErrorSourceTaskAsync(source, bind);
 
         /// <summary>Binds a completed or pending failure through a generated Task-returning callable.</summary>
+        /// <example>
+        /// <code language="csharp">
+        /// Result&lt;User, FinalError&gt; recovered = await pending.BindErrorTaskAsync(UserOperations.Functions.RetryTaskAsync);
+        /// </code>
+        /// </example>
         /// <typeparam name="TNextError">Continuation error type.</typeparam>
         /// <typeparam name="TFunction">Generated callable adapter type.</typeparam>
         /// <param name="bind">Allocation-free callable token invoked only for failure.</param>
@@ -303,9 +406,18 @@ public static class AsyncResultExtensions
             BindErrorSourceTaskAsync(source, bind);
     }
 
+    /// <summary>Composes continuations over a Task-backed result.</summary>
+    /// <typeparam name="T">Success value type.</typeparam>
+    /// <typeparam name="TError">Error type.</typeparam>
+    /// <param name="source">Task-backed result to compose.</param>
     extension<T, TError>(Task<Result<T, TError>> source) where TError : notnull
     {
         /// <summary>Maps a Task-backed result through a synchronous callback.</summary>
+        /// <example>
+        /// <code language="csharp">
+        /// Result&lt;int, LoadError&gt; id = await pendingTask.Map(static user =&gt; user.Id);
+        /// </code>
+        /// </example>
         /// <typeparam name="TResult">Mapped success type.</typeparam>
         /// <param name="map">Callback invoked only for success.</param>
         /// <returns>A ValueTask-backed pipeline containing the mapped result.</returns>
@@ -313,6 +425,11 @@ public static class AsyncResultExtensions
             MapSource(new ValueTask<Result<T, TError>>(source), map);
 
         /// <summary>Binds a Task-backed result through a synchronous continuation.</summary>
+        /// <example>
+        /// <code language="csharp">
+        /// Result&lt;Account, LoadError&gt; account = await pendingTask.Bind(LoadAccount);
+        /// </code>
+        /// </example>
         /// <typeparam name="TResult">Continuation success type.</typeparam>
         /// <param name="bind">Continuation invoked only for success.</param>
         /// <returns>A ValueTask-backed pipeline containing the continuation result.</returns>
@@ -320,6 +437,11 @@ public static class AsyncResultExtensions
             BindSource(new ValueTask<Result<T, TError>>(source), bind);
 
         /// <summary>Binds a Task-backed failure through a synchronous continuation.</summary>
+        /// <example>
+        /// <code language="csharp">
+        /// Result&lt;User, FinalError&gt; recovered = await pendingTask.BindError(Retry);
+        /// </code>
+        /// </example>
         /// <typeparam name="TNextError">Continuation error type.</typeparam>
         /// <param name="bind">Continuation invoked only for failure.</param>
         /// <returns>A ValueTask-backed pipeline containing the resulting value.</returns>
@@ -329,6 +451,11 @@ public static class AsyncResultExtensions
             BindErrorSource(new ValueTask<Result<T, TError>>(source), bind);
 
         /// <summary>Maps a Task-backed result through an asynchronous callback.</summary>
+        /// <example>
+        /// <code language="csharp">
+        /// Result&lt;UserDto, LoadError&gt; mapped = await pendingTask.MapAsync(LoadDtoAsync);
+        /// </code>
+        /// </example>
         /// <typeparam name="TResult">Mapped success type.</typeparam>
         /// <param name="map">Callback invoked only for success.</param>
         /// <returns>A ValueTask-backed pipeline containing the mapped result.</returns>
@@ -336,6 +463,11 @@ public static class AsyncResultExtensions
             MapSourceAsync(new ValueTask<Result<T, TError>>(source), map);
 
         /// <summary>Maps a Task-backed result through a generated ValueTask-returning callable.</summary>
+        /// <example>
+        /// <code language="csharp">
+        /// Result&lt;UserDto, LoadError&gt; mapped = await pendingTask.MapAsync(UserOperations.Functions.LoadDtoAsync);
+        /// </code>
+        /// </example>
         /// <typeparam name="TResult">Mapped success type.</typeparam>
         /// <typeparam name="TFunction">Generated callable adapter type.</typeparam>
         /// <param name="map">Allocation-free callable token invoked only for success.</param>
@@ -346,6 +478,11 @@ public static class AsyncResultExtensions
             MapSourceAsync(new ValueTask<Result<T, TError>>(source), map);
 
         /// <summary>Maps a Task-backed result through a Task-returning callback.</summary>
+        /// <example>
+        /// <code language="csharp">
+        /// Result&lt;UserDto, LoadError&gt; mapped = await pendingTask.MapTaskAsync(LoadDtoTaskAsync);
+        /// </code>
+        /// </example>
         /// <typeparam name="TResult">Mapped success type.</typeparam>
         /// <param name="map">Callback invoked only for success.</param>
         /// <returns>A ValueTask-backed pipeline containing the mapped result.</returns>
@@ -353,6 +490,11 @@ public static class AsyncResultExtensions
             MapSourceTaskAsync(new ValueTask<Result<T, TError>>(source), map);
 
         /// <summary>Maps a Task-backed result through a generated Task-returning callable.</summary>
+        /// <example>
+        /// <code language="csharp">
+        /// Result&lt;UserDto, LoadError&gt; mapped = await pendingTask.MapTaskAsync(UserOperations.Functions.LoadDtoTaskAsync);
+        /// </code>
+        /// </example>
         /// <typeparam name="TResult">Mapped success type.</typeparam>
         /// <typeparam name="TFunction">Generated callable adapter type.</typeparam>
         /// <param name="map">Allocation-free callable token invoked only for success.</param>
@@ -363,6 +505,11 @@ public static class AsyncResultExtensions
             MapSourceTaskAsync(new ValueTask<Result<T, TError>>(source), map);
 
         /// <summary>Binds a Task-backed result through an asynchronous continuation.</summary>
+        /// <example>
+        /// <code language="csharp">
+        /// Result&lt;Account, LoadError&gt; account = await pendingTask.BindAsync(LoadAccountAsync);
+        /// </code>
+        /// </example>
         /// <typeparam name="TResult">Continuation success type.</typeparam>
         /// <param name="bind">Continuation invoked only for success.</param>
         /// <returns>A ValueTask-backed pipeline containing the continuation result.</returns>
@@ -371,6 +518,11 @@ public static class AsyncResultExtensions
             BindSourceAsync(new ValueTask<Result<T, TError>>(source), bind);
 
         /// <summary>Binds a Task-backed result through a generated ValueTask-returning callable.</summary>
+        /// <example>
+        /// <code language="csharp">
+        /// Result&lt;Account, LoadError&gt; account = await pendingTask.BindAsync(UserOperations.Functions.LoadAccountAsync);
+        /// </code>
+        /// </example>
         /// <typeparam name="TResult">Continuation success type.</typeparam>
         /// <typeparam name="TFunction">Generated callable adapter type.</typeparam>
         /// <param name="bind">Allocation-free callable token invoked only for success.</param>
@@ -381,6 +533,11 @@ public static class AsyncResultExtensions
             BindSourceAsync(new ValueTask<Result<T, TError>>(source), bind);
 
         /// <summary>Binds a Task-backed result through a Task-returning continuation.</summary>
+        /// <example>
+        /// <code language="csharp">
+        /// Result&lt;Account, LoadError&gt; account = await pendingTask.BindTaskAsync(LoadAccountTaskAsync);
+        /// </code>
+        /// </example>
         /// <typeparam name="TResult">Continuation success type.</typeparam>
         /// <param name="bind">Continuation invoked only for success.</param>
         /// <returns>A ValueTask-backed pipeline containing the continuation result.</returns>
@@ -389,6 +546,11 @@ public static class AsyncResultExtensions
             BindSourceTaskAsync(new ValueTask<Result<T, TError>>(source), bind);
 
         /// <summary>Binds a Task-backed result through a generated Task-returning callable.</summary>
+        /// <example>
+        /// <code language="csharp">
+        /// Result&lt;Account, LoadError&gt; account = await pendingTask.BindTaskAsync(UserOperations.Functions.LoadAccountTaskAsync);
+        /// </code>
+        /// </example>
         /// <typeparam name="TResult">Continuation success type.</typeparam>
         /// <typeparam name="TFunction">Generated callable adapter type.</typeparam>
         /// <param name="bind">Allocation-free callable token invoked only for success.</param>
@@ -399,6 +561,11 @@ public static class AsyncResultExtensions
             BindSourceTaskAsync(new ValueTask<Result<T, TError>>(source), bind);
 
         /// <summary>Binds a Task-backed failure through an asynchronous continuation.</summary>
+        /// <example>
+        /// <code language="csharp">
+        /// Result&lt;User, FinalError&gt; recovered = await pendingTask.BindErrorAsync(RetryAsync);
+        /// </code>
+        /// </example>
         /// <typeparam name="TNextError">Continuation error type.</typeparam>
         /// <param name="bind">Continuation invoked only for failure.</param>
         /// <returns>A ValueTask-backed pipeline containing the resulting value.</returns>
@@ -408,6 +575,11 @@ public static class AsyncResultExtensions
             BindErrorSourceAsync(new ValueTask<Result<T, TError>>(source), bind);
 
         /// <summary>Binds a Task-backed failure through a generated ValueTask-returning callable.</summary>
+        /// <example>
+        /// <code language="csharp">
+        /// Result&lt;User, FinalError&gt; recovered = await pendingTask.BindErrorAsync(UserOperations.Functions.RetryAsync);
+        /// </code>
+        /// </example>
         /// <typeparam name="TNextError">Continuation error type.</typeparam>
         /// <typeparam name="TFunction">Generated callable adapter type.</typeparam>
         /// <param name="bind">Allocation-free callable token invoked only for failure.</param>
@@ -419,6 +591,11 @@ public static class AsyncResultExtensions
             BindErrorSourceAsync(new ValueTask<Result<T, TError>>(source), bind);
 
         /// <summary>Binds a Task-backed failure through a Task-returning continuation.</summary>
+        /// <example>
+        /// <code language="csharp">
+        /// Result&lt;User, FinalError&gt; recovered = await pendingTask.BindErrorTaskAsync(RetryTaskAsync);
+        /// </code>
+        /// </example>
         /// <typeparam name="TNextError">Continuation error type.</typeparam>
         /// <param name="bind">Continuation invoked only for failure.</param>
         /// <returns>A ValueTask-backed pipeline containing the resulting value.</returns>
@@ -428,6 +605,11 @@ public static class AsyncResultExtensions
             BindErrorSourceTaskAsync(new ValueTask<Result<T, TError>>(source), bind);
 
         /// <summary>Binds a Task-backed failure through a generated Task-returning callable.</summary>
+        /// <example>
+        /// <code language="csharp">
+        /// Result&lt;User, FinalError&gt; recovered = await pendingTask.BindErrorTaskAsync(UserOperations.Functions.RetryTaskAsync);
+        /// </code>
+        /// </example>
         /// <typeparam name="TNextError">Continuation error type.</typeparam>
         /// <typeparam name="TFunction">Generated callable adapter type.</typeparam>
         /// <param name="bind">Allocation-free callable token invoked only for failure.</param>

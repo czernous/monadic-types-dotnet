@@ -5,6 +5,11 @@ namespace MonadicTypes;
 public static partial class ResultCombination
 {
     /// <summary>Projects 2 independent success values with caller-owned state and returns the first failure.</summary>
+    /// <example>
+    /// <code language="csharp">
+    /// Result&lt;Receipt, CheckoutError&gt; receipt = ResultCombination.Map(customer, order, issuedOn, static (c, o, date) =&gt; new Receipt(c, o, date));
+    /// </code>
+    /// </example>
     /// <typeparam name="T1">Input 1 success type.</typeparam>
     /// <typeparam name="T2">Input 2 success type.</typeparam>
     /// <typeparam name="TState">Caller state type.</typeparam>
@@ -41,6 +46,11 @@ public static partial class ResultCombination
     }
 
     /// <summary>Projects 3 independent success values with caller-owned state and returns the first failure.</summary>
+    /// <example>
+    /// <code language="csharp">
+    /// Result&lt;Receipt, CheckoutError&gt; receipt = ResultCombination.Map(customer, order, address, issuedOn, static (c, o, a, date) =&gt; new Receipt(c, o, a, date));
+    /// </code>
+    /// </example>
     /// <typeparam name="T1">Input 1 success type.</typeparam>
     /// <typeparam name="T2">Input 2 success type.</typeparam>
     /// <typeparam name="T3">Input 3 success type.</typeparam>
@@ -87,6 +97,11 @@ public static partial class ResultCombination
     }
 
     /// <summary>Projects 4 independent success values with caller-owned state and returns the first failure.</summary>
+    /// <example>
+    /// <code language="csharp">
+    /// Result&lt;Receipt, CheckoutError&gt; receipt = ResultCombination.Map(customer, order, address, payment, issuedOn, static (c, o, a, p, date) =&gt; new Receipt(c, o, a, p, date));
+    /// </code>
+    /// </example>
     /// <typeparam name="T1">Input 1 success type.</typeparam>
     /// <typeparam name="T2">Input 2 success type.</typeparam>
     /// <typeparam name="T3">Input 3 success type.</typeparam>
@@ -143,6 +158,11 @@ public static partial class ResultCombination
     }
 
     /// <summary>Projects 5 independent success values with caller-owned state and returns the first failure.</summary>
+    /// <example>
+    /// <code language="csharp">
+    /// Result&lt;Receipt, CheckoutError&gt; receipt = ResultCombination.Map(customer, order, address, payment, discount, issuedOn, static (c, o, a, p, d, date) =&gt; new Receipt(c, o, a, p, d, date));
+    /// </code>
+    /// </example>
     /// <typeparam name="T1">Input 1 success type.</typeparam>
     /// <typeparam name="T2">Input 2 success type.</typeparam>
     /// <typeparam name="T3">Input 3 success type.</typeparam>
@@ -209,6 +229,11 @@ public static partial class ResultCombination
     }
 
     /// <summary>Projects 6 independent success values with caller-owned state and returns the first failure.</summary>
+    /// <example>
+    /// <code language="csharp">
+    /// Result&lt;Receipt, CheckoutError&gt; receipt = ResultCombination.Map(customer, order, address, payment, discount, warehouse, issuedOn, static (c, o, a, p, d, w, date) =&gt; new Receipt(c, o, a, p, d, w, date));
+    /// </code>
+    /// </example>
     /// <typeparam name="T1">Input 1 success type.</typeparam>
     /// <typeparam name="T2">Input 2 success type.</typeparam>
     /// <typeparam name="T3">Input 3 success type.</typeparam>
@@ -285,6 +310,11 @@ public static partial class ResultCombination
     }
 
     /// <summary>Binds 2 independent success values with caller-owned state and returns the first failure.</summary>
+    /// <example>
+    /// <code language="csharp">
+    /// Result&lt;Receipt, CheckoutError&gt; receipt = ResultCombination.Bind(customer, order, issuedOn, static (c, o, date) =&gt; Receipt.Create(c, o, date));
+    /// </code>
+    /// </example>
     /// <typeparam name="T1">Input 1 success type.</typeparam>
     /// <typeparam name="T2">Input 2 success type.</typeparam>
     /// <typeparam name="TState">Caller state type.</typeparam>
@@ -321,6 +351,11 @@ public static partial class ResultCombination
     }
 
     /// <summary>Binds 3 independent success values with caller-owned state and returns the first failure.</summary>
+    /// <example>
+    /// <code language="csharp">
+    /// Result&lt;Receipt, CheckoutError&gt; receipt = ResultCombination.Bind(customer, order, address, issuedOn, static (c, o, a, date) =&gt; Receipt.Create(c, o, a, date));
+    /// </code>
+    /// </example>
     /// <typeparam name="T1">Input 1 success type.</typeparam>
     /// <typeparam name="T2">Input 2 success type.</typeparam>
     /// <typeparam name="T3">Input 3 success type.</typeparam>
@@ -367,6 +402,11 @@ public static partial class ResultCombination
     }
 
     /// <summary>Binds 4 independent success values with caller-owned state and returns the first failure.</summary>
+    /// <example>
+    /// <code language="csharp">
+    /// Result&lt;Receipt, CheckoutError&gt; receipt = ResultCombination.Bind(customer, order, address, payment, issuedOn, static (c, o, a, p, date) =&gt; Receipt.Create(c, o, a, p, date));
+    /// </code>
+    /// </example>
     /// <typeparam name="T1">Input 1 success type.</typeparam>
     /// <typeparam name="T2">Input 2 success type.</typeparam>
     /// <typeparam name="T3">Input 3 success type.</typeparam>
@@ -423,6 +463,11 @@ public static partial class ResultCombination
     }
 
     /// <summary>Binds 5 independent success values with caller-owned state and returns the first failure.</summary>
+    /// <example>
+    /// <code language="csharp">
+    /// Result&lt;Receipt, CheckoutError&gt; receipt = ResultCombination.Bind(customer, order, address, payment, discount, issuedOn, static (c, o, a, p, d, date) =&gt; Receipt.Create(c, o, a, p, d, date));
+    /// </code>
+    /// </example>
     /// <typeparam name="T1">Input 1 success type.</typeparam>
     /// <typeparam name="T2">Input 2 success type.</typeparam>
     /// <typeparam name="T3">Input 3 success type.</typeparam>
@@ -489,6 +534,11 @@ public static partial class ResultCombination
     }
 
     /// <summary>Binds 6 independent success values with caller-owned state and returns the first failure.</summary>
+    /// <example>
+    /// <code language="csharp">
+    /// Result&lt;Receipt, CheckoutError&gt; receipt = ResultCombination.Bind(customer, order, address, payment, discount, warehouse, issuedOn, static (c, o, a, p, d, w, date) =&gt; Receipt.Create(c, o, a, p, d, w, date));
+    /// </code>
+    /// </example>
     /// <typeparam name="T1">Input 1 success type.</typeparam>
     /// <typeparam name="T2">Input 2 success type.</typeparam>
     /// <typeparam name="T3">Input 3 success type.</typeparam>

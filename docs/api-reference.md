@@ -24,6 +24,12 @@ Generated from public PE metadata and compiler XML documentation.
 
 Defines a value-type side-effect callback that avoids delegate allocation and dispatch.
 
+**Example**
+
+```csharp
+Result<Order, Error> logged = order.TapError(new ValueAction<Error, LogFailure>(default));
+```
+
 | Member | Description |
 | --- | --- |
 | [`Invoke`](#member-ivalueactiontinvoke) | Performs the action for `value`. |
@@ -54,6 +60,12 @@ Performs the action for `value`.
 ### Type: `IValueFunction<TIn, TOut>`
 
 Defines an allocation-free callable value that can be constrained and inlined by the runtime. Implementations should normally be readonly structs.
+
+**Example**
+
+```csharp
+Result<int, Error> id = user.Map(new ValueFunction<User, int, GetId>(default));
+```
 
 | Member | Description |
 | --- | --- |
@@ -88,6 +100,12 @@ Transforms `value` into an output value.
 
 Creates options from nullable application-boundary values.
 
+**Example**
+
+```csharp
+Option<DateOnly> shippedOn = Option.FromNullable(order.ShippedOn);
+```
+
 | Member | Description |
 | --- | --- |
 | [`FromNullable`](#member-optionfromnullable) | Converts a nullable value type to Some, or null to None. |
@@ -97,7 +115,7 @@ Creates options from nullable application-boundary values.
 **Example**
 
 ```csharp
-Option<User> user = Option.FromNullable(nullableUser);
+Option<int> quantity = Option.FromNullable(request.Quantity);
 ```
 
 | Overload | Description |
@@ -195,6 +213,8 @@ Composes a present value with another optional operation and propagates `None`.
 
 - `bind`: Continuation invoked only for `Some`.
 
+**Returns:** The continuation's option for a present value; otherwise None.
+
 ##### Overload: `Option<TR> Bind<TR, TFunction>(ValueFunction<T, Option<TR>, TFunction> bind)` on `Option<T>`
 
 Composes through a generated callable wrapper and propagates `None`.
@@ -207,6 +227,8 @@ Composes through a generated callable wrapper and propagates `None`.
 **Parameters**
 
 - `bind`: Allocation-free callable continuation invoked only for `Some`.
+
+**Returns:** The callable's option for a present value; otherwise None.
 
 ##### Overload: `Option<TR> Bind<TState, TR>(TState state, Func<T, TState, Option<TR>> bind)` on `Option<T>`
 
@@ -222,6 +244,8 @@ Composes while passing caller-owned state to a non-capturing continuation.
 - `state`: State passed unchanged to `bind`.
 - `bind`: Continuation invoked only for `Some`.
 
+**Returns:** The continuation's option for a present value; otherwise None.
+
 ##### Overload: `Option<TR> Bind<TR, TFunction>(TFunction bind)` on `Option<T>`
 
 Composes through an allocation-free callable and propagates `None`.
@@ -234,6 +258,8 @@ Composes through an allocation-free callable and propagates `None`.
 **Parameters**
 
 - `bind`: Allocation-free callable continuation invoked only for `Some`.
+
+**Returns:** The callable's option for a present value; otherwise None.
 
 #### Member: `Option<T>.Deconstruct`
 
@@ -276,6 +302,8 @@ Compares presence and, only when present, the contained value.
 
 - `other`: Value to compare with this instance.
 
+**Returns:** `true` when both are None, or both are Some with equal values.
+
 #### Member: `Option<T>.Filter`
 
 **Example**
@@ -297,6 +325,8 @@ Retains a present value only when `predicate` returns true.
 
 - `predicate`: Predicate invoked only for a present value.
 
+**Returns:** This option when present and accepted; otherwise None.
+
 ##### Overload: `Option<T> Filter<TState>(TState state, Func<T, TState, bool> predicate)` on `Option<T>`
 
 Filters a present value while passing caller-owned state to the predicate.
@@ -309,6 +339,8 @@ Filters a present value while passing caller-owned state to the predicate.
 
 - `state`: State passed unchanged to `predicate`.
 - `predicate`: Predicate invoked only for a present value.
+
+**Returns:** This option when present and accepted; otherwise None.
 
 #### Member: `Option<T>.GetHashCode`
 
@@ -325,6 +357,8 @@ int hash = option.GetHashCode();
 ##### Overload: `int GetHashCode()` on `Option<T>`
 
 Hashes presence and, only when present, the contained value.
+
+**Returns:** Zero for None; otherwise a hash of the contained value.
 
 #### Member: `Option<T>.HasValue`
 
@@ -403,6 +437,8 @@ The projection must return a non-null value. For nullable members, use Bind with
 
 - `map`: Function invoked only for `Some`.
 
+**Returns:** Some containing the projection for a present value; otherwise None.
+
 **Throws**
 
 - `ArgumentNullException`: A present value's projection returns null, including an empty nullable value type.
@@ -419,6 +455,8 @@ Maps a present value through a generated callable wrapper and propagates `None`.
 **Parameters**
 
 - `map`: Allocation-free callable invoked only for `Some`.
+
+**Returns:** Some containing the callable's output for a present value; otherwise None.
 
 **Throws**
 
@@ -438,6 +476,8 @@ Maps a present value while passing caller-owned state to a non-capturing functio
 - `state`: State passed unchanged to `map`.
 - `map`: Function invoked only for `Some`.
 
+**Returns:** Some containing the projection for a present value; otherwise None.
+
 **Throws**
 
 - `ArgumentNullException`: A present value's projection returns null.
@@ -454,6 +494,8 @@ Maps a present value through an allocation-free callable and propagates `None`.
 **Parameters**
 
 - `map`: Allocation-free callable invoked only for `Some`.
+
+**Returns:** Some containing the callable's output for a present value; otherwise None.
 
 **Throws**
 
@@ -767,6 +809,8 @@ Returns the present value or an eagerly supplied fallback.
 
 - `fallback`: Value returned for `None`.
 
+**Returns:** The contained value, or `fallback` for None.
+
 #### Member: `Option<T>.ValueOrElse`
 
 **Example**
@@ -788,6 +832,8 @@ Returns the present value or lazily creates a fallback.
 
 - `fallback`: Function invoked only for `None`.
 
+**Returns:** The contained value, or the fallback's output for None.
+
 ##### Overload: `T ValueOrElse<TState>(TState state, Func<TState, T> fallback)` on `Option<T>`
 
 Returns the present value or lazily creates a fallback with caller-owned state.
@@ -800,6 +846,8 @@ Returns the present value or lazily creates a fallback with caller-owned state.
 
 - `state`: State passed unchanged to `fallback`.
 - `fallback`: Function invoked only for `None`.
+
+**Returns:** The contained value, or the fallback's output for None.
 
 #### Member: `Option<T>.Zip`
 
@@ -847,9 +895,17 @@ Converts a value to `Some`, or null to `None`.
 
 - `value`: Value to convert; null becomes `None`.
 
+**Returns:** Some for a non-null value; otherwise None.
+
 ### Type: `OptionNullableExtensions`
 
 Converts options to nullable application-boundary values.
+
+**Example**
+
+```csharp
+string? email = user.Email.ToNullable();
+```
 
 | Member | Description |
 | --- | --- |
@@ -873,6 +929,16 @@ User? value = user.ToNullable();
 
 Returns the contained reference, or null for None.
 
+**Type parameters**
+
+- `T`: Contained reference type.
+
+**Parameters**
+
+- `option`: Option to convert.
+
+**Returns:** The contained reference, or `null` for None.
+
 #### Member: `OptionNullableExtensions.ToNullableValue`
 
 **Example**
@@ -890,9 +956,25 @@ int? value = age.ToNullableValue();
 
 Returns the contained nullable value, or null for None.
 
+**Type parameters**
+
+- `T`: Contained value type.
+
+**Parameters**
+
+- `option`: Option to convert.
+
+**Returns:** The contained value, or `null` for None.
+
 ### Type: `Result`
 
 Factories for results whose success case carries no data.
+
+**Example**
+
+```csharp
+Result<Unit, SaveError> saved = receipt.IsStored ? Result.Ok<SaveError>() : Result.Fail(SaveError.WriteFailed);
+```
 
 | Member | Description |
 | --- | --- |
@@ -923,6 +1005,8 @@ Creates a failed unit result containing `error`.
 
 - `error`: Error to contain.
 
+**Returns:** A failed result containing `error`.
+
 #### Member: `Result.Ok`
 
 **Example**
@@ -942,6 +1026,8 @@ Creates a successful unit result.
 **Type parameters**
 
 - `E`: Failure type.
+
+**Returns:** A successful result carrying `Value`.
 
 ### Type: `Result<T, E>`
 
@@ -1045,6 +1131,8 @@ Composes a success with another same-shaped result and propagates failures.
 
 - `next`: Continuation invoked only for success.
 
+**Returns:** The continuation's result, or this failure unchanged.
+
 **Throws**
 
 - `InvalidOperationException`: The result is uninitialized.
@@ -1060,6 +1148,8 @@ Composes a success with another result and propagates failures.
 **Parameters**
 
 - `next`: Continuation invoked only for success.
+
+**Returns:** The continuation's result, or the original failure.
 
 **Throws**
 
@@ -1077,6 +1167,8 @@ Composes a success through an allocation-free same-shaped continuation.
 
 - `next`: Allocation-free callable continuation invoked only for success.
 
+**Returns:** The continuation's result, or this failure unchanged.
+
 **Throws**
 
 - `InvalidOperationException`: The result is uninitialized.
@@ -1093,6 +1185,8 @@ Composes a success through a generated callable wrapper and propagates failures.
 **Parameters**
 
 - `next`: Allocation-free callable continuation invoked only for success.
+
+**Returns:** The continuation's result, or the original failure.
 
 **Throws**
 
@@ -1112,6 +1206,8 @@ Composes a success and maps the continuation's error into this result's error ty
 - `next`: Continuation invoked only for success.
 - `mapNextError`: Maps the continuation's error into this result's error type.
 
+**Returns:** The continuation's result with its error mapped, or the original failure.
+
 **Throws**
 
 - `InvalidOperationException`: The result is uninitialized.
@@ -1130,6 +1226,8 @@ Composes a success with caller-owned state and propagates failures.
 - `state`: State passed unchanged to `next`.
 - `next`: Continuation invoked only for success.
 
+**Returns:** The continuation's result, or the original failure.
+
 **Throws**
 
 - `InvalidOperationException`: The result is uninitialized.
@@ -1146,6 +1244,8 @@ Composes a success through an allocation-free callable and propagates failures.
 **Parameters**
 
 - `next`: Allocation-free callable continuation invoked only for success.
+
+**Returns:** The continuation's result, or the original failure.
 
 **Throws**
 
@@ -1166,6 +1266,8 @@ Composes with caller-owned state and maps the continuation's error type.
 - `state`: State passed unchanged to `next`.
 - `next`: Continuation invoked only for success.
 - `mapNextError`: Maps the continuation's error into this result's error type.
+
+**Returns:** The continuation's result with its error mapped, or the original failure.
 
 **Throws**
 
@@ -1286,6 +1388,8 @@ Converts a success to failure when `predicate` is false.
 - `predicate`: Predicate invoked only for success.
 - `onFailure`: Factory for the error used when the predicate rejects the value.
 
+**Returns:** This result, or a failure from `onFailure` when the predicate rejects the value.
+
 **Throws**
 
 - `InvalidOperationException`: The result is uninitialized.
@@ -1303,6 +1407,8 @@ Validates a success while passing caller-owned state to both callbacks.
 - `state`: State passed unchanged to `predicate`.
 - `predicate`: Predicate invoked only for success.
 - `onFailure`: Factory for the error used when the predicate rejects the value.
+
+**Returns:** This result, or a failure from `onFailure` when the predicate rejects the value.
 
 **Throws**
 
@@ -1327,6 +1433,8 @@ Compares state and only the payload belonging to the active case.
 **Parameters**
 
 - `other`: Value to compare with this instance.
+
+**Returns:** True when both results are in the same case with equal payloads; otherwise false.
 
 #### Member: `Result<T, E>.Error`
 
@@ -1368,6 +1476,8 @@ Creates a failed result containing a non-null `error`.
 
 - `error`: Error to contain.
 
+**Returns:** A failed result containing `error`.
+
 **Throws**
 
 - `ArgumentNullException`: `error` is null.
@@ -1397,6 +1507,8 @@ Invokes a synchronous finalizer for either initialized case and returns this res
 - `state`: State passed unchanged to `action`.
 - `action`: Action invoked once for either case.
 
+**Returns:** This result, unchanged.
+
 #### Member: `Result<T, E>.FinallyAsync`
 
 **Example**
@@ -1422,6 +1534,8 @@ Invokes an asynchronous finalizer for either initialized case and returns this r
 - `state`: State passed unchanged to `action`.
 - `action`: Action invoked once for either case.
 
+**Returns:** An awaitable that completes with this result, unchanged.
+
 #### Member: `Result<T, E>.GetHashCode`
 
 **Example**
@@ -1437,6 +1551,8 @@ int hash = result.GetHashCode();
 ##### Overload: `int GetHashCode()` on `Result<T, E>`
 
 Hashes state and only the payload belonging to the active case.
+
+**Returns:** A hash code combining the active case and its payload.
 
 #### Member: `Result<T, E>.IsFailure`
 
@@ -1511,6 +1627,8 @@ Maps a successful value without changing its type and propagates failures unchan
 
 - `map`: Function invoked only for success.
 
+**Returns:** A result containing the mapped value, or this failure unchanged.
+
 **Throws**
 
 - `InvalidOperationException`: The result is uninitialized.
@@ -1526,6 +1644,8 @@ Maps a successful value to another type and propagates failures.
 **Parameters**
 
 - `map`: Function invoked only for success.
+
+**Returns:** A result containing the mapped value, or the original failure.
 
 **Throws**
 
@@ -1543,6 +1663,8 @@ Maps a successful value through an allocation-free callable and propagates failu
 
 - `map`: Allocation-free callable invoked only for success.
 
+**Returns:** A result containing the mapped value, or this failure unchanged.
+
 **Throws**
 
 - `InvalidOperationException`: The result is uninitialized.
@@ -1559,6 +1681,8 @@ Maps a successful value through a generated callable wrapper and propagates fail
 **Parameters**
 
 - `map`: Allocation-free callable invoked only for success.
+
+**Returns:** A result containing the mapped value, or the original failure.
 
 **Throws**
 
@@ -1578,6 +1702,8 @@ Maps a successful value with caller-owned state and propagates failures.
 - `state`: State passed unchanged to `map`.
 - `map`: Function invoked only for success.
 
+**Returns:** A result containing the mapped value, or the original failure.
+
 **Throws**
 
 - `InvalidOperationException`: The result is uninitialized.
@@ -1594,6 +1720,8 @@ Maps a successful value to another type through an allocation-free callable.
 **Parameters**
 
 - `map`: Allocation-free callable invoked only for success.
+
+**Returns:** A result containing the mapped value, or the original failure.
 
 **Throws**
 
@@ -1624,6 +1752,8 @@ Maps the active error to another non-null type and preserves successes.
 
 - `map`: Function invoked only for failure.
 
+**Returns:** A result containing the mapped error, or the original success.
+
 **Throws**
 
 - `InvalidOperationException`: The result is uninitialized.
@@ -1641,6 +1771,8 @@ Maps the active error with caller-owned state and preserves successes.
 
 - `state`: State passed unchanged to `map`.
 - `map`: Function invoked only for failure.
+
+**Returns:** A result containing the mapped error, or the original success.
 
 **Throws**
 
@@ -1672,6 +1804,8 @@ Folds the active case through exactly one branch function.
 
 - `ok`: Branch invoked only for success.
 - `error`: Branch invoked only for failure.
+
+**Returns:** The value returned by the branch for the active case.
 
 ##### Overload: `TR Match<TState, TR>(TState state, Func<T, TState, TR> ok, Func<E, TState, TR> error)` on `Result<T, E>`
 
@@ -1709,6 +1843,8 @@ Folds the active case through allocation-free callable values.
 - `ok`: Branch invoked only for success.
 - `error`: Branch invoked only for failure.
 
+**Returns:** The value returned by the callable for the active case.
+
 **Throws**
 
 - `InvalidOperationException`: The result is uninitialized.
@@ -1733,6 +1869,8 @@ Creates a successful result containing `value`.
 
 - `value`: Value to contain.
 
+**Returns:** A successful result containing `value`.
+
 #### Member: `Result<T, E>.Recover`
 
 **Example**
@@ -1753,6 +1891,8 @@ Recovers a failure through `recover` and preserves successes.
 **Parameters**
 
 - `recover`: Recovery invoked only for failure.
+
+**Returns:** This success, or the result returned by `recover`.
 
 **Throws**
 
@@ -1825,6 +1965,8 @@ Invokes `action` only for success and returns this result.
 
 - `action`: Action invoked only for success.
 
+**Returns:** This result, unchanged.
+
 ##### Overload: `Result<T, E> Tap<TAction>(ValueAction<T, TAction> action)` on `Result<T, E>`
 
 Invokes a generated callable action only for success and returns this result.
@@ -1836,6 +1978,8 @@ Invokes a generated callable action only for success and returns this result.
 **Parameters**
 
 - `action`: Action invoked only for success.
+
+**Returns:** This result, unchanged.
 
 ##### Overload: `Result<T, E> Tap<TAction>(TAction action)` on `Result<T, E>`
 
@@ -1849,6 +1993,8 @@ Invokes an allocation-free action only for success and returns this result.
 
 - `action`: Action invoked only for success.
 
+**Returns:** This result, unchanged.
+
 ##### Overload: `Result<T, E> Tap<TState>(TState state, Action<T, TState> action)` on `Result<T, E>`
 
 Invokes a success action with caller-owned state and returns this result.
@@ -1861,6 +2007,8 @@ Invokes a success action with caller-owned state and returns this result.
 
 - `state`: State passed unchanged to `action`.
 - `action`: Action invoked only for success.
+
+**Returns:** This result, unchanged.
 
 #### Member: `Result<T, E>.TapAsync`
 
@@ -1881,6 +2029,8 @@ Asynchronously invokes `action` only for success.
 **Parameters**
 
 - `action`: Action invoked only for success.
+
+**Returns:** An awaitable that completes with this result, unchanged.
 
 #### Member: `Result<T, E>.TapError`
 
@@ -1905,6 +2055,8 @@ Invokes `action` only for failure and returns this result.
 
 - `action`: Action invoked only for failure.
 
+**Returns:** This result, unchanged.
+
 ##### Overload: `Result<T, E> TapError<TAction>(ValueAction<E, TAction> action)` on `Result<T, E>`
 
 Invokes a generated callable action only for failure and returns this result.
@@ -1916,6 +2068,8 @@ Invokes a generated callable action only for failure and returns this result.
 **Parameters**
 
 - `action`: Action invoked only for failure.
+
+**Returns:** This result, unchanged.
 
 ##### Overload: `Result<T, E> TapError<TAction>(TAction action)` on `Result<T, E>`
 
@@ -1929,6 +2083,8 @@ Invokes an allocation-free action only for failure and returns this result.
 
 - `action`: Action invoked only for failure.
 
+**Returns:** This result, unchanged.
+
 ##### Overload: `Result<T, E> TapError<TState>(TState state, Action<E, TState> action)` on `Result<T, E>`
 
 Invokes a failure action with caller-owned state and returns this result.
@@ -1941,6 +2097,8 @@ Invokes a failure action with caller-owned state and returns this result.
 
 - `state`: State passed unchanged to `action`.
 - `action`: Action invoked only for failure.
+
+**Returns:** This result, unchanged.
 
 #### Member: `Result<T, E>.ToString`
 
@@ -1957,6 +2115,8 @@ logger.LogDebug("Lookup result: {Result}", result.ToString());
 ##### Overload: `string ToString()` on `Result<T, E>`
 
 Returns `Ok(value)`, `Fail(error)`, or `Uninitialized`.
+
+**Returns:** A diagnostic description of the active case.
 
 #### Member: `Result<T, E>.TryGetError`
 
@@ -1978,6 +2138,8 @@ Attempts to retrieve the failure error and rejects an uninitialized result.
 
 - `error`: Receives the failure error when this method returns true; otherwise the default value.
 
+**Returns:** True when this result is a failure; otherwise false.
+
 #### Member: `Result<T, E>.TryGetValue`
 
 **Example**
@@ -1997,6 +2159,8 @@ Attempts to retrieve the successful value and rejects an uninitialized result.
 **Parameters**
 
 - `value`: Receives the successful value when this method returns true; otherwise the default value.
+
+**Returns:** True when this result is a success; otherwise false.
 
 #### Member: `Result<T, E>.Value`
 
@@ -2111,6 +2275,8 @@ Converts a success value into a successful result.
 
 - `value`: Value to contain.
 
+**Returns:** A successful result containing `value`.
+
 ##### Overload: `implicit operator Result<T, E>(E error)` on `Result<T, E>`
 
 Converts an error into a failed result.
@@ -2119,9 +2285,17 @@ Converts an error into a failed result.
 
 - `error`: Error to contain.
 
+**Returns:** A failed result containing `error`.
+
 ### Type: `ResultCombination`
 
 Combines independent results using fail-fast semantics.
+
+**Example**
+
+```csharp
+Result<Receipt, CheckoutError> receipt = ResultCombination.Map(customer, order, static (c, o) => new Receipt(c, o));
+```
 
 | Member | Description |
 | --- | --- |
@@ -2189,6 +2363,8 @@ Binds three independent success values and returns the first failure.
 - `third`: Input 3 result.
 - `bind`: Continuation invoked only for success.
 
+**Returns:** The continuation's result or the first input failure in argument order.
+
 ##### Overload: `Result<TResult, TError> Bind<T1, T2, TState, TResult, TError>(in Result<T1, TError> first, in Result<T2, TError> second, TState state, Func<T1, T2, TState, Result<TResult, TError>> bind)` on `ResultCombination`
 
 Binds 2 independent success values with caller-owned state and returns the first failure.
@@ -2230,6 +2406,8 @@ Binds four independent success values and returns the first failure.
 - `third`: Input 3 result.
 - `fourth`: Input 4 result.
 - `bind`: Continuation invoked only for success.
+
+**Returns:** The continuation's result or the first input failure in argument order.
 
 ##### Overload: `Result<TResult, TError> Bind<T1, T2, T3, TState, TResult, TError>(in Result<T1, TError> first, in Result<T2, TError> second, in Result<T3, TError> third, TState state, Func<T1, T2, T3, TState, Result<TResult, TError>> bind)` on `ResultCombination`
 
@@ -2276,6 +2454,8 @@ Binds five independent success values and returns the first failure.
 - `fourth`: Input 4 result.
 - `fifth`: Input 5 result.
 - `bind`: Continuation invoked only for success.
+
+**Returns:** The continuation's result or the first input failure in argument order.
 
 ##### Overload: `Result<TResult, TError> Bind<T1, T2, T3, T4, TState, TResult, TError>(in Result<T1, TError> first, in Result<T2, TError> second, in Result<T3, TError> third, in Result<T4, TError> fourth, TState state, Func<T1, T2, T3, T4, TState, Result<TResult, TError>> bind)` on `ResultCombination`
 
@@ -2326,6 +2506,8 @@ Binds six independent success values and returns the first failure.
 - `fifth`: Input 5 result.
 - `sixth`: Input 6 result.
 - `bind`: Continuation invoked only for success.
+
+**Returns:** The continuation's result or the first input failure in argument order.
 
 ##### Overload: `Result<TResult, TError> Bind<T1, T2, T3, T4, T5, TState, TResult, TError>(in Result<T1, TError> first, in Result<T2, TError> second, in Result<T3, TError> third, in Result<T4, TError> fourth, in Result<T5, TError> fifth, TState state, Func<T1, T2, T3, T4, T5, TState, Result<TResult, TError>> bind)` on `ResultCombination`
 
@@ -2484,6 +2666,8 @@ Projects three independent success values and returns the first failure.
 - `third`: Input 3 result.
 - `map`: Function invoked only for success.
 
+**Returns:** The projected success or the first failure in argument order.
+
 ##### Overload: `Result<TResult, TError> Map<T1, T2, TState, TResult, TError>(in Result<T1, TError> first, in Result<T2, TError> second, TState state, Func<T1, T2, TState, TResult> map)` on `ResultCombination`
 
 Projects 2 independent success values with caller-owned state and returns the first failure.
@@ -2525,6 +2709,8 @@ Projects four independent success values and returns the first failure.
 - `third`: Input 3 result.
 - `fourth`: Input 4 result.
 - `map`: Function invoked only for success.
+
+**Returns:** The projected success or the first failure in argument order.
 
 ##### Overload: `Result<TResult, TError> Map<T1, T2, T3, TState, TResult, TError>(in Result<T1, TError> first, in Result<T2, TError> second, in Result<T3, TError> third, TState state, Func<T1, T2, T3, TState, TResult> map)` on `ResultCombination`
 
@@ -2571,6 +2757,8 @@ Projects five independent success values and returns the first failure.
 - `fourth`: Input 4 result.
 - `fifth`: Input 5 result.
 - `map`: Function invoked only for success.
+
+**Returns:** The projected success or the first failure in argument order.
 
 ##### Overload: `Result<TResult, TError> Map<T1, T2, T3, T4, TState, TResult, TError>(in Result<T1, TError> first, in Result<T2, TError> second, in Result<T3, TError> third, in Result<T4, TError> fourth, TState state, Func<T1, T2, T3, T4, TState, TResult> map)` on `ResultCombination`
 
@@ -2621,6 +2809,8 @@ Projects six independent success values and returns the first failure.
 - `fifth`: Input 5 result.
 - `sixth`: Input 6 result.
 - `map`: Function invoked only for success.
+
+**Returns:** The projected success or the first failure in argument order.
 
 ##### Overload: `Result<TResult, TError> Map<T1, T2, T3, T4, T5, TState, TResult, TError>(in Result<T1, TError> first, in Result<T2, TError> second, in Result<T3, TError> third, in Result<T4, TError> fourth, in Result<T5, TError> fifth, TState state, Func<T1, T2, T3, T4, T5, TState, TResult> map)` on `ResultCombination`
 
@@ -2711,6 +2901,12 @@ Combines two success values into a value tuple and returns the first failure.
 
 Provides composition between nested `Result` and `Option` values.
 
+**Example**
+
+```csharp
+Result<User, LookupError> user = repository.Find(id).RequireSome(LookupError.NotFound);
+```
+
 | Member | Description |
 | --- | --- |
 | [`Flatten`](#member-resultcompositionextensionsflatten) | Removes one result layer while preserving the first failure encountered. |
@@ -2735,6 +2931,15 @@ Result<User, LookupError> flat = nestedResult.Flatten();
 
 Removes one result layer while preserving the first failure encountered.
 
+**Type parameters**
+
+- `T`: Inner success type.
+- `TError`: Failure type shared by both layers.
+
+**Parameters**
+
+- `result`: Nested result to compose.
+
 **Returns:** The nested success result or the outer failure.
 
 #### Member: `ResultCompositionExtensions.RequireSome`
@@ -2755,8 +2960,14 @@ Result<User, LookupError> required = result.RequireSome(static () => LookupError
 
 Requires a successful option to contain a value.
 
+**Type parameters**
+
+- `T`: Contained value type.
+- `TError`: Failure type.
+
 **Parameters**
 
+- `result`: Result holding an optional value.
 - `whenNone`: Error factory invoked only for a successful absent option.
 
 **Returns:** The contained value, the original failure, or the generated absence failure.
@@ -2765,8 +2976,14 @@ Requires a successful option to contain a value.
 
 Requires a successful option to contain a value using an eagerly supplied error.
 
+**Type parameters**
+
+- `T`: Contained value type.
+- `TError`: Failure type.
+
 **Parameters**
 
+- `result`: Result holding an optional value.
 - `whenNone`: Failure used only for a successful absent option.
 
 **Returns:** The contained value, the original failure, or the supplied absence failure.
@@ -2777,10 +2994,13 @@ Requires a successful option to contain a value using a caller-state error facto
 
 **Type parameters**
 
+- `T`: Contained value type.
+- `TError`: Failure type.
 - `TState`: Caller state type.
 
 **Parameters**
 
+- `result`: Result holding an optional value.
 - `state`: State passed unchanged to the error factory.
 - `whenNone`: Factory invoked only for a successful absent option.
 
@@ -2791,7 +3011,7 @@ Requires a successful option to contain a value using a caller-state error facto
 **Example**
 
 ```csharp
-Result<User, LookupError> required = option.ToResult(LookupError.NotFound);
+Result<User, LookupError> required = option.ToResult(static () => LookupError.NotFound);
 ```
 
 | Overload | Description |
@@ -2805,10 +3025,14 @@ Converts an option to a result using a lazy absence error factory.
 
 **Type parameters**
 
+- `TSource`: Contained value type.
+- `T`: Contained value type.
 - `TError`: Failure type.
 
 **Parameters**
 
+- `option`: Option to traverse.
+- `option`: Option to convert.
 - `whenNone`: Factory invoked only for None.
 
 **Returns:** Success containing the present value or the generated failure.
@@ -2819,10 +3043,14 @@ Converts an option to a result using an eagerly supplied absence error.
 
 **Type parameters**
 
+- `TSource`: Contained value type.
+- `T`: Contained value type.
 - `TError`: Failure type.
 
 **Parameters**
 
+- `option`: Option to traverse.
+- `option`: Option to convert.
 - `whenNone`: Failure returned for None.
 
 **Returns:** Success containing the present value or the supplied failure.
@@ -2844,11 +3072,29 @@ Result<Option<User>, LookupError> transposed = option.Transpose();
 
 Exchanges the option and result layers while treating absence as a successful absence.
 
+**Type parameters**
+
+- `T`: Success type.
+- `TError`: Failure type.
+
+**Parameters**
+
+- `option`: Option holding a result.
+
 **Returns:** The contained result with its success wrapped in an option, or a successful None.
 
 ##### Overload: `Option<Result<T, TError>> Transpose<T, TError>(in Result<Option<T>, TError> result)` on `ResultCompositionExtensions`
 
 Exchanges the result and option layers without losing a failure.
+
+**Type parameters**
+
+- `T`: Contained value type.
+- `TError`: Failure type.
+
+**Parameters**
+
+- `result`: Result holding an optional value.
 
 **Returns:** None for a successful absent value, Some containing success for a present value, or Some containing the original failure.
 
@@ -2873,11 +3119,15 @@ Traverses a present value through a fallible selector and preserves absence.
 
 **Type parameters**
 
+- `TSource`: Contained value type.
+- `T`: Contained value type.
 - `TResult`: Selected success type.
 - `TError`: Failure type.
 
 **Parameters**
 
+- `option`: Option to traverse.
+- `option`: Option to convert.
 - `selector`: Selector invoked only for Some.
 
 **Returns:** A failed selector result, Some containing its success, or successful None.
@@ -2888,12 +3138,16 @@ Traverses Some through a generated callable wrapper and preserves None.
 
 **Type parameters**
 
+- `TSource`: Contained value type.
+- `T`: Contained value type.
 - `TResult`: Selected success type.
 - `TError`: Failure type.
 - `TFunction`: Wrapped value-function type.
 
 **Parameters**
 
+- `option`: Option to traverse.
+- `option`: Option to convert.
 - `selector`: Selector invoked only for Some.
 
 **Returns:** A failed selector result, Some containing its success, or successful None.
@@ -2904,12 +3158,16 @@ Traverses Some with caller-owned state and preserves None.
 
 **Type parameters**
 
+- `TSource`: Contained value type.
+- `T`: Contained value type.
 - `TState`: Caller state type.
 - `TResult`: Selected success type.
 - `TError`: Failure type.
 
 **Parameters**
 
+- `option`: Option to traverse.
+- `option`: Option to convert.
 - `state`: State passed unchanged to the selector.
 - `selector`: Selector invoked only for Some.
 
@@ -2921,12 +3179,16 @@ Traverses Some through an allocation-free callable and preserves None.
 
 **Type parameters**
 
+- `TSource`: Contained value type.
+- `T`: Contained value type.
 - `TResult`: Selected success type.
 - `TError`: Failure type.
 - `TFunction`: Value-function type.
 
 **Parameters**
 
+- `option`: Option to traverse.
+- `option`: Option to convert.
 - `selector`: Selector invoked only for Some.
 
 **Returns:** A failed selector result, Some containing its success, or successful None.
@@ -2934,6 +3196,12 @@ Traverses Some through an allocation-free callable and preserves None.
 ### Type: `Unit`
 
 Represents the single possible value of a successful operation that does not return data. It is the C# equivalent of Rust's unit value, `()`.
+
+**Example**
+
+```csharp
+Result<Unit, Error> saved = Result<Unit, Error>.Ok(Unit.Value);
+```
 
 | Member | Description |
 | --- | --- |
@@ -2955,6 +3223,8 @@ string text = Unit.Value.ToString();
 ##### Overload: `string ToString()` on `Unit`
 
 Returns the canonical unit representation.
+
+**Returns:** The text "()".
 
 #### Member: `Unit.Value`
 
@@ -3305,6 +3575,8 @@ ReadOnlySpan<ErrorCatalogEntry> entries = metadata.AsSpan();
 
 Returns a zero-allocation view over the owned entries.
 
+**Returns:** A read-only view over the catalog entries, in declaration order.
+
 #### Member: `ErrorCatalogMetadata.Count`
 
 **Example**
@@ -3324,6 +3596,12 @@ Gets the number of catalog entries.
 ### Type: `ErrorEndpointConventionExtensions`
 
 Provides reflection-free error response metadata for Minimal API endpoints.
+
+**Example**
+
+```csharp
+app.MapGet("/orders/{id}", GetOrder).ProducesErrors(ErrorType.NotFound);
+```
 
 | Member | Description |
 | --- | --- |
@@ -3346,8 +3624,13 @@ app.MapGet("/users/{id}", GetUser).ProducesErrorCatalog(new(ErrorType.NotFound, 
 
 Adds stable error-code metadata and corresponding problem responses to an endpoint.
 
+**Type parameters**
+
+- `TBuilder`: Endpoint convention builder type, preserved for chaining.
+
 **Parameters**
 
+- `builder`: Endpoint builder to annotate.
 - `entries`: The public errors the endpoint can return.
 
 **Returns:** The same endpoint builder for continued convention composition.
@@ -3368,8 +3651,13 @@ app.MapGet("/users/{id}", GetUser).ProducesErrors(ErrorType.NotFound, ErrorType.
 
 Adds one problem response metadata entry for each error category.
 
+**Type parameters**
+
+- `TBuilder`: Endpoint convention builder type, preserved for chaining.
+
 **Parameters**
 
+- `builder`: Endpoint builder to annotate.
 - `errorTypes`: The categories the endpoint can return.
 
 **Returns:** The same endpoint builder for continued convention composition.
@@ -3381,6 +3669,12 @@ Adds one problem response metadata entry for each error category.
 ### Type: `ErrorProblemDetails`
 
 Converts structured errors to default RFC 9457 problem details.
+
+**Example**
+
+```csharp
+ProblemDetails problem = ErrorProblemDetails.Create(Error.NotFound("ORDER_NOT_FOUND", "Order not found."), httpContext);
+```
 
 | Member | Description |
 | --- | --- |
@@ -3541,6 +3835,12 @@ Creates a typed problem result with an explicit HTTP error status.
 ### Type: `IHttpResultMapper<TError, TResult>`
 
 Maps any Result error at the HTTP boundary without DI or reflection.
+
+**Example**
+
+```csharp
+readonly struct NotFoundMapper : IHttpResultMapper<Error, NotFound> { public NotFound Map(in Error failure, HttpContext? httpContext) => TypedResults.NotFound(); }
+```
 
 | Member | Description |
 | --- | --- |
@@ -3835,6 +4135,12 @@ Gets the documented RFC 9457 response body type.
 
 Maps result branches to strongly typed ASP.NET Core HTTP results.
 
+**Example**
+
+```csharp
+app.MapGet("/users/{id}", static async (Guid id, IUserStore users, HttpContext httpContext) => (await users.FindAsync(id)).ToHttpResult(TypedResults.Ok, httpContext));
+```
+
 | Member | Description |
 | --- | --- |
 | [`ToHttpResult`](#member-resulthttpextensionstohttpresult) | Maps success with a delegate and structured failure with the default problem policy. |
@@ -3864,12 +4170,16 @@ Maps success with a delegate and structured failure with the default problem pol
 
 **Type parameters**
 
+- `T`: Success value type.
 - `TSuccess`: HTTP result type produced for success.
 
 **Parameters**
 
+- `result`: Result to map.
 - `success`: Maps the success value; invoked only for success.
 - `httpContext`: Optional request context included in the problem payload.
+
+**Returns:** The success mapping for a success, or the failure response for a failure.
 
 ##### Overload: `Results<TSuccess, ValidationProblem> ToHttpResult<T, TSuccess>(in Result<T, ValidationErrors> result, Func<T, TSuccess> success, HttpContext? httpContext)` on `ResultHttpExtensions`
 
@@ -3877,12 +4187,16 @@ Maps success with a delegate and failures to a validation problem result.
 
 **Type parameters**
 
+- `T`: Success value type.
 - `TSuccess`: HTTP result type produced for success.
 
 **Parameters**
 
+- `result`: Result to map.
 - `success`: Maps the success value; invoked only for success.
 - `httpContext`: Optional request context included in the problem payload.
+
+**Returns:** The success mapping for a success, or the failure response for a failure.
 
 ##### Overload: `Results<TSuccess, ProblemHttpResult> ToHttpResult<T, TSuccess, TSuccessMapper>(in Result<T, Error> result, TSuccessMapper success, HttpContext? httpContext)` on `ResultHttpExtensions`
 
@@ -3890,13 +4204,17 @@ Maps success with a value-function struct and structured failure with the defaul
 
 **Type parameters**
 
+- `T`: Success value type.
 - `TSuccess`: HTTP result type produced for success.
 - `TSuccessMapper`: Allocation-free callable that maps the success value to `TSuccess`.
 
 **Parameters**
 
+- `result`: Result to map.
 - `success`: Allocation-free callable invoked only for success.
 - `httpContext`: Optional request context included in the problem payload.
+
+**Returns:** The success mapping for a success, or the failure response for a failure.
 
 ##### Overload: `Results<TSuccess, ValidationProblem> ToHttpResult<T, TSuccess, TSuccessMapper>(in Result<T, ValidationErrors> result, TSuccessMapper success, HttpContext? httpContext)` on `ResultHttpExtensions`
 
@@ -3904,13 +4222,17 @@ Maps success with a value-function struct and failures to a validation problem r
 
 **Type parameters**
 
+- `T`: Success value type.
 - `TSuccess`: HTTP result type produced for success.
 - `TSuccessMapper`: Allocation-free callable that maps the success value to `TSuccess`.
 
 **Parameters**
 
+- `result`: Result to map.
 - `success`: Allocation-free callable invoked only for success.
 - `httpContext`: Optional request context included in the problem payload.
+
+**Returns:** The success mapping for a success, or the failure response for a failure.
 
 ##### Overload: `Results<TSuccess, ProblemHttpResult> ToHttpResult<T, TError, TSuccess>(in Result<T, TError> result, Func<T, TSuccess> success, HttpContext? httpContext)` on `ResultHttpExtensions`
 
@@ -3918,12 +4240,17 @@ Maps success with a delegate and converts a domain error to the default problem 
 
 **Type parameters**
 
+- `T`: Success value type.
+- `TError`: Domain error type that converts to an `Error`.
 - `TSuccess`: HTTP result type produced for success.
 
 **Parameters**
 
+- `result`: Result to map.
 - `success`: Maps the success value; invoked only for success.
 - `httpContext`: Optional request context included in the problem payload.
+
+**Returns:** The success mapping for a success, or the failure response for a failure.
 
 ##### Overload: `Results<TSuccess, TFailure> ToHttpResult<T, TError, TSuccess, TFailure>(in Result<T, TError> result, Func<T, TSuccess> success, Func<TError, TFailure> failure)` on `ResultHttpExtensions`
 
@@ -3931,13 +4258,18 @@ Fully caller-owned mapping path for any error type. Use this to return custom Pr
 
 **Type parameters**
 
+- `T`: Success value type.
+- `TError`: Error type.
 - `TSuccess`: HTTP result type produced for success.
 - `TFailure`: HTTP result type produced for failure.
 
 **Parameters**
 
+- `result`: Result to map.
 - `success`: Maps the success value; invoked only for success.
 - `failure`: Maps the error; invoked only for failure.
+
+**Returns:** The success mapping for a success, or the failure response for a failure.
 
 ##### Overload: `Results<TSuccess, TFailure> ToHttpResult<T, TError, TSuccess, TFailure, TMapper>(in Result<T, TError> result, Func<T, TSuccess> success, TMapper failure, HttpContext? httpContext)` on `ResultHttpExtensions`
 
@@ -3945,15 +4277,20 @@ Maps failure with a value-type mapper while retaining a delegate success mapper.
 
 **Type parameters**
 
+- `T`: Success value type.
+- `TError`: Error type.
 - `TSuccess`: HTTP result type produced for success.
 - `TFailure`: HTTP result type produced for failure.
 - `TMapper`: Value-type mapper that maps the error to `TFailure`.
 
 **Parameters**
 
+- `result`: Result to map.
 - `success`: Maps the success value; invoked only for success.
 - `failure`: Value-type mapper invoked only for failure.
 - `httpContext`: Optional request context passed to `failure`.
+
+**Returns:** The success mapping for a success, or the failure response for a failure.
 
 ##### Overload: `Results<TSuccess, TFailure> ToHttpResult<T, TError, TSuccess, TFailure, TSuccessMapper, TFailureMapper>(in Result<T, TError> result, TSuccessMapper success, TFailureMapper failure, HttpContext? httpContext)` on `ResultHttpExtensions`
 
@@ -3961,6 +4298,8 @@ Maps both branches through value-type mappers for allocation-free dispatch.
 
 **Type parameters**
 
+- `T`: Success value type.
+- `TError`: Error type.
 - `TSuccess`: HTTP result type produced for success.
 - `TFailure`: HTTP result type produced for failure.
 - `TSuccessMapper`: Allocation-free callable that maps the success value to `TSuccess`.
@@ -3968,13 +4307,22 @@ Maps both branches through value-type mappers for allocation-free dispatch.
 
 **Parameters**
 
+- `result`: Result to map.
 - `success`: Allocation-free callable invoked only for success.
 - `failure`: Value-type mapper invoked only for failure.
 - `httpContext`: Optional request context passed to `failure`.
 
+**Returns:** The success mapping for a success, or the failure response for a failure.
+
 ### Type: `ValidationErrorProblemDetails`
 
 Converts validation issues to strongly typed validation problem results.
+
+**Example**
+
+```csharp
+ValidationProblem problem = ValidationErrorProblemDetails.ToHttpResult(orderErrors, httpContext);
+```
 
 | Member | Description |
 | --- | --- |
@@ -4012,6 +4360,12 @@ Groups validation issues by path and preserves their machine-readable codes. Whe
 
 Registers MonadicTypes error-catalog document generation.
 
+**Example**
+
+```csharp
+builder.Services.AddOpenApi(static options => options.AddErrorCatalogs());
+```
+
 | Member | Description |
 | --- | --- |
 | [`AddErrorCatalogs`](#member-openapioptionsextensionsadderrorcatalogs) | Adds the explicit endpoint error-catalog transformer without reflection or DI activation. |
@@ -4021,7 +4375,7 @@ Registers MonadicTypes error-catalog document generation.
 **Example**
 
 ```csharp
-builder.Services.AddOpenApi(options => options.AddErrorCatalogs());
+builder.Services.AddOpenApi(static options => options.AddErrorCatalogs());
 ```
 
 | Overload | Description |
@@ -4032,11 +4386,21 @@ builder.Services.AddOpenApi(options => options.AddErrorCatalogs());
 
 Adds the explicit endpoint error-catalog transformer without reflection or DI activation.
 
+**Parameters**
+
+- `options`: OpenAPI options to configure.
+
 **Returns:** The same options instance for continued configuration.
 
 ### Type: `OpenApiServiceCollectionExtensions`
 
 Registers reflection-free error-catalog OpenAPI services.
+
+**Example**
+
+```csharp
+builder.Services.AddErrorCatalogOpenApi();
+```
 
 | Member | Description |
 | --- | --- |
@@ -4058,6 +4422,10 @@ builder.Services.AddErrorCatalogOpenApi();
 
 Adds OpenAPI error-catalog transformation and reflection-free JSON metadata for the problem payload returned by `ProblemHttpResult`.
 
+**Parameters**
+
+- `services`: Service collection to register into.
+
 **Returns:** The same service collection for continued configuration.
 
 
@@ -4068,6 +4436,12 @@ Adds OpenAPI error-catalog transformation and reflection-free JSON metadata for 
 ### Type: `AsyncResultExtensions`
 
 Lifts synchronous and asynchronous result combinators over `Task` and `ValueTask` receivers. Every operator consumes its source once and converges on `ValueTask` for continued composition.
+
+**Example**
+
+```csharp
+Result<Account, LoadError> account = await FindUserAsync(userId).Map(static user => user.AccountId).BindAsync(LoadAccountAsync);
+```
 
 | Member | Description |
 | --- | --- |
@@ -4086,7 +4460,7 @@ Lifts synchronous and asynchronous result combinators over `Task` and `ValueTask
 **Example**
 
 ```csharp
-Result<Account, LoadError> account = await pending.Bind(LoadAccount);
+Result<Account, LoadError> account = await pendingTask.Bind(LoadAccount);
 ```
 
 | Overload | Description |
@@ -4100,10 +4474,13 @@ Binds a Task-backed result through a synchronous continuation.
 
 **Type parameters**
 
+- `T`: Success value type.
+- `TError`: Error type.
 - `TResult`: Continuation success type.
 
 **Parameters**
 
+- `source`: Task-backed result to compose.
 - `bind`: Continuation invoked only for success.
 
 **Returns:** A ValueTask-backed pipeline containing the continuation result.
@@ -4114,10 +4491,13 @@ Binds a completed or pending result through a synchronous continuation.
 
 **Type parameters**
 
+- `T`: Success value type.
+- `TError`: Error type.
 - `TResult`: Continuation success type.
 
 **Parameters**
 
+- `source`: Completed or pending result to compose.
 - `bind`: Continuation invoked only for success.
 
 **Returns:** A single-consumption awaitable containing the continuation result.
@@ -4145,10 +4525,13 @@ Binds a successful value through an asynchronous continuation.
 
 **Type parameters**
 
+- `T`: Success value type.
+- `TError`: Error type.
 - `TResult`: Continuation success type.
 
 **Parameters**
 
+- `result`: Result to compose.
 - `bind`: Continuation invoked only for success.
 
 **Returns:** The asynchronous continuation result or original failure.
@@ -4159,10 +4542,13 @@ Binds a Task-backed result through an asynchronous continuation.
 
 **Type parameters**
 
+- `T`: Success value type.
+- `TError`: Error type.
 - `TResult`: Continuation success type.
 
 **Parameters**
 
+- `source`: Task-backed result to compose.
 - `bind`: Continuation invoked only for success.
 
 **Returns:** A ValueTask-backed pipeline containing the continuation result.
@@ -4173,10 +4559,13 @@ Binds a completed or pending result through an asynchronous continuation.
 
 **Type parameters**
 
+- `T`: Success value type.
+- `TError`: Error type.
 - `TResult`: Continuation success type.
 
 **Parameters**
 
+- `source`: Completed or pending result to compose.
 - `bind`: Continuation invoked only for success.
 
 **Returns:** A single-consumption awaitable containing the continuation result.
@@ -4187,11 +4576,14 @@ Binds a successful value through a generated ValueTask-returning callable.
 
 **Type parameters**
 
+- `T`: Success value type.
+- `TError`: Error type.
 - `TResult`: Continuation success type.
 - `TFunction`: Generated callable adapter type.
 
 **Parameters**
 
+- `result`: Result to compose.
 - `bind`: Allocation-free callable token invoked only for success.
 
 **Returns:** The asynchronous continuation result or original failure.
@@ -4202,11 +4594,14 @@ Binds a Task-backed result through a generated ValueTask-returning callable.
 
 **Type parameters**
 
+- `T`: Success value type.
+- `TError`: Error type.
 - `TResult`: Continuation success type.
 - `TFunction`: Generated callable adapter type.
 
 **Parameters**
 
+- `source`: Task-backed result to compose.
 - `bind`: Allocation-free callable token invoked only for success.
 
 **Returns:** A ValueTask-backed pipeline containing the continuation result.
@@ -4217,11 +4612,14 @@ Binds a completed or pending result through a generated ValueTask-returning call
 
 **Type parameters**
 
+- `T`: Success value type.
+- `TError`: Error type.
 - `TResult`: Continuation success type.
 - `TFunction`: Generated callable adapter type.
 
 **Parameters**
 
+- `source`: Completed or pending result to compose.
 - `bind`: Allocation-free callable token invoked only for success.
 
 **Returns:** A single-consumption awaitable containing the continuation result.
@@ -4231,7 +4629,7 @@ Binds a completed or pending result through a generated ValueTask-returning call
 **Example**
 
 ```csharp
-Result<User, FinalError> recovered = await pending.BindError(Retry);
+Result<User, FinalError> recovered = await pendingTask.BindError(Retry);
 ```
 
 | Overload | Description |
@@ -4245,10 +4643,13 @@ Binds a Task-backed failure through a synchronous continuation.
 
 **Type parameters**
 
+- `T`: Success value type.
+- `TError`: Error type.
 - `TNextError`: Continuation error type.
 
 **Parameters**
 
+- `source`: Task-backed result to compose.
 - `bind`: Continuation invoked only for failure.
 
 **Returns:** A ValueTask-backed pipeline containing the resulting value.
@@ -4259,10 +4660,13 @@ Binds a completed or pending failure through a synchronous continuation.
 
 **Type parameters**
 
+- `T`: Success value type.
+- `TError`: Error type.
 - `TNextError`: Continuation error type.
 
 **Parameters**
 
+- `source`: Completed or pending result to compose.
 - `bind`: Continuation invoked only for failure.
 
 **Returns:** A single-consumption awaitable containing the resulting value.
@@ -4290,10 +4694,13 @@ Binds a failure through an asynchronous continuation.
 
 **Type parameters**
 
+- `T`: Success value type.
+- `TError`: Error type.
 - `TNextError`: Continuation error type.
 
 **Parameters**
 
+- `result`: Result to compose.
 - `bind`: Continuation invoked only for failure.
 
 **Returns:** The unchanged success or asynchronous failure continuation result.
@@ -4304,10 +4711,13 @@ Binds a Task-backed failure through an asynchronous continuation.
 
 **Type parameters**
 
+- `T`: Success value type.
+- `TError`: Error type.
 - `TNextError`: Continuation error type.
 
 **Parameters**
 
+- `source`: Task-backed result to compose.
 - `bind`: Continuation invoked only for failure.
 
 **Returns:** A ValueTask-backed pipeline containing the resulting value.
@@ -4318,10 +4728,13 @@ Binds a completed or pending failure through an asynchronous continuation.
 
 **Type parameters**
 
+- `T`: Success value type.
+- `TError`: Error type.
 - `TNextError`: Continuation error type.
 
 **Parameters**
 
+- `source`: Completed or pending result to compose.
 - `bind`: Continuation invoked only for failure.
 
 **Returns:** A single-consumption awaitable containing the resulting value.
@@ -4332,11 +4745,14 @@ Binds a failure through a generated ValueTask-returning callable.
 
 **Type parameters**
 
+- `T`: Success value type.
+- `TError`: Error type.
 - `TNextError`: Continuation error type.
 - `TFunction`: Generated callable adapter type.
 
 **Parameters**
 
+- `result`: Result to compose.
 - `bind`: Allocation-free callable token invoked only for failure.
 
 **Returns:** The unchanged success or asynchronous failure continuation result.
@@ -4347,11 +4763,14 @@ Binds a Task-backed failure through a generated ValueTask-returning callable.
 
 **Type parameters**
 
+- `T`: Success value type.
+- `TError`: Error type.
 - `TNextError`: Continuation error type.
 - `TFunction`: Generated callable adapter type.
 
 **Parameters**
 
+- `source`: Task-backed result to compose.
 - `bind`: Allocation-free callable token invoked only for failure.
 
 **Returns:** A ValueTask-backed pipeline containing the resulting value.
@@ -4362,11 +4781,14 @@ Binds a completed or pending failure through a generated ValueTask-returning cal
 
 **Type parameters**
 
+- `T`: Success value type.
+- `TError`: Error type.
 - `TNextError`: Continuation error type.
 - `TFunction`: Generated callable adapter type.
 
 **Parameters**
 
+- `source`: Completed or pending result to compose.
 - `bind`: Allocation-free callable token invoked only for failure.
 
 **Returns:** A single-consumption awaitable containing the resulting value.
@@ -4394,10 +4816,13 @@ Binds a failure through a Task-returning continuation.
 
 **Type parameters**
 
+- `T`: Success value type.
+- `TError`: Error type.
 - `TNextError`: Continuation error type.
 
 **Parameters**
 
+- `result`: Result to compose.
 - `bind`: Continuation invoked only for failure.
 
 **Returns:** The unchanged success or asynchronous failure continuation result.
@@ -4408,10 +4833,13 @@ Binds a Task-backed failure through a Task-returning continuation.
 
 **Type parameters**
 
+- `T`: Success value type.
+- `TError`: Error type.
 - `TNextError`: Continuation error type.
 
 **Parameters**
 
+- `source`: Task-backed result to compose.
 - `bind`: Continuation invoked only for failure.
 
 **Returns:** A ValueTask-backed pipeline containing the resulting value.
@@ -4422,10 +4850,13 @@ Binds a completed or pending failure through a Task-returning continuation.
 
 **Type parameters**
 
+- `T`: Success value type.
+- `TError`: Error type.
 - `TNextError`: Continuation error type.
 
 **Parameters**
 
+- `source`: Completed or pending result to compose.
 - `bind`: Continuation invoked only for failure.
 
 **Returns:** A single-consumption awaitable containing the resulting value.
@@ -4436,11 +4867,14 @@ Binds a failure through a generated Task-returning callable.
 
 **Type parameters**
 
+- `T`: Success value type.
+- `TError`: Error type.
 - `TNextError`: Continuation error type.
 - `TFunction`: Generated callable adapter type.
 
 **Parameters**
 
+- `result`: Result to compose.
 - `bind`: Allocation-free callable token invoked only for failure.
 
 **Returns:** The unchanged success or asynchronous failure continuation result.
@@ -4451,11 +4885,14 @@ Binds a Task-backed failure through a generated Task-returning callable.
 
 **Type parameters**
 
+- `T`: Success value type.
+- `TError`: Error type.
 - `TNextError`: Continuation error type.
 - `TFunction`: Generated callable adapter type.
 
 **Parameters**
 
+- `source`: Task-backed result to compose.
 - `bind`: Allocation-free callable token invoked only for failure.
 
 **Returns:** A ValueTask-backed pipeline containing the resulting value.
@@ -4466,11 +4903,14 @@ Binds a completed or pending failure through a generated Task-returning callable
 
 **Type parameters**
 
+- `T`: Success value type.
+- `TError`: Error type.
 - `TNextError`: Continuation error type.
 - `TFunction`: Generated callable adapter type.
 
 **Parameters**
 
+- `source`: Completed or pending result to compose.
 - `bind`: Allocation-free callable token invoked only for failure.
 
 **Returns:** A single-consumption awaitable containing the resulting value.
@@ -4498,10 +4938,13 @@ Binds a successful value through a Task-returning continuation.
 
 **Type parameters**
 
+- `T`: Success value type.
+- `TError`: Error type.
 - `TResult`: Continuation success type.
 
 **Parameters**
 
+- `result`: Result to compose.
 - `bind`: Continuation invoked only for success.
 
 **Returns:** The asynchronous continuation result or original failure.
@@ -4512,10 +4955,13 @@ Binds a Task-backed result through a Task-returning continuation.
 
 **Type parameters**
 
+- `T`: Success value type.
+- `TError`: Error type.
 - `TResult`: Continuation success type.
 
 **Parameters**
 
+- `source`: Task-backed result to compose.
 - `bind`: Continuation invoked only for success.
 
 **Returns:** A ValueTask-backed pipeline containing the continuation result.
@@ -4526,10 +4972,13 @@ Binds a completed or pending result through a Task-returning continuation.
 
 **Type parameters**
 
+- `T`: Success value type.
+- `TError`: Error type.
 - `TResult`: Continuation success type.
 
 **Parameters**
 
+- `source`: Completed or pending result to compose.
 - `bind`: Continuation invoked only for success.
 
 **Returns:** A single-consumption awaitable containing the continuation result.
@@ -4540,11 +4989,14 @@ Binds a successful value through a generated Task-returning callable.
 
 **Type parameters**
 
+- `T`: Success value type.
+- `TError`: Error type.
 - `TResult`: Continuation success type.
 - `TFunction`: Generated callable adapter type.
 
 **Parameters**
 
+- `result`: Result to compose.
 - `bind`: Allocation-free callable token invoked only for success.
 
 **Returns:** The asynchronous continuation result or original failure.
@@ -4555,11 +5007,14 @@ Binds a Task-backed result through a generated Task-returning callable.
 
 **Type parameters**
 
+- `T`: Success value type.
+- `TError`: Error type.
 - `TResult`: Continuation success type.
 - `TFunction`: Generated callable adapter type.
 
 **Parameters**
 
+- `source`: Task-backed result to compose.
 - `bind`: Allocation-free callable token invoked only for success.
 
 **Returns:** A ValueTask-backed pipeline containing the continuation result.
@@ -4570,11 +5025,14 @@ Binds a completed or pending result through a generated Task-returning callable.
 
 **Type parameters**
 
+- `T`: Success value type.
+- `TError`: Error type.
 - `TResult`: Continuation success type.
 - `TFunction`: Generated callable adapter type.
 
 **Parameters**
 
+- `source`: Completed or pending result to compose.
 - `bind`: Allocation-free callable token invoked only for success.
 
 **Returns:** A single-consumption awaitable containing the continuation result.
@@ -4584,7 +5042,7 @@ Binds a completed or pending result through a generated Task-returning callable.
 **Example**
 
 ```csharp
-Result<int, LoadError> id = await pending.Map(static user => user.Id);
+Result<int, LoadError> id = await pendingTask.Map(static user => user.Id);
 ```
 
 | Overload | Description |
@@ -4598,10 +5056,13 @@ Maps a Task-backed result through a synchronous callback.
 
 **Type parameters**
 
+- `T`: Success value type.
+- `TError`: Error type.
 - `TResult`: Mapped success type.
 
 **Parameters**
 
+- `source`: Task-backed result to compose.
 - `map`: Callback invoked only for success.
 
 **Returns:** A ValueTask-backed pipeline containing the mapped result.
@@ -4612,10 +5073,13 @@ Maps a completed or pending result through a synchronous callback.
 
 **Type parameters**
 
+- `T`: Success value type.
+- `TError`: Error type.
 - `TResult`: Mapped success type.
 
 **Parameters**
 
+- `source`: Completed or pending result to compose.
 - `map`: Callback invoked only for success.
 
 **Returns:** A single-consumption awaitable containing the mapped result.
@@ -4643,10 +5107,13 @@ Maps a successful value through an asynchronous callback.
 
 **Type parameters**
 
+- `T`: Success value type.
+- `TError`: Error type.
 - `TResult`: Mapped success type.
 
 **Parameters**
 
+- `result`: Result to compose.
 - `map`: Callback invoked only for success.
 
 **Returns:** An awaitable result containing the mapped value or original failure.
@@ -4657,10 +5124,13 @@ Maps a Task-backed result through an asynchronous callback.
 
 **Type parameters**
 
+- `T`: Success value type.
+- `TError`: Error type.
 - `TResult`: Mapped success type.
 
 **Parameters**
 
+- `source`: Task-backed result to compose.
 - `map`: Callback invoked only for success.
 
 **Returns:** A ValueTask-backed pipeline containing the mapped result.
@@ -4671,10 +5141,13 @@ Maps a completed or pending result through an asynchronous callback.
 
 **Type parameters**
 
+- `T`: Success value type.
+- `TError`: Error type.
 - `TResult`: Mapped success type.
 
 **Parameters**
 
+- `source`: Completed or pending result to compose.
 - `map`: Callback invoked only for success.
 
 **Returns:** A single-consumption awaitable containing the mapped result.
@@ -4685,11 +5158,14 @@ Maps a successful value through a generated ValueTask-returning callable.
 
 **Type parameters**
 
+- `T`: Success value type.
+- `TError`: Error type.
 - `TResult`: Mapped success type.
 - `TFunction`: Generated callable adapter type.
 
 **Parameters**
 
+- `result`: Result to compose.
 - `map`: Allocation-free callable token invoked only for success.
 
 **Returns:** An awaitable result containing the mapped value or original failure.
@@ -4700,11 +5176,14 @@ Maps a Task-backed result through a generated ValueTask-returning callable.
 
 **Type parameters**
 
+- `T`: Success value type.
+- `TError`: Error type.
 - `TResult`: Mapped success type.
 - `TFunction`: Generated callable adapter type.
 
 **Parameters**
 
+- `source`: Task-backed result to compose.
 - `map`: Allocation-free callable token invoked only for success.
 
 **Returns:** A ValueTask-backed pipeline containing the mapped result.
@@ -4715,11 +5194,14 @@ Maps a completed or pending result through a generated ValueTask-returning calla
 
 **Type parameters**
 
+- `T`: Success value type.
+- `TError`: Error type.
 - `TResult`: Mapped success type.
 - `TFunction`: Generated callable adapter type.
 
 **Parameters**
 
+- `source`: Completed or pending result to compose.
 - `map`: Allocation-free callable token invoked only for success.
 
 **Returns:** A single-consumption awaitable containing the mapped result.
@@ -4747,10 +5229,13 @@ Maps a successful value through a Task-returning callback.
 
 **Type parameters**
 
+- `T`: Success value type.
+- `TError`: Error type.
 - `TResult`: Mapped success type.
 
 **Parameters**
 
+- `result`: Result to compose.
 - `map`: Callback invoked only for success.
 
 **Returns:** An awaitable result containing the mapped value or original failure.
@@ -4761,10 +5246,13 @@ Maps a Task-backed result through a Task-returning callback.
 
 **Type parameters**
 
+- `T`: Success value type.
+- `TError`: Error type.
 - `TResult`: Mapped success type.
 
 **Parameters**
 
+- `source`: Task-backed result to compose.
 - `map`: Callback invoked only for success.
 
 **Returns:** A ValueTask-backed pipeline containing the mapped result.
@@ -4775,10 +5263,13 @@ Maps a completed or pending result through a Task-returning callback.
 
 **Type parameters**
 
+- `T`: Success value type.
+- `TError`: Error type.
 - `TResult`: Mapped success type.
 
 **Parameters**
 
+- `source`: Completed or pending result to compose.
 - `map`: Callback invoked only for success.
 
 **Returns:** A single-consumption awaitable containing the mapped result.
@@ -4789,11 +5280,14 @@ Maps a successful value through a generated Task-returning callable.
 
 **Type parameters**
 
+- `T`: Success value type.
+- `TError`: Error type.
 - `TResult`: Mapped success type.
 - `TFunction`: Generated callable adapter type.
 
 **Parameters**
 
+- `result`: Result to compose.
 - `map`: Allocation-free callable token invoked only for success.
 
 **Returns:** An awaitable result containing the mapped value or original failure.
@@ -4804,11 +5298,14 @@ Maps a Task-backed result through a generated Task-returning callable.
 
 **Type parameters**
 
+- `T`: Success value type.
+- `TError`: Error type.
 - `TResult`: Mapped success type.
 - `TFunction`: Generated callable adapter type.
 
 **Parameters**
 
+- `source`: Task-backed result to compose.
 - `map`: Allocation-free callable token invoked only for success.
 
 **Returns:** A ValueTask-backed pipeline containing the mapped result.
@@ -4819,11 +5316,14 @@ Maps a completed or pending result through a generated Task-returning callable.
 
 **Type parameters**
 
+- `T`: Success value type.
+- `TError`: Error type.
 - `TResult`: Mapped success type.
 - `TFunction`: Generated callable adapter type.
 
 **Parameters**
 
+- `source`: Completed or pending result to compose.
 - `map`: Allocation-free callable token invoked only for success.
 
 **Returns:** A single-consumption awaitable containing the mapped result.
@@ -4836,6 +5336,12 @@ Maps a completed or pending result through a generated Task-returning callable.
 ### Type: `ResultCollectionExtensions`
 
 Provides fail-fast traversal for count-known collections.
+
+**Example**
+
+```csharp
+Result<User[], LoadError> users = ids.TraverseToArray(LoadUser);
+```
 
 | Member | Description |
 | --- | --- |
@@ -4859,6 +5365,17 @@ Result<User[], LoadError> users = results.AsSpan().SequenceToArray();
 Converts a span of results to one newly allocated array using fail-fast semantics.
 
 Empty input reuses `Empty`. Non-empty input allocates one array.
+
+**Type parameters**
+
+- `T`: Success value type.
+- `TError`: Failure type.
+
+**Parameters**
+
+- `source`: Results to sequence.
+
+**Returns:** A success holding every value in source order, or the first failure.
 
 #### Member: `ResultCollectionExtensions.TraverseToArray`
 
@@ -4887,12 +5404,16 @@ Empty input reuses `Empty`. Non-empty input allocates exactly one output array, 
 
 **Type parameters**
 
+- `TSource`: Source item type.
 - `TResult`: Selected success type.
 - `TError`: Failure type.
 
 **Parameters**
 
+- `source`: Items to traverse.
 - `selector`: Selector invoked once per item, in order, until the first failure.
+
+**Returns:** A success holding every selected value in source order, or the first failure.
 
 **Throws**
 
@@ -4906,12 +5427,16 @@ Empty input reuses `Empty`. Non-empty input allocates exactly one output array, 
 
 **Type parameters**
 
+- `TSource`: Source item type.
 - `TResult`: Selected success type.
 - `TError`: Failure type.
 
 **Parameters**
 
+- `source`: Items to traverse.
 - `selector`: Selector invoked once per item, in order, until the first failure.
+
+**Returns:** A success holding every selected value in source order, or the first failure.
 
 **Throws**
 
@@ -4925,13 +5450,17 @@ Preserves fail-fast order. Empty input reuses an empty array; non-empty input al
 
 **Type parameters**
 
+- `TSource`: Source item type.
 - `TResult`: Selected success type.
 - `TError`: Failure type.
 - `TFunction`: Generated callable adapter type.
 
 **Parameters**
 
+- `source`: Items to traverse.
 - `selector`: Allocation-free callable invoked once per item, in order, until the first failure.
+
+**Returns:** A success holding every selected value in source order, or the first failure.
 
 **Throws**
 
@@ -4943,14 +5472,18 @@ Traverses each item once using caller-owned state and returns a new array.
 
 **Type parameters**
 
+- `TSource`: Source item type.
 - `TState`: Caller state type.
 - `TResult`: Selected success type.
 - `TError`: Failure type.
 
 **Parameters**
 
+- `source`: Items to traverse.
 - `state`: State passed unchanged to `selector`.
 - `selector`: Selector invoked once per item, in order, until the first failure.
+
+**Returns:** A success holding every selected value in source order, or the first failure.
 
 **Throws**
 
@@ -4962,13 +5495,17 @@ Traverses each item once using an allocation-free callable and returns a new arr
 
 **Type parameters**
 
+- `TSource`: Source item type.
 - `TResult`: Selected success type.
 - `TError`: Failure type.
 - `TFunction`: Generated callable adapter type.
 
 **Parameters**
 
+- `source`: Items to traverse.
 - `selector`: Allocation-free callable invoked once per item, in order, until the first failure.
+
+**Returns:** A success holding every selected value in source order, or the first failure.
 
 **Throws**
 
@@ -4982,13 +5519,17 @@ Preserves fail-fast order. Empty input reuses an empty array; non-empty input al
 
 **Type parameters**
 
+- `TSource`: Source item type.
 - `TResult`: Selected success type.
 - `TError`: Failure type.
 - `TFunction`: Generated callable adapter type.
 
 **Parameters**
 
+- `source`: Items to traverse.
 - `selector`: Allocation-free callable invoked once per item, in order, until the first failure.
+
+**Returns:** A success holding every selected value in source order, or the first failure.
 
 ##### Overload: `Result<TResult[], TError> TraverseToArray<TSource, TState, TResult, TError>(ReadOnlySpan<TSource> source, TState state, Func<TSource, TState, Result<TResult, TError>> selector)` on `ResultCollectionExtensions`
 
@@ -4996,14 +5537,18 @@ Traverses each span item once using caller-owned state and returns a new array.
 
 **Type parameters**
 
+- `TSource`: Source item type.
 - `TState`: Caller state type.
 - `TResult`: Selected success type.
 - `TError`: Failure type.
 
 **Parameters**
 
+- `source`: Items to traverse.
 - `state`: State passed unchanged to `selector`.
 - `selector`: Selector invoked once per item, in order, until the first failure.
+
+**Returns:** A success holding every selected value in source order, or the first failure.
 
 **Throws**
 
@@ -5015,13 +5560,17 @@ Traverses each span item once using an allocation-free callable and returns a ne
 
 **Type parameters**
 
+- `TSource`: Source item type.
 - `TResult`: Selected success type.
 - `TError`: Failure type.
 - `TFunction`: Generated callable adapter type.
 
 **Parameters**
 
+- `source`: Items to traverse.
 - `selector`: Allocation-free callable invoked once per item, in order, until the first failure.
+
+**Returns:** A success holding every selected value in source order, or the first failure.
 
 
 ## Package MonadicTypes.NET.Diagnostics
@@ -5095,6 +5644,13 @@ Records error tags and events without changing the activity status.
 ### Type: `ErrorMetrics`
 
 Vendor-neutral error counter backed by a caller-owned Meter. Export through OpenTelemetry, Prometheus, or any System.Diagnostics.Metrics listener.
+
+**Example**
+
+```csharp
+ErrorMetrics metrics = new(new Meter("Orders.Api"));
+Result<Order, Error> observed = order.TapError(metrics, static (Error error, ErrorMetrics recorder) => recorder.Record(error));
+```
 
 | Member | Description |
 | --- | --- |
@@ -5185,6 +5741,12 @@ Records one observed error when the counter has an enabled listener.
 
 Explicitly records an observed error. Call this once at an application boundary; constructing or propagating an Error has no telemetry side effects.
 
+**Example**
+
+```csharp
+if (order.IsFailure) ErrorTelemetry.Record(Activity.Current, order.Error);
+```
+
 | Member | Description |
 | --- | --- |
 | [`Record`](#member-errortelemetryrecord) | Records an error on a sampled activity without creating an activity. |
@@ -5238,6 +5800,12 @@ Records an error with explicit activity status and message policies.
 ### Type: `ErrorTelemetryMessagePolicy`
 
 Controls whether an error's diagnostic message is written to telemetry.
+
+**Example**
+
+```csharp
+ErrorTelemetry.Record(Activity.Current, error, ErrorActivityStatusPolicy.Automatic, ErrorTelemetryMessagePolicy.Omit);
+```
 
 | Member | Description |
 | --- | --- |
@@ -5301,6 +5869,12 @@ Writes only messages marked public by the error.
 ### Type: `Effect`
 
 Executes explicitly fallible effects and converts selected exceptions into result failures.
+
+**Example**
+
+```csharp
+Result<Config, ReadError> config = Effect.Try(ReadConfig, ReadError.FromException);
+```
 
 | Member | Description |
 | --- | --- |
@@ -5491,6 +6065,12 @@ Executes a Task effect with caller-owned state and converts one exception type.
 
 Provides explicit exception-catching composition for result pipelines.
 
+**Example**
+
+```csharp
+Result<Config, ReadError> parsed = text.TryMap(ParseConfig, ReadError.FromException);
+```
+
 | Member | Description |
 | --- | --- |
 | [`TryBind`](#member-resulteffectextensionstrybind) | Binds success while converting recoverable callback exceptions to failures. |
@@ -5517,10 +6097,13 @@ Binds success while converting recoverable callback exceptions to failures.
 
 **Type parameters**
 
+- `T`: Success value type.
+- `TError`: Error type.
 - `TResult`: Continuation success type.
 
 **Parameters**
 
+- `result`: Result to compose.
 - `bind`: Potentially throwing continuation invoked only for success.
 - `mapException`: Maps a caught exception to the result error type.
 
@@ -5544,10 +6127,13 @@ Maps success while converting recoverable callback exceptions to failures.
 
 **Type parameters**
 
+- `T`: Success value type.
+- `TError`: Error type.
 - `TResult`: Mapped success type.
 
 **Parameters**
 
+- `result`: Result to compose.
 - `map`: Potentially throwing callback invoked only for success.
 - `mapException`: Maps a caught exception to the result error type.
 
@@ -5571,10 +6157,13 @@ Maps success asynchronously while converting recoverable exceptions to failures.
 
 **Type parameters**
 
+- `T`: Success value type.
+- `TError`: Error type.
 - `TResult`: Mapped success type.
 
 **Parameters**
 
+- `result`: Result to compose.
 - `map`: Potentially throwing asynchronous callback invoked only for success.
 - `mapException`: Maps a caught exception to the result error type.
 
@@ -5596,8 +6185,14 @@ Result<User, LoadError> observed = result.TryTap(Audit, LoadError.FromException)
 
 Runs a success side effect while converting recoverable callback exceptions to failures.
 
+**Type parameters**
+
+- `T`: Success value type.
+- `TError`: Error type.
+
 **Parameters**
 
+- `result`: Result to compose.
 - `action`: Potentially throwing action invoked only for success.
 - `mapException`: Maps a caught exception to the result error type.
 
@@ -5619,8 +6214,14 @@ Result<User, LoadError> observed = await result.TryTapAsync(AuditAsync, LoadErro
 
 Runs an asynchronous success side effect and converts recoverable exceptions to failures.
 
+**Type parameters**
+
+- `T`: Success value type.
+- `TError`: Error type.
+
 **Parameters**
 
+- `result`: Result to compose.
 - `action`: Potentially throwing action invoked only for success.
 - `mapException`: Maps a caught exception to the result error type.
 
@@ -5737,6 +6338,8 @@ Creates a cancellation error.
 - `message`: Diagnostic message; must not be null.
 - `cause`: Optional exception retained for telemetry and `ThrowCause`.
 
+**Returns:** The cancellation error.
+
 #### Member: `Error.Cause`
 
 **Example**
@@ -5796,6 +6399,8 @@ Creates a conflict error.
 - `isMessagePublic`: Whether adapters may expose `message` to clients.
 - `cause`: Optional exception retained for telemetry and `ThrowCause`.
 
+**Returns:** The conflict error.
+
 #### Member: `Error.Custom`
 
 **Example**
@@ -5819,6 +6424,8 @@ Creates a consumer-defined error category with a positive numeric identifier.
 - `message`: Diagnostic message; must not be null.
 - `isMessagePublic`: Whether adapters may expose `message` to clients.
 - `cause`: Optional exception retained for telemetry and `ThrowCause`.
+
+**Returns:** The error in the consumer-defined category.
 
 **Throws**
 
@@ -5844,6 +6451,8 @@ Compares semantic fields and retained-cause identity.
 
 - `other`: Value to compare with this instance.
 
+**Returns:** True when both errors have the same category, code, message, visibility and retained cause.
+
 #### Member: `Error.Failure`
 
 **Example**
@@ -5865,6 +6474,8 @@ Creates a general failure with the default code.
 
 - `message`: Diagnostic message; must not be null.
 
+**Returns:** The general failure.
+
 ##### Overload: `Error Failure(string code, string message, bool isMessagePublic, Exception? cause)` on `Error`
 
 Creates a general failure with a caller-defined code and visibility.
@@ -5875,6 +6486,8 @@ Creates a general failure with a caller-defined code and visibility.
 - `message`: Diagnostic message; must not be null.
 - `isMessagePublic`: Whether adapters may expose `message` to clients.
 - `cause`: Optional exception retained for telemetry and `ThrowCause`.
+
+**Returns:** The general failure.
 
 #### Member: `Error.Forbidden`
 
@@ -5899,6 +6512,8 @@ Creates an authorization-denied error.
 - `isMessagePublic`: Whether adapters may expose `message` to clients.
 - `cause`: Optional exception retained for telemetry and `ThrowCause`.
 
+**Returns:** The authorization-denied error.
+
 #### Member: `Error.GetHashCode`
 
 **Example**
@@ -5914,6 +6529,8 @@ int hash = error.GetHashCode();
 ##### Overload: `int GetHashCode()` on `Error`
 
 Hashes the same fields used by `Equals`.
+
+**Returns:** A hash code consistent with equality.
 
 #### Member: `Error.IO`
 
@@ -5936,6 +6553,8 @@ Creates a general input/output failure with the standard code.
 
 - `message`: Diagnostic message; must not be null.
 
+**Returns:** The input/output failure.
+
 ##### Overload: `Error IO(string code, string message, bool isMessagePublic, Exception? cause)` on `Error`
 
 Creates an input/output failure with a caller-defined code, visibility, and optional retained cause.
@@ -5946,6 +6565,8 @@ Creates an input/output failure with a caller-defined code, visibility, and opti
 - `message`: Diagnostic message; must not be null.
 - `isMessagePublic`: Whether adapters may expose `message` to clients.
 - `cause`: Optional exception retained for telemetry and `ThrowCause`.
+
+**Returns:** The input/output failure.
 
 #### Member: `Error.IsMessagePublic`
 
@@ -6006,6 +6627,8 @@ Creates a resource-not-found error.
 - `isMessagePublic`: Whether adapters may expose `message` to clients.
 - `cause`: Optional exception retained for telemetry and `ThrowCause`.
 
+**Returns:** The not-found error.
+
 #### Member: `Error.NumericType`
 
 **Example**
@@ -6045,6 +6668,8 @@ Creates a rate-limit error.
 - `isMessagePublic`: Whether adapters may expose `message` to clients.
 - `cause`: Optional exception retained for telemetry and `ThrowCause`.
 
+**Returns:** The rate-limit error.
+
 #### Member: `Error.System`
 
 **Example**
@@ -6066,6 +6691,8 @@ Creates an unexpected system failure with the standard code.
 
 - `message`: Diagnostic message; must not be null.
 
+**Returns:** The system failure.
+
 ##### Overload: `Error System(string code, string message, bool isMessagePublic, Exception? cause)` on `Error`
 
 Creates a system failure with a caller-defined code, visibility, and optional retained cause.
@@ -6076,6 +6703,8 @@ Creates a system failure with a caller-defined code, visibility, and optional re
 - `message`: Diagnostic message; must not be null.
 - `isMessagePublic`: Whether adapters may expose `message` to clients.
 - `cause`: Optional exception retained for telemetry and `ThrowCause`.
+
+**Returns:** The system failure.
 
 #### Member: `Error.ThrowCause`
 
@@ -6119,6 +6748,8 @@ Creates a timeout error.
 - `message`: Diagnostic message; must not be null.
 - `isMessagePublic`: Whether adapters may expose `message` to clients.
 - `cause`: Optional exception retained for telemetry and `ThrowCause`.
+
+**Returns:** The timeout error.
 
 #### Member: `Error.ToString`
 
@@ -6222,6 +6853,8 @@ Creates an authentication-required error.
 - `isMessagePublic`: Whether adapters may expose `message` to clients.
 - `cause`: Optional exception retained for telemetry and `ThrowCause`.
 
+**Returns:** The authentication-required error.
+
 #### Member: `Error.Unavailable`
 
 **Example**
@@ -6245,12 +6878,14 @@ Creates a service-unavailable error.
 - `isMessagePublic`: Whether adapters may expose `message` to clients.
 - `cause`: Optional exception retained for telemetry and `ThrowCause`.
 
+**Returns:** The service-unavailable error.
+
 #### Member: `Error.Unexpected`
 
 **Example**
 
 ```csharp
-Error error = Error.Unexpected("Unexpected failure.");
+catch (InvalidOperationException exception) { failure = Error.Unexpected(exception, "INVOICE_RENDER_FAILED"); }
 ```
 
 | Overload | Description |
@@ -6267,6 +6902,8 @@ Creates an unexpected failure that retains `cause` for telemetry and rethrow.
 - `cause`: Exception to retain; its message becomes the error message.
 - `code`: Stable machine-readable error code; must not be null, empty, or whitespace.
 
+**Returns:** The unexpected failure.
+
 **Throws**
 
 - `ArgumentNullException`: `cause` is null.
@@ -6278,6 +6915,8 @@ Creates an unexpected failure without a retained exception.
 **Parameters**
 
 - `message`: Diagnostic message; must not be null.
+
+**Returns:** The unexpected failure.
 
 #### Member: `Error.Validation`
 
@@ -6300,6 +6939,8 @@ Creates a public validation failure with the default code.
 
 - `message`: Diagnostic message; must not be null.
 
+**Returns:** The public validation failure.
+
 ##### Overload: `Error Validation(string code, string message, Exception? cause)` on `Error`
 
 Creates a public validation failure with a caller-defined code.
@@ -6309,6 +6950,8 @@ Creates a public validation failure with a caller-defined code.
 - `code`: Stable machine-readable error code; must not be null, empty, or whitespace.
 - `message`: Diagnostic message; must not be null.
 - `cause`: Optional exception retained for telemetry and `ThrowCause`.
+
+**Returns:** The public validation failure.
 
 ### Type: `ErrorType`
 
@@ -6349,6 +6992,12 @@ ErrorType category = ErrorType.Validation;
 | [`Validation`](#member-errortypevalidation) | Invalid input or business-rule validation. |
 
 #### Member: `ErrorType.BadGateway`
+
+**Example**
+
+```csharp
+ErrorType category = ErrorType.BadGateway;
+```
 
 | Overload | Description |
 | --- | --- |
@@ -6391,6 +7040,12 @@ ErrorType category = ErrorType.Conflict;
 A state or concurrency conflict.
 
 #### Member: `ErrorType.ContentTooLarge`
+
+**Example**
+
+```csharp
+ErrorType category = ErrorType.ContentTooLarge;
+```
 
 | Overload | Description |
 | --- | --- |
@@ -6450,6 +7105,12 @@ The authenticated caller lacks permission.
 
 #### Member: `ErrorType.Gone`
 
+**Example**
+
+```csharp
+ErrorType category = ErrorType.Gone;
+```
+
 | Overload | Description |
 | --- | --- |
 | [`ErrorType Gone`](#overload-errortype-gone-on-errortype) | The requested resource was deliberately removed. |
@@ -6460,6 +7121,12 @@ The requested resource was deliberately removed.
 
 #### Member: `ErrorType.Locked`
 
+**Example**
+
+```csharp
+ErrorType category = ErrorType.Locked;
+```
+
 | Overload | Description |
 | --- | --- |
 | [`ErrorType Locked`](#overload-errortype-locked-on-errortype) | The target resource is locked. |
@@ -6469,6 +7136,12 @@ The requested resource was deliberately removed.
 The target resource is locked.
 
 #### Member: `ErrorType.NotAcceptable`
+
+**Example**
+
+```csharp
+ErrorType category = ErrorType.NotAcceptable;
+```
 
 | Overload | Description |
 | --- | --- |
@@ -6496,6 +7169,12 @@ A requested resource does not exist.
 
 #### Member: `ErrorType.NotImplemented`
 
+**Example**
+
+```csharp
+ErrorType category = ErrorType.NotImplemented;
+```
+
 | Overload | Description |
 | --- | --- |
 | [`ErrorType NotImplemented`](#overload-errortype-notimplemented-on-errortype) | The requested operation is not implemented. |
@@ -6505,6 +7184,12 @@ A requested resource does not exist.
 The requested operation is not implemented.
 
 #### Member: `ErrorType.PaymentRequired`
+
+**Example**
+
+```csharp
+ErrorType category = ErrorType.PaymentRequired;
+```
 
 | Overload | Description |
 | --- | --- |
@@ -6516,6 +7201,12 @@ A payment or entitlement requirement prevented the operation.
 
 #### Member: `ErrorType.PreconditionFailed`
 
+**Example**
+
+```csharp
+ErrorType category = ErrorType.PreconditionFailed;
+```
+
 | Overload | Description |
 | --- | --- |
 | [`ErrorType PreconditionFailed`](#overload-errortype-preconditionfailed-on-errortype) | A supplied request precondition was not met. |
@@ -6525,6 +7216,12 @@ A payment or entitlement requirement prevented the operation.
 A supplied request precondition was not met.
 
 #### Member: `ErrorType.PreconditionRequired`
+
+**Example**
+
+```csharp
+ErrorType category = ErrorType.PreconditionRequired;
+```
 
 | Overload | Description |
 | --- | --- |
@@ -6551,6 +7248,12 @@ ErrorType category = ErrorType.RateLimited;
 A caller exceeded a rate or quota limit.
 
 #### Member: `ErrorType.RequestTimeout`
+
+**Example**
+
+```csharp
+ErrorType category = ErrorType.RequestTimeout;
+```
 
 | Overload | Description |
 | --- | --- |
@@ -6642,6 +7345,12 @@ An invalid default value that no constructed error may use.
 
 #### Member: `ErrorType.UnprocessableContent`
 
+**Example**
+
+```csharp
+ErrorType category = ErrorType.UnprocessableContent;
+```
+
 | Overload | Description |
 | --- | --- |
 | [`ErrorType UnprocessableContent`](#overload-errortype-unprocessablecontent-on-errortype) | The request was valid but could not be processed semantically. |
@@ -6651,6 +7360,12 @@ An invalid default value that no constructed error may use.
 The request was valid but could not be processed semantically.
 
 #### Member: `ErrorType.UnsupportedMediaType`
+
+**Example**
+
+```csharp
+ErrorType category = ErrorType.UnsupportedMediaType;
+```
 
 | Overload | Description |
 | --- | --- |
@@ -6680,6 +7395,12 @@ Invalid input or business-rule validation.
 
 Converts a domain-specific error into a wider error representation.
 
+**Example**
+
+```csharp
+public sealed record OrderError(string Reason) : IErrorConvertible<Error> { public Error ToError() => Error.Validation("ORDER_INVALID", Reason); }
+```
+
 | Member | Description |
 | --- | --- |
 | [`ToError`](#member-ierrorconvertibleterrortoerror) | Creates the wider error representation. |
@@ -6706,6 +7427,12 @@ Creates the wider error representation.
 
 Provides composition helpers for errors with compile-time widening conversions.
 
+**Example**
+
+```csharp
+Result<Receipt, Error> receipt = order.BindWidened(static (Order placed) => Receipts.Create(placed));
+```
+
 | Member | Description |
 | --- | --- |
 | [`BindWidened`](#member-resulterrorextensionsbindwidened) | Composes a successful result and widens the continuation's domain error without boxing or requiring a conversion on the already-wide failure branch. |
@@ -6728,11 +7455,14 @@ Composes a successful result and widens the continuation's domain error without 
 
 **Type parameters**
 
+- `T`: Success type of the receiver.
+- `TError`: Wide error type of the receiver and of the composed result.
 - `TResult`: Continuation success type.
 - `TDomainError`: Convertible domain error type.
 
 **Parameters**
 
+- `result`: Result to compose.
 - `next`: Continuation invoked only for success.
 
 **Returns:** The continuation result widened to `TError`.
@@ -6740,6 +7470,12 @@ Composes a successful result and widens the continuation's domain error without 
 ### Type: `ValidationErrors`
 
 Owns one or more validation issues. Allocation is confined to the failure path; successful `Result` values do not construct it.
+
+**Example**
+
+```csharp
+Result<Order, ValidationErrors> rejected = new ValidationErrors(new ValidationIssue("quantity", "QUANTITY_INVALID", "Quantity must be positive."));
+```
 
 | Member | Description |
 | --- | --- |
@@ -6755,7 +7491,7 @@ Owns one or more validation issues. Allocation is confined to the failure path; 
 **Example**
 
 ```csharp
-ValidationErrors errors = new(issues);
+ValidationErrors errors = new(new ValidationIssue("email", "EMAIL_INVALID", "Email is invalid."), new ValidationIssue("name", "NAME_REQUIRED", "Name is required."));
 ```
 
 | Overload | Description |
@@ -6805,6 +7541,8 @@ foreach (ref readonly ValidationIssue issue in errors.AsSpan()) Consume(issue);
 
 Returns a zero-allocation readonly view over the owned issues.
 
+**Returns:** A span over the issues, in order.
+
 #### Member: `ValidationErrors.Count`
 
 **Example**
@@ -6848,6 +7586,8 @@ Maps a third-party validation list without coupling to its assembly.
 - `failures`: Failures to map; at least one is required.
 - `map`: Maps each failure to a validation issue, in list order.
 
+**Returns:** The mapped issues, one per failure.
+
 **Throws**
 
 - `ArgumentNullException`: `failures` or `map` is null.
@@ -6866,6 +7606,8 @@ Maps a third-party validation list through an inlineable value function.
 
 - `failures`: Failures to map; at least one is required.
 - `map`: Maps each failure to a validation issue, in list order.
+
+**Returns:** The mapped issues, one per failure.
 
 **Throws**
 
@@ -6887,6 +7629,8 @@ Maps a third-party validation list with caller-owned state.
 - `state`: State passed unchanged to `map`.
 - `map`: Maps each failure to a validation issue, in list order.
 
+**Returns:** The mapped issues, one per failure.
+
 **Throws**
 
 - `ArgumentNullException`: `failures` or `map` is null.
@@ -6907,6 +7651,8 @@ foreach (ValidationIssue issue in errors) Consume(issue);
 ##### Overload: `IEnumerator<ValidationIssue> GetEnumerator()` on `ValidationErrors`
 
 Returns an enumerator over the owned issues.
+
+**Returns:** An enumerator that yields the issues in order.
 
 #### Member: `ValidationErrors.this[]`
 
@@ -6935,6 +7681,12 @@ Gets the issue at `index`.
 ### Type: `ValidationIssue`
 
 A public-safe validation failure associated with an input path.
+
+**Example**
+
+```csharp
+ValidationIssue issue = new("lines[0].quantity", "QUANTITY_INVALID", "Quantity must be positive.");
+```
 
 | Member | Description |
 | --- | --- |
@@ -7040,6 +7792,12 @@ Gets the issue severity.
 
 Describes the diagnostic severity of a validation issue.
 
+**Example**
+
+```csharp
+ValidationIssue issue = new("discount", "DISCOUNT_UNUSUAL", "The discount is unusually high.", ValidationSeverity.Warning);
+```
+
 | Member | Description |
 | --- | --- |
 | [`Error`](#member-validationseverityerror) | The input is invalid and processing cannot continue. |
@@ -7117,6 +7875,13 @@ public static int GetId(User value) => value.Id;
 
 #### Member: `ValueFunctionGenerator.ValueFunctionGenerator`
 
+**Example**
+
+```csharp
+[GenerateValueFunction]
+public static decimal Total(Order order) => order.Lines.Sum(static (OrderLine line) => line.Price);
+```
+
 | Overload | Description |
 | --- | --- |
 | [`ValueFunctionGenerator()`](#overload-valuefunctiongenerator-on-valuefunctiongenerator) | Creates the generator instance used by the Roslyn compiler host. |
@@ -7128,6 +7893,12 @@ Creates the generator instance used by the Roslyn compiler host.
 Application code does not construct the generator; the compiler host discovers it through `GeneratorAttribute`.
 
 #### Member: `ValueFunctionGenerator.Initialize`
+
+**Example**
+
+```csharp
+Result<decimal, Error> total = order.Map(Orders.Functions.Total);
+```
 
 | Overload | Description |
 | --- | --- |
@@ -7152,6 +7923,12 @@ The Roslyn compiler host invokes this method. Application code uses the emitted 
 
 Provides opt-in C# query-expression operators for results and options.
 
+**Example**
+
+```csharp
+Result<int, LoadError> id = from user in result select user.Id;
+```
+
 | Member | Description |
 | --- | --- |
 | [`Select`](#member-queryextensionsselect) | Projects a present option; this is query syntax's map operation. |
@@ -7163,7 +7940,7 @@ Provides opt-in C# query-expression operators for results and options.
 **Example**
 
 ```csharp
-Result<int, LoadError> id = from user in result select user.Id;
+Option<string> email = from user in option select user.Email;
 ```
 
 | Overload | Description |
@@ -7177,11 +7954,15 @@ Projects a present option; this is query syntax's map operation.
 
 **Type parameters**
 
+- `T`: Value type.
 - `TResult`: Mapped value type.
 
 **Parameters**
 
+- `source`: Option the query reads from.
 - `selector`: Projection invoked only for `Some`.
+
+**Returns:** The projected value, or `None` when the source is absent.
 
 ##### Overload: `Result<TResult, TError> Select<T, TError, TResult>(in Result<T, TError> source, Func<T, TResult> selector)` on `QueryExtensions`
 
@@ -7189,18 +7970,23 @@ Projects a successful result; this is query syntax's map operation.
 
 **Type parameters**
 
+- `T`: Success value type.
+- `TError`: Error type.
 - `TResult`: Mapped success type.
 
 **Parameters**
 
+- `source`: Result the query reads from.
 - `selector`: Projection invoked only for success.
+
+**Returns:** The projected success, or the original failure.
 
 #### Member: `QueryExtensions.SelectMany`
 
 **Example**
 
 ```csharp
-Result<Invoice, LoadError> invoice = from user in userResult from account in LoadAccount(user) select new Invoice(user, account);
+Option<Receipt> receipt = from order in FindOrder(id) from payment in FindPayment(order) select new Receipt(order, payment);
 ```
 
 | Overload | Description |
@@ -7214,13 +8000,17 @@ Binds and projects present options for multi-from query expressions.
 
 **Type parameters**
 
+- `T`: Value type.
 - `TIntermediate`: Value type produced by `bind`.
 - `TResult`: Projected value type.
 
 **Parameters**
 
+- `source`: Option the query reads from.
 - `bind`: Continuation invoked only for `Some`.
 - `project`: Projection of the source and intermediate values, invoked only when both are present.
+
+**Returns:** The projected value, or `None` when either option is absent.
 
 ##### Overload: `Result<TResult, TError> SelectMany<T, TError, TIntermediate, TResult>(in Result<T, TError> source, Func<T, Result<TIntermediate, TError>> bind, Func<T, TIntermediate, TResult> project)` on `QueryExtensions`
 
@@ -7228,13 +8018,18 @@ Binds and projects successful results for multi-from query expressions.
 
 **Type parameters**
 
+- `T`: Success value type.
+- `TError`: Error type.
 - `TIntermediate`: Success type produced by `bind`.
 - `TResult`: Projected success type.
 
 **Parameters**
 
+- `source`: Result the query reads from.
 - `bind`: Continuation invoked only for success.
 - `project`: Projection of the source and intermediate values, invoked only when both succeed.
+
+**Returns:** The projected success, or the first failure.
 
 #### Member: `QueryExtensions.Where`
 
@@ -7252,9 +8047,16 @@ Option<User> active = from user in option where user.IsActive select user;
 
 Keeps a present option only when its predicate succeeds.
 
+**Type parameters**
+
+- `T`: Value type.
+
 **Parameters**
 
+- `source`: Option the query reads from.
 - `predicate`: Predicate invoked only for a present value.
+
+**Returns:** The source when present and accepted; otherwise `None`.
 
 
 ## Package MonadicTypes.NET.Testing
@@ -7265,11 +8067,23 @@ Keeps a present option only when its predicate succeeds.
 
 Exception thrown by framework-neutral MonadicTypes.NET test assertions.
 
+**Example**
+
+```csharp
+MonadicAssertionException failure = Assert.Throws<MonadicAssertionException>(() => missing.ValueOrFail());
+```
+
 | Member | Description |
 | --- | --- |
 | [`MonadicAssertionException`](#member-monadicassertionexceptionmonadicassertionexception) | Exception thrown by framework-neutral MonadicTypes.NET test assertions. |
 
 #### Member: `MonadicAssertionException.MonadicAssertionException`
+
+**Example**
+
+```csharp
+MonadicAssertionException failure = Assert.Throws<MonadicAssertionException>(() => missing.ValueOrFail());
+```
 
 | Overload | Description |
 | --- | --- |
@@ -7287,6 +8101,12 @@ Exception thrown by framework-neutral MonadicTypes.NET test assertions.
 
 Provides framework-neutral assertions for tests of monadic values.
 
+**Example**
+
+```csharp
+Order order = PlaceOrder(request).ValueOrFail("placing a valid order");
+```
+
 | Member | Description |
 | --- | --- |
 | [`ErrorOrFail`](#member-monadicassertionserrororfail) | Returns the failure error or throws a test assertion exception. |
@@ -7297,6 +8117,12 @@ Provides framework-neutral assertions for tests of monadic values.
 | [`ValueOrFail`](#member-monadicassertionsvalueorfail) | Returns the present value or throws a test assertion exception. |
 
 #### Member: `MonadicAssertions.ErrorOrFail`
+
+**Example**
+
+```csharp
+Error error = PlaceOrder(emptyCart).ErrorOrFail();
+```
 
 | Overload | Description |
 | --- | --- |
@@ -7324,6 +8150,12 @@ Returns the failure error or throws a test assertion exception.
 
 #### Member: `MonadicAssertions.ShouldBeError`
 
+**Example**
+
+```csharp
+Result<Invoice, Error> refused = Issue(unpaidOrder).ShouldBeError();
+```
+
 | Overload | Description |
 | --- | --- |
 | [`Result<T, TError> ShouldBeError<T, TError>(Result<T, TError> result, string? message)`](#overload-resultt-terror-shouldbeerrort-terrorresultt-terror-result-string-message-on-monadicassertions) | Asserts that a result is failed and returns it for further checks. |
@@ -7350,6 +8182,12 @@ Asserts that a result is failed and returns it for further checks.
 
 #### Member: `MonadicAssertions.ShouldBeNone`
 
+**Example**
+
+```csharp
+Option<User> deleted = users.Find(removedUserId).ShouldBeNone("the user was removed");
+```
+
 | Overload | Description |
 | --- | --- |
 | [`Option<T> ShouldBeNone<T>(Option<T> option, string? message)`](#overload-optiont-shouldbenonetoptiont-option-string-message-on-monadicassertions) | Asserts that an option is empty and returns it for further checks. |
@@ -7374,6 +8212,12 @@ Asserts that an option is empty and returns it for further checks.
 - `MonadicAssertionException`: `option` is `Some`.
 
 #### Member: `MonadicAssertions.ShouldBeOk`
+
+**Example**
+
+```csharp
+Result<Invoice, Error> invoice = Issue(order).ShouldBeOk("a paid order is invoiced");
+```
 
 | Overload | Description |
 | --- | --- |
@@ -7401,6 +8245,12 @@ Asserts that a result is successful and returns it for further checks.
 
 #### Member: `MonadicAssertions.ShouldBeSome`
 
+**Example**
+
+```csharp
+Option<Receipt> receipt = receipts.Find(orderId).ShouldBeSome();
+```
+
 | Overload | Description |
 | --- | --- |
 | [`Option<T> ShouldBeSome<T>(Option<T> option, string? message)`](#overload-optiont-shouldbesometoptiont-option-string-message-on-monadicassertions) | Asserts that an option is present and returns it for further checks. |
@@ -7425,6 +8275,12 @@ Asserts that an option is present and returns it for further checks.
 - `MonadicAssertionException`: `option` is `None`.
 
 #### Member: `MonadicAssertions.ValueOrFail`
+
+**Example**
+
+```csharp
+User user = users.Find(userId).ValueOrFail("the user was seeded");
+```
 
 | Overload | Description |
 | --- | --- |

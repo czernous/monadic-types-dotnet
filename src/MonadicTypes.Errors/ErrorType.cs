@@ -103,27 +103,87 @@ public enum ErrorType : byte
     /// </example>
     Custom = 12,
     /// <summary>A payment or entitlement requirement prevented the operation.</summary>
+    /// <example>
+    /// <code language="csharp">
+    /// ErrorType category = ErrorType.PaymentRequired;
+    /// </code>
+    /// </example>
     PaymentRequired = 13,
     /// <summary>The requested representation is not acceptable.</summary>
+    /// <example>
+    /// <code language="csharp">
+    /// ErrorType category = ErrorType.NotAcceptable;
+    /// </code>
+    /// </example>
     NotAcceptable = 14,
     /// <summary>The client took too long to send the request.</summary>
+    /// <example>
+    /// <code language="csharp">
+    /// ErrorType category = ErrorType.RequestTimeout;
+    /// </code>
+    /// </example>
     RequestTimeout = 15,
     /// <summary>The requested resource was deliberately removed.</summary>
+    /// <example>
+    /// <code language="csharp">
+    /// ErrorType category = ErrorType.Gone;
+    /// </code>
+    /// </example>
     Gone = 16,
     /// <summary>A supplied request precondition was not met.</summary>
+    /// <example>
+    /// <code language="csharp">
+    /// ErrorType category = ErrorType.PreconditionFailed;
+    /// </code>
+    /// </example>
     PreconditionFailed = 17,
     /// <summary>The request content exceeded the accepted limit.</summary>
+    /// <example>
+    /// <code language="csharp">
+    /// ErrorType category = ErrorType.ContentTooLarge;
+    /// </code>
+    /// </example>
     ContentTooLarge = 18,
     /// <summary>The request media type is not supported.</summary>
+    /// <example>
+    /// <code language="csharp">
+    /// ErrorType category = ErrorType.UnsupportedMediaType;
+    /// </code>
+    /// </example>
     UnsupportedMediaType = 19,
     /// <summary>The request was valid but could not be processed semantically.</summary>
+    /// <example>
+    /// <code language="csharp">
+    /// ErrorType category = ErrorType.UnprocessableContent;
+    /// </code>
+    /// </example>
     UnprocessableContent = 20,
     /// <summary>The target resource is locked.</summary>
+    /// <example>
+    /// <code language="csharp">
+    /// ErrorType category = ErrorType.Locked;
+    /// </code>
+    /// </example>
     Locked = 21,
     /// <summary>The request requires a precondition.</summary>
+    /// <example>
+    /// <code language="csharp">
+    /// ErrorType category = ErrorType.PreconditionRequired;
+    /// </code>
+    /// </example>
     PreconditionRequired = 22,
     /// <summary>An upstream gateway returned an unusable response.</summary>
+    /// <example>
+    /// <code language="csharp">
+    /// ErrorType category = ErrorType.BadGateway;
+    /// </code>
+    /// </example>
     BadGateway = 23,
     /// <summary>The requested operation is not implemented.</summary>
+    /// <example>
+    /// <code language="csharp">
+    /// ErrorType category = ErrorType.NotImplemented;
+    /// </code>
+    /// </example>
     NotImplemented = 24,
 }

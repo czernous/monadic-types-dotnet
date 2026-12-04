@@ -22,6 +22,7 @@ internal static class XmlDocumentationReader
         string xmlPath)
     {
         Dictionary<string, XmlMember> documentation = ReadDocumentation(xmlPath, publicMembers.Count);
+        Dictionary<string, XmlMember> blocks = ExtensionBlocks(documentation);
         List<DocumentedMember> members = new(publicMembers.Count);
         foreach (KeyValuePair<string, PublicApiMember> item in publicMembers)
         {
@@ -31,7 +32,7 @@ internal static class XmlDocumentationReader
                 continue;
             }
 
-            XmlMember member = ResolveMember(documentation, item.Key);
+            XmlMember member = ResolveMember(documentation, blocks, item.Key);
             members.Add(new DocumentedMember(
                 item.Key,
                 member.Summary,
@@ -42,7 +43,11 @@ internal static class XmlDocumentationReader
                 Returns: member.Returns,
                 Exceptions: member.Exceptions,
                 Parameters: member.Parameters,
-                TypeParameters: member.TypeParameters));
+                TypeParameters: member.TypeParameters,
+                ExpectedParameters: item.Value.Parameters,
+                ExpectedTypeParameters: item.Value.TypeParameters,
+                ExpectsReturns: item.Value.ReturnsValue,
+                ExampleHasCode: member.ExampleHasCode));
         }
 
         members.Sort(static (left, right) => CompareMembers(left, right));
@@ -66,6 +71,51 @@ internal static class XmlDocumentationReader
             left.Label,
             right.Label);
         return label is 0 ? StringComparer.Ordinal.Compare(left.Id, right.Id) : label;
+    }
+
+    /// <summary>
+    /// The compiler documents an extension block's receiver and type parameters on a marker type nested in the
+    /// block's grouping type, and points each implementation member at a skeleton in that same grouping type. One
+    /// grouping type can hold several blocks over the same receiver shape, so their documentation is pooled per
+    /// grouping type; names that differ between those blocks stay distinct, so a block left undocumented is still
+    /// reported unless another block in its group documents the very same names.
+    /// </summary>
+    /// <param name="documentation">Every documented member, keyed by documentation id.</param>
+    private static Dictionary<string, XmlMember> ExtensionBlocks(Dictionary<string, XmlMember> documentation)
+    {
+        Dictionary<string, XmlMember> blocks = new(StringComparer.Ordinal);
+        foreach (KeyValuePair<string, XmlMember> item in documentation)
+        {
+            int marker = item.Key.IndexOf(".<M>$", StringComparison.Ordinal);
+            if (item.Key is not ['T', ':', ..] || marker < 0)
+            {
+                continue;
+            }
+
+            string grouping = item.Key[2..marker];
+            blocks[grouping] = blocks.TryGetValue(grouping, out XmlMember existing)
+                ? existing with
+                {
+                    Parameters = [.. existing.Parameters, .. item.Value.Parameters],
+                    TypeParameters = [.. existing.TypeParameters, .. item.Value.TypeParameters],
+                }
+                : item.Value;
+        }
+
+        return blocks;
+    }
+
+    private static XmlMember WithBlock(XmlMember member, Dictionary<string, XmlMember> blocks, string skeleton)
+    {
+        int grouping = skeleton.IndexOf("<G>$", StringComparison.Ordinal);
+        int end = grouping < 0 ? -1 : skeleton.IndexOf('.', grouping);
+        return end > 2 && blocks.TryGetValue(skeleton[2..end], out XmlMember block)
+            ? member with
+            {
+                Parameters = [.. block.Parameters, .. member.Parameters],
+                TypeParameters = [.. block.TypeParameters, .. member.TypeParameters],
+            }
+            : member;
     }
 
     private static Dictionary<string, XmlMember> ReadDocumentation(
@@ -118,7 +168,7 @@ internal static class XmlDocumentationReader
                     "summary" => state with { Summary = ReadFormattedElement(reader) },
                     "remarks" => state with { Remarks = ReadFormattedElement(reader) },
                     "returns" => state with { Returns = ReadFormattedElement(reader) },
-                    "example" => state with { Example = ReadExample(reader) },
+                    "example" => ReadExampleElement(reader, state),
                     "exception" => ReadException(reader, state),
                     "param" => ReadParameter(reader, state),
                     "typeparam" => ReadTypeParameter(reader, state),
@@ -130,6 +180,7 @@ internal static class XmlDocumentationReader
             return new XmlMember(
                 state.Summary ?? string.Empty,
                 state.Example ?? string.Empty,
+                state.ExampleHasCode,
                 state.Inheritdoc,
                 state.Remarks ?? string.Empty,
                 state.Returns ?? string.Empty,
@@ -141,6 +192,12 @@ internal static class XmlDocumentationReader
         {
             state.Dispose();
         }
+    }
+
+    private static XmlParseState ReadExampleElement(XmlReader reader, XmlParseState state)
+    {
+        (string example, bool hasCode) = ReadExample(reader);
+        return state with { Example = example, ExampleHasCode = hasCode };
     }
 
     private static XmlParseState ReadInheritdoc(XmlReader reader, XmlParseState state)
@@ -191,7 +248,7 @@ internal static class XmlDocumentationReader
     }
 
     [SuppressMessage("Correctness", "IDISP001:Dispose created", Justification = "The builder is disposed in a finally block; a using declaration cannot be passed by ref to the append helpers.")]
-    private static string ReadExample(XmlReader reader)
+    private static (string Text, bool HasCode) ReadExample(XmlReader reader)
     {
         int exampleDepth = reader.Depth;
         string? code = null;
@@ -201,7 +258,7 @@ internal static class XmlDocumentationReader
         {
             if (reader.IsEmptyElement || !reader.Read())
             {
-                return string.Empty;
+                return (string.Empty, false);
             }
 
             while (reader.NodeType is not XmlNodeType.EndElement || reader.Depth != exampleDepth)
@@ -216,7 +273,7 @@ internal static class XmlDocumentationReader
             }
 
             _ = reader.Read();
-            return code ?? fallback.ToString().Trim();
+            return code is null ? (fallback.ToString().Trim(), false) : (code, code.Length is not 0);
         }
         finally
         {
@@ -246,7 +303,10 @@ internal static class XmlDocumentationReader
         return current;
     }
 
-    private static XmlMember ResolveMember(Dictionary<string, XmlMember> documentation, string id)
+    private static XmlMember ResolveMember(
+        Dictionary<string, XmlMember> documentation,
+        Dictionary<string, XmlMember> blocks,
+        string id)
     {
         string current = id;
         for (int depth = 0; depth < 16 && documentation.TryGetValue(current, out XmlMember member); depth++)
@@ -259,7 +319,7 @@ internal static class XmlDocumentationReader
                 || member.Parameters.Length is not 0
                 || member.TypeParameters.Length is not 0)
             {
-                return member;
+                return depth is 0 ? member : WithBlock(member, blocks, current);
             }
 
             if (member.Inheritdoc is null)
@@ -498,6 +558,7 @@ internal static class XmlDocumentationReader
     {
         public string? Summary;
         public string? Example;
+        public bool ExampleHasCode;
         public string? Inheritdoc;
         public string? Remarks;
         public string? Returns;
@@ -520,6 +581,7 @@ internal static class XmlDocumentationReader
     private readonly record struct XmlMember(
         string Summary,
         string Example,
+        bool ExampleHasCode,
         string? Inheritdoc,
         string Remarks,
         string Returns,
@@ -530,7 +592,8 @@ internal static class XmlDocumentationReader
         public static XmlMember Empty { get; } = new(
             string.Empty,
             string.Empty,
-Inheritdoc: null,
+            ExampleHasCode: false,
+            Inheritdoc: null,
             string.Empty,
             string.Empty,
             [],

@@ -54,6 +54,12 @@ public sealed class ValueFunctionGenerator : IIncrementalGenerator
 
     /// <summary>Creates the generator instance used by the Roslyn compiler host.</summary>
     /// <remarks>Application code does not construct the generator; the compiler host discovers it through <see cref="GeneratorAttribute"/>.</remarks>
+    /// <example>
+    /// <code language="csharp">
+    /// [GenerateValueFunction]
+    /// public static decimal Total(Order order) =&gt; order.Lines.Sum(static (OrderLine line) =&gt; line.Price);
+    /// </code>
+    /// </example>
     public ValueFunctionGenerator()
     {
     }
@@ -61,6 +67,11 @@ public sealed class ValueFunctionGenerator : IIncrementalGenerator
     /// <summary>Registers attribute emission, method discovery, validation, and adapter generation.</summary>
     /// <remarks>The Roslyn compiler host invokes this method. Application code uses the emitted attribute and callable members instead.</remarks>
     /// <param name="context">The incremental generator initialization context.</param>
+    /// <example>
+    /// <code language="csharp">
+    /// Result&lt;decimal, Error&gt; total = order.Map(Orders.Functions.Total);
+    /// </code>
+    /// </example>
     public void Initialize(IncrementalGeneratorInitializationContext context)
     {
         context.RegisterPostInitializationOutput(static output =>

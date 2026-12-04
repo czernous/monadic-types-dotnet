@@ -3,6 +3,11 @@ using System.Runtime.CompilerServices;
 namespace MonadicTypes;
 
 /// <summary>Combines independent results using fail-fast semantics.</summary>
+/// <example>
+/// <code language="csharp">
+/// Result&lt;Receipt, CheckoutError&gt; receipt = ResultCombination.Map(customer, order, static (c, o) =&gt; new Receipt(c, o));
+/// </code>
+/// </example>
 public static partial class ResultCombination
 {
     /// <summary>Combines two unit results and returns the first failure in argument order.</summary>
@@ -29,6 +34,12 @@ public static partial class ResultCombination
         };
 
     /// <summary>Combines a span of unit results and returns the first failure in span order.</summary>
+    /// <example>
+    /// <code language="csharp">
+    /// ReadOnlySpan&lt;Result&lt;Unit, ValidationError&gt;&gt; checks = [nameCheck, emailCheck, ageCheck];
+    /// Result&lt;Unit, ValidationError&gt; valid = ResultCombination.Combine(checks);
+    /// </code>
+    /// </example>
     /// <typeparam name="TError">Failure type.</typeparam>
     /// <param name="results">Results to inspect exactly once.</param>
     /// <returns>Success when every input succeeds; otherwise the first failure.</returns>
@@ -108,6 +119,12 @@ public static partial class ResultCombination
     }
 
     /// <summary>Projects three independent success values and returns the first failure.</summary>
+    /// <returns>The projected success or the first failure in argument order.</returns>
+    /// <example>
+    /// <code language="csharp">
+    /// Result&lt;Receipt, CheckoutError&gt; receipt = ResultCombination.Map(customer, order, address, static (c, o, a) =&gt; new Receipt(c, o, a));
+    /// </code>
+    /// </example>
     /// <typeparam name="T1">Input 1 success type.</typeparam>
     /// <typeparam name="T2">Input 2 success type.</typeparam>
     /// <typeparam name="T3">Input 3 success type.</typeparam>
@@ -141,6 +158,12 @@ public static partial class ResultCombination
     }
 
     /// <summary>Projects four independent success values and returns the first failure.</summary>
+    /// <returns>The projected success or the first failure in argument order.</returns>
+    /// <example>
+    /// <code language="csharp">
+    /// Result&lt;Receipt, CheckoutError&gt; receipt = ResultCombination.Map(customer, order, address, payment, static (c, o, a, p) =&gt; new Receipt(c, o, a, p));
+    /// </code>
+    /// </example>
     /// <typeparam name="T1">Input 1 success type.</typeparam>
     /// <typeparam name="T2">Input 2 success type.</typeparam>
     /// <typeparam name="T3">Input 3 success type.</typeparam>
@@ -185,6 +208,12 @@ public static partial class ResultCombination
     }
 
     /// <summary>Projects five independent success values and returns the first failure.</summary>
+    /// <returns>The projected success or the first failure in argument order.</returns>
+    /// <example>
+    /// <code language="csharp">
+    /// Result&lt;Receipt, CheckoutError&gt; receipt = ResultCombination.Map(customer, order, address, payment, discount, static (c, o, a, p, d) =&gt; new Receipt(c, o, a, p, d));
+    /// </code>
+    /// </example>
     /// <typeparam name="T1">Input 1 success type.</typeparam>
     /// <typeparam name="T2">Input 2 success type.</typeparam>
     /// <typeparam name="T3">Input 3 success type.</typeparam>
@@ -238,6 +267,12 @@ public static partial class ResultCombination
     }
 
     /// <summary>Projects six independent success values and returns the first failure.</summary>
+    /// <returns>The projected success or the first failure in argument order.</returns>
+    /// <example>
+    /// <code language="csharp">
+    /// Result&lt;Receipt, CheckoutError&gt; receipt = ResultCombination.Map(customer, order, address, payment, discount, warehouse, static (c, o, a, p, d, w) =&gt; new Receipt(c, o, a, p, d, w));
+    /// </code>
+    /// </example>
     /// <typeparam name="T1">Input 1 success type.</typeparam>
     /// <typeparam name="T2">Input 2 success type.</typeparam>
     /// <typeparam name="T3">Input 3 success type.</typeparam>
@@ -330,6 +365,12 @@ public static partial class ResultCombination
     }
 
     /// <summary>Binds three independent success values and returns the first failure.</summary>
+    /// <returns>The continuation's result or the first input failure in argument order.</returns>
+    /// <example>
+    /// <code language="csharp">
+    /// Result&lt;Receipt, CheckoutError&gt; receipt = ResultCombination.Bind(customer, order, address, static (c, o, a) =&gt; Receipt.Create(c, o, a));
+    /// </code>
+    /// </example>
     /// <typeparam name="T1">Input 1 success type.</typeparam>
     /// <typeparam name="T2">Input 2 success type.</typeparam>
     /// <typeparam name="T3">Input 3 success type.</typeparam>
@@ -363,6 +404,12 @@ public static partial class ResultCombination
     }
 
     /// <summary>Binds four independent success values and returns the first failure.</summary>
+    /// <returns>The continuation's result or the first input failure in argument order.</returns>
+    /// <example>
+    /// <code language="csharp">
+    /// Result&lt;Receipt, CheckoutError&gt; receipt = ResultCombination.Bind(customer, order, address, payment, static (c, o, a, p) =&gt; Receipt.Create(c, o, a, p));
+    /// </code>
+    /// </example>
     /// <typeparam name="T1">Input 1 success type.</typeparam>
     /// <typeparam name="T2">Input 2 success type.</typeparam>
     /// <typeparam name="T3">Input 3 success type.</typeparam>
@@ -405,6 +452,12 @@ public static partial class ResultCombination
     }
 
     /// <summary>Binds five independent success values and returns the first failure.</summary>
+    /// <returns>The continuation's result or the first input failure in argument order.</returns>
+    /// <example>
+    /// <code language="csharp">
+    /// Result&lt;Receipt, CheckoutError&gt; receipt = ResultCombination.Bind(customer, order, address, payment, discount, static (c, o, a, p, d) =&gt; Receipt.Create(c, o, a, p, d));
+    /// </code>
+    /// </example>
     /// <typeparam name="T1">Input 1 success type.</typeparam>
     /// <typeparam name="T2">Input 2 success type.</typeparam>
     /// <typeparam name="T3">Input 3 success type.</typeparam>
@@ -456,6 +509,12 @@ public static partial class ResultCombination
     }
 
     /// <summary>Binds six independent success values and returns the first failure.</summary>
+    /// <returns>The continuation's result or the first input failure in argument order.</returns>
+    /// <example>
+    /// <code language="csharp">
+    /// Result&lt;Receipt, CheckoutError&gt; receipt = ResultCombination.Bind(customer, order, address, payment, discount, warehouse, static (c, o, a, p, d, w) =&gt; Receipt.Create(c, o, a, p, d, w));
+    /// </code>
+    /// </example>
     /// <typeparam name="T1">Input 1 success type.</typeparam>
     /// <typeparam name="T2">Input 2 success type.</typeparam>
     /// <typeparam name="T3">Input 3 success type.</typeparam>

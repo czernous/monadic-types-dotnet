@@ -23,14 +23,14 @@ using System.Diagnostics;
 using System.Diagnostics.Metrics;
 using MonadicTypes;
 
-using var meter = new Meter("Orders");
-var metrics = new ErrorMetrics(meter);
+using Meter meter = new("Orders");
+ErrorMetrics metrics = new(meter);
 
 Result<Order, Error> result = LoadOrder();
-result.TapError(error =>
+result.TapError(metrics, static (error, recorder) =>
 {
     ErrorTelemetry.Record(Activity.Current, error);
-    metrics.Record(error);
+    recorder.Record(error);
 });
 ```
 
