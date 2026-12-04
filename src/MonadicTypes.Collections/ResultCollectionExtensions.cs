@@ -54,26 +54,9 @@ public static class ResultCollectionExtensions
         {
             ArgumentNullException.ThrowIfNull(source);
             ArgumentNullException.ThrowIfNull(selector);
-
-            int count = source.Count;
-            if (count is 0)
-            {
-                return Result<TResult[], TError>.Ok([]);
-            }
-
-            TResult[] output = new TResult[count];
-            for (int index = 0; index < count; index++)
-            {
-                Result<TResult, TError> selected = selector(source[index]);
-                if (selected.IsFailure)
-                {
-                    return Result<TResult[], TError>.Fail(selected.Error);
-                }
-
-                output[index] = selected.Value;
-            }
-
-            return Result<TResult[], TError>.Ok(output);
+            return ResultCollectionExtensions.TraverseToArray<TSource, TResult, TError, DelegateSelector<TSource, Result<TResult, TError>>>(
+                source,
+                new DelegateSelector<TSource, Result<TResult, TError>>(selector));
         }
 
         /// <summary>Traverses each item once using caller-owned state and returns a new array.</summary>
@@ -96,26 +79,9 @@ public static class ResultCollectionExtensions
         {
             ArgumentNullException.ThrowIfNull(source);
             ArgumentNullException.ThrowIfNull(selector);
-
-            int count = source.Count;
-            if (count is 0)
-            {
-                return Result<TResult[], TError>.Ok([]);
-            }
-
-            TResult[] output = new TResult[count];
-            for (int index = 0; index < count; index++)
-            {
-                Result<TResult, TError> selected = selector(source[index], state);
-                if (selected.IsFailure)
-                {
-                    return Result<TResult[], TError>.Fail(selected.Error);
-                }
-
-                output[index] = selected.Value;
-            }
-
-            return Result<TResult[], TError>.Ok(output);
+            return ResultCollectionExtensions.TraverseToArray<TSource, TResult, TError, StateSelector<TSource, TState, Result<TResult, TError>>>(
+                source,
+                new StateSelector<TSource, TState, Result<TResult, TError>>(state, selector));
         }
 
         /// <summary>Traverses each item once using an allocation-free callable and returns a new array.</summary>
@@ -200,24 +166,9 @@ public static class ResultCollectionExtensions
             where TError : notnull
         {
             ArgumentNullException.ThrowIfNull(selector);
-            if (source.IsEmpty)
-            {
-                return Result<TResult[], TError>.Ok([]);
-            }
-
-            TResult[] output = new TResult[source.Length];
-            for (int index = 0; index < source.Length; index++)
-            {
-                Result<TResult, TError> selected = selector(source[index]);
-                if (selected.IsFailure)
-                {
-                    return Result<TResult[], TError>.Fail(selected.Error);
-                }
-
-                output[index] = selected.Value;
-            }
-
-            return Result<TResult[], TError>.Ok(output);
+            return ResultCollectionExtensions.TraverseToArray<TSource, TResult, TError, DelegateSelector<TSource, Result<TResult, TError>>>(
+                source,
+                new DelegateSelector<TSource, Result<TResult, TError>>(selector));
         }
 
         /// <summary>Traverses each span item once using caller-owned state and returns a new array.</summary>
@@ -239,24 +190,9 @@ public static class ResultCollectionExtensions
             where TError : notnull
         {
             ArgumentNullException.ThrowIfNull(selector);
-            if (source.IsEmpty)
-            {
-                return Result<TResult[], TError>.Ok([]);
-            }
-
-            TResult[] output = new TResult[source.Length];
-            for (int index = 0; index < source.Length; index++)
-            {
-                Result<TResult, TError> selected = selector(source[index], state);
-                if (selected.IsFailure)
-                {
-                    return Result<TResult[], TError>.Fail(selected.Error);
-                }
-
-                output[index] = selected.Value;
-            }
-
-            return Result<TResult[], TError>.Ok(output);
+            return ResultCollectionExtensions.TraverseToArray<TSource, TResult, TError, StateSelector<TSource, TState, Result<TResult, TError>>>(
+                source,
+                new StateSelector<TSource, TState, Result<TResult, TError>>(state, selector));
         }
 
         /// <summary>Traverses each span item once using an allocation-free callable and returns a new array.</summary>
