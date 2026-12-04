@@ -10,6 +10,8 @@
 
 **Spec:** `docs/design/2026-12-03-standards-pass.md`
 
+**Status:** Complete, 2026-12-04. Delivered in #50-#59 and #61-#66 and the pull request that adds this line; the step checkboxes below were tracked in the working notes rather than ticked here. Measured outcome: `benchmarks/baseline.md`, "2026-12-04 Standards Pass Re-Measurement".
+
 ## Global Constraints
 
 - Public repository: no employer, client or private terms in code, comments, commits, PRs or issues; examples use generic domains. The commit hooks and `.git/info/sensitive-terms` enforce it; never bypass a hook (`--no-verify` is forbidden).

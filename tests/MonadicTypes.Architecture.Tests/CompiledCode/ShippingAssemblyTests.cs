@@ -31,12 +31,13 @@ public sealed class ShippingAssemblyTests
 
     /// <summary>
     /// Synchronous reads of a task's result that cannot block, keyed
-    /// <c language="text">Assembly Caller -&gt; Target</c>, each with the reason. Shrink-only: an entry the scan
+    /// <c language="text">Assembly Caller -&gt; Target</c>, each with the reason. This is a reviewed allowlist of
+    /// the completed-task fast path, not debt waiting for a fix: the reads are the design. An entry the scan
     /// no longer finds fails <see cref="RuntimePackagesNeverBlock"/>, so the list cannot go stale. A read belongs
     /// here only when a completed-task check guards every path to it. Overloads share a caller name, so one
     /// entry covers every overload of that name.
     /// </summary>
-    private static readonly Dictionary<string, string> KnownBlockingFastPaths = new(StringComparer.Ordinal)
+    private static readonly Dictionary<string, string> CompletedFastPaths = new(StringComparer.Ordinal)
     {
         [$"{AsyncPackage} AsyncResultExtensions.CompleteMap -> {ValueTaskResult}"] =
             "pending.Result is the true arm of pending.IsCompletedSuccessfully ? ... : AwaitMap(...).",
@@ -57,12 +58,6 @@ public sealed class ShippingAssemblyTests
             "pending.GetAwaiter().GetResult() runs inside if (pending.IsCompletedSuccessfully); it observes the " +
             "completed ValueTask once, as CA2012 requires, and never blocks.",
     };
-
-    /// <summary>
-    /// <c language="csharp">System.Linq</c> calls in shipping code that a fix row removes, keyed like the
-    /// findings. Shrink-only, the same way as <see cref="KnownBlockingFastPaths"/>.
-    /// </summary>
-    private static readonly Dictionary<string, string> KnownLinqCalls = new(StringComparer.Ordinal);
 
     private const string AsyncPackage = "MonadicTypes.Async";
     private const string EffectsPackage = "MonadicTypes.Effects";
@@ -139,27 +134,29 @@ public sealed class ShippingAssemblyTests
         AssertOnlyKnown(
             assemblyPath,
             CompiledCodeScanner.FindBlockingWaits(assemblyPath),
-            KnownBlockingFastPaths,
-            nameof(KnownBlockingFastPaths),
+            CompletedFastPaths,
+            nameof(CompletedFastPaths),
             "blocks on a task. Await it, or read it only behind a completed-task check");
 
     [Theory]
     [MemberData(nameof(RuntimeAssemblies))]
-    public void RuntimePackagesUseNoLinq(string assemblyPath) =>
-        AssertOnlyKnown(
-            assemblyPath,
-            CompiledCodeScanner.FindLinqCalls(assemblyPath),
-            KnownLinqCalls,
-            nameof(KnownLinqCalls),
-            "calls System.Linq, which allocates enumerators and delegates that an explicit loop does not");
+    public void RuntimePackagesUseNoLinq(string assemblyPath)
+    {
+        ImmutableArray<string> calls = CompiledCodeScanner.FindLinqCalls(assemblyPath);
+
+        Assert.True(
+            calls.IsEmpty,
+            $"{Path.GetFileName(assemblyPath)} calls System.Linq, which allocates enumerators and delegates that " +
+            $"an explicit loop does not:{Environment.NewLine}{string.Join(Environment.NewLine, calls)}");
+    }
 
     /// <summary>
     /// Fails on a finding the list does not name, and on a listed entry for this assembly the scan no longer
-    /// finds, so a shrink-only list cannot keep an entry after its fix lands.
+    /// finds, so the list cannot keep an entry the code no longer needs.
     /// </summary>
     /// <param name="assemblyPath">Path of the scanned assembly.</param>
     /// <param name="findings">What the rule found in it.</param>
-    /// <param name="known">The rule's shrink-only list of accepted findings, each with its reason.</param>
+    /// <param name="known">The rule's list of accepted findings, each with its reason.</param>
     /// <param name="listName">Name of that list, for the failure message.</param>
     /// <param name="problem">What an unexpected finding does wrong, for the failure message.</param>
     private static void AssertOnlyKnown(
