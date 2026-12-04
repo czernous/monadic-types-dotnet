@@ -8,6 +8,12 @@ namespace MonadicTypes;
 /// Vendor-neutral error counter backed by a caller-owned Meter. Export through
 /// OpenTelemetry, Prometheus, or any System.Diagnostics.Metrics listener.
 /// </summary>
+/// <example>
+/// <code language="csharp">
+/// ErrorMetrics metrics = new(new Meter("Orders.Api"));
+/// Result&lt;Order, Error&gt; observed = order.TapError(metrics, static (Error error, ErrorMetrics recorder) =&gt; recorder.Record(error));
+/// </code>
+/// </example>
 [SuppressMessage("Performance", "CA1815:Override equals and operator equals on value types", Justification = "A recorder handle is used, never compared; equality members would add public API with no use (do not erode the developer surface).")]
 public readonly struct ErrorMetrics
 {

@@ -1,6 +1,11 @@
 namespace MonadicTypes.Testing;
 
 /// <summary>Provides framework-neutral assertions for tests of monadic values.</summary>
+/// <example>
+/// <code language="csharp">
+/// Order order = PlaceOrder(request).ValueOrFail("placing a valid order");
+/// </code>
+/// </example>
 public static class MonadicAssertions
 {
     /// <summary>Returns the successful value or throws a test assertion exception.</summary>
@@ -10,6 +15,11 @@ public static class MonadicAssertions
     /// <param name="message">Optional context included in the failure message.</param>
     /// <returns>The successful value.</returns>
     /// <exception cref="MonadicAssertionException"><paramref name="result"/> is not successful.</exception>
+    /// <example>
+    /// <code language="csharp">
+    /// Order order = PlaceOrder(request).ValueOrFail();
+    /// </code>
+    /// </example>
     public static T ValueOrFail<T, TError>(this Result<T, TError> result, string? message = null)
         where TError : notnull => result.IsSuccess
             ? result.Value
@@ -21,6 +31,11 @@ public static class MonadicAssertions
     /// <param name="message">Optional context included in the failure message.</param>
     /// <returns>The present value.</returns>
     /// <exception cref="MonadicAssertionException"><paramref name="option"/> is <c language="csharp">None</c>.</exception>
+    /// <example>
+    /// <code language="csharp">
+    /// User user = users.Find(userId).ValueOrFail("the user was seeded");
+    /// </code>
+    /// </example>
     public static T ValueOrFail<T>(this Option<T> option, string? message = null) => option.IsSome
         ? option.Value
         : throw Failure(message, "Expected a Some Option, but received None.");
@@ -32,6 +47,11 @@ public static class MonadicAssertions
     /// <param name="message">Optional context included in the failure message.</param>
     /// <returns>The failure error.</returns>
     /// <exception cref="MonadicAssertionException"><paramref name="result"/> is not failed.</exception>
+    /// <example>
+    /// <code language="csharp">
+    /// Error error = PlaceOrder(emptyCart).ErrorOrFail();
+    /// </code>
+    /// </example>
     public static TError ErrorOrFail<T, TError>(this Result<T, TError> result, string? message = null)
         where TError : notnull => result.IsFailure
             ? result.Error
@@ -44,6 +64,11 @@ public static class MonadicAssertions
     /// <param name="message">Optional context included in the failure message.</param>
     /// <returns>The unchanged result.</returns>
     /// <exception cref="MonadicAssertionException"><paramref name="result"/> is not successful.</exception>
+    /// <example>
+    /// <code language="csharp">
+    /// Result&lt;Invoice, Error&gt; invoice = Issue(order).ShouldBeOk("a paid order is invoiced");
+    /// </code>
+    /// </example>
     public static Result<T, TError> ShouldBeOk<T, TError>(this Result<T, TError> result, string? message = null)
         where TError : notnull => result.IsSuccess
             ? result
@@ -56,6 +81,11 @@ public static class MonadicAssertions
     /// <param name="message">Optional context included in the failure message.</param>
     /// <returns>The unchanged result.</returns>
     /// <exception cref="MonadicAssertionException"><paramref name="result"/> is not failed.</exception>
+    /// <example>
+    /// <code language="csharp">
+    /// Result&lt;Invoice, Error&gt; refused = Issue(unpaidOrder).ShouldBeError();
+    /// </code>
+    /// </example>
     public static Result<T, TError> ShouldBeError<T, TError>(this Result<T, TError> result, string? message = null)
         where TError : notnull => result.IsFailure
             ? result
@@ -67,6 +97,11 @@ public static class MonadicAssertions
     /// <param name="message">Optional context included in the failure message.</param>
     /// <returns>The unchanged option.</returns>
     /// <exception cref="MonadicAssertionException"><paramref name="option"/> is <c language="csharp">None</c>.</exception>
+    /// <example>
+    /// <code language="csharp">
+    /// Option&lt;Receipt&gt; receipt = receipts.Find(orderId).ShouldBeSome();
+    /// </code>
+    /// </example>
     public static Option<T> ShouldBeSome<T>(this Option<T> option, string? message = null) => option.IsSome
         ? option
         : throw Failure(message, "Expected a Some Option, but received None.");
@@ -77,6 +112,11 @@ public static class MonadicAssertions
     /// <param name="message">Optional context included in the failure message.</param>
     /// <returns>The unchanged option.</returns>
     /// <exception cref="MonadicAssertionException"><paramref name="option"/> is <c language="csharp">Some</c>.</exception>
+    /// <example>
+    /// <code language="csharp">
+    /// Option&lt;User&gt; deleted = users.Find(removedUserId).ShouldBeNone("the user was removed");
+    /// </code>
+    /// </example>
     public static Option<T> ShouldBeNone<T>(this Option<T> option, string? message = null) => option.IsNone
         ? option
         : throw Failure(message, "Expected a None Option, but received Some.");
