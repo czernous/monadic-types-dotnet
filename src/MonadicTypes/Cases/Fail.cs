@@ -11,4 +11,13 @@ namespace MonadicTypes.Cases;
 /// </example>
 /// <typeparam name="TError">Error value type.</typeparam>
 /// <param name="Error">The error.</param>
-public readonly record struct Fail<TError>(TError Error) where TError : notnull;
+public readonly record struct Fail<TError>(TError Error) where TError : notnull
+{
+    /// <summary>The error.</summary>
+    /// <example>
+    /// <code language="csharp">
+    /// string code = result is Fail&lt;Error&gt; fail ? fail.Error.Code : "";
+    /// </code>
+    /// </example>
+    public TError Error { get; init; } = Error;
+}

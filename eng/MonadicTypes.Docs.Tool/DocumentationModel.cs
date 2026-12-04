@@ -11,6 +11,7 @@ internal sealed class DocumentationModel
     {
         string sourceRoot = Path.Combine(root, "src");
         string defaultFramework = ProjectInfo.ReadTargetFramework(Path.Combine(root, "Directory.Build.props"));
+        string[] packageFrameworks = ProjectInfo.ReadPackageFrameworks(Path.Combine(root, "Directory.Build.props"));
         string repositoryUrl = ProjectInfo.ReadRepositoryUrl(Path.Combine(root, "src", "Directory.Build.props"));
         string[] projectPaths = Directory.GetFiles(sourceRoot, "*.csproj", SearchOption.AllDirectories);
         Array.Sort(projectPaths, StringComparer.Ordinal);
@@ -23,7 +24,7 @@ internal sealed class DocumentationModel
                 ProjectInfo project = ProjectInfo.Load(projectPath, defaultFramework);
                 if (IsDocumentedProject(project.ProjectName))
                 {
-                    loaded[index] = LoadPackage(projectPath, project, repositoryUrl);
+                    loaded[index] = LoadPackage(projectPath, project, repositoryUrl, defaultFramework, packageFrameworks);
                 }
             });
         }
@@ -57,26 +58,54 @@ internal sealed class DocumentationModel
         !projectName.EndsWith(".Analyzers", StringComparison.Ordinal)
         && !projectName.Contains(".Roslyn", StringComparison.Ordinal);
 
+    /// <summary>
+    /// Reads a package's documented members from its primary framework build and, for a package built for every
+    /// runtime framework, adds the members that exist only on a later framework (the .NET 11 union surface),
+    /// marked with that framework. Without them a framework-specific member would ship outside the documentation
+    /// guard and the API manifest the allocation budgets are keyed by.
+    /// </summary>
+    /// <param name="projectPath">The project file.</param>
+    /// <param name="project">The project's identity and primary framework.</param>
+    /// <param name="repositoryUrl">The repository's web address.</param>
+    /// <param name="defaultFramework">The framework a project inherits when it names none.</param>
+    /// <param name="packageFrameworks">Every framework the runtime packages build for, primary first.</param>
+    /// <exception cref="InvalidDataException">A framework's build is missing, or the package documents nothing.</exception>
     private static PackageDocumentation LoadPackage(
         string projectPath,
         ProjectInfo project,
-        string repositoryUrl)
+        string repositoryUrl,
+        string defaultFramework,
+        string[] packageFrameworks)
     {
-        string output = Path.Combine(
-            Path.GetDirectoryName(projectPath)!,
-            "bin",
-            "Release",
-            project.TargetFramework,
-            project.AssemblyName);
-        string assemblyPath = output + ".dll";
-        string xmlPath = output + ".xml";
-        if (!File.Exists(assemblyPath) || !File.Exists(xmlPath))
+        List<DocumentedMember> members = ReadBuild(projectPath, project, project.TargetFramework);
+        if (string.Equals(project.TargetFramework, defaultFramework, StringComparison.Ordinal))
         {
-            throw new InvalidDataException(
-                $"No Release assembly and compiler XML pair found for {project.ProjectName}.");
+            HashSet<string> primary = new(members.Count, StringComparer.Ordinal);
+            foreach (DocumentedMember member in members)
+            {
+                _ = primary.Add(member.Id);
+            }
+
+            foreach (string framework in packageFrameworks)
+            {
+                if (string.Equals(framework, project.TargetFramework, StringComparison.Ordinal))
+                {
+                    continue;
+                }
+
+                List<DocumentedMember> later = ReadBuild(projectPath, project, framework);
+                for (int index = 0; index < later.Count; index++)
+                {
+                    if (primary.Add(later[index].Id))
+                    {
+                        members.Add(later[index] with { OnlyOn = framework });
+                    }
+                }
+            }
+
+            members.Sort(static (left, right) => XmlDocumentationReader.CompareMembers(left, right));
         }
 
-        List<DocumentedMember> members = XmlDocumentationReader.Read(assemblyPath, xmlPath);
         return members.Count is 0
             ? throw new InvalidDataException($"No public XML-documented members found for {project.ProjectName}.")
             : new PackageDocumentation
@@ -86,6 +115,22 @@ internal sealed class DocumentationModel
                 Members = members,
                 RepositoryUrl = repositoryUrl,
             };
+    }
+
+    private static List<DocumentedMember> ReadBuild(string projectPath, ProjectInfo project, string framework)
+    {
+        string output = Path.Combine(
+            Path.GetDirectoryName(projectPath)!,
+            "bin",
+            "Release",
+            framework,
+            project.AssemblyName);
+        string assemblyPath = output + ".dll";
+        string xmlPath = output + ".xml";
+        return !File.Exists(assemblyPath) || !File.Exists(xmlPath)
+            ? throw new InvalidDataException(
+                $"No Release assembly and compiler XML pair found for {project.ProjectName} ({framework}).")
+            : XmlDocumentationReader.Read(assemblyPath, xmlPath);
     }
 
     /// <summary>

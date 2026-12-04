@@ -11,4 +11,13 @@ namespace MonadicTypes.Cases;
 /// </example>
 /// <typeparam name="T">Contained value type.</typeparam>
 /// <param name="Value">The contained value.</param>
-public readonly record struct Some<T>(T Value);
+public readonly record struct Some<T>(T Value)
+{
+    /// <summary>The contained value.</summary>
+    /// <example>
+    /// <code language="csharp">
+    /// string name = option is Some&lt;User&gt; some ? some.Value.Name : "nobody";
+    /// </code>
+    /// </example>
+    public T Value { get; init; } = Value;
+}

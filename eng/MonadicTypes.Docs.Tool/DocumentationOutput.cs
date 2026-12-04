@@ -80,7 +80,7 @@ internal static class DocumentationOutput
         int memberStart = start;
         if (members[start].IsType)
         {
-            builder.Append(members[start].Summary).Append("\n\n");
+            _ = AppendOnlyOn(builder, members[start]).Append(members[start].Summary).Append("\n\n");
             if (members[start].XmlExample.Length is not 0)
             {
                 builder.Append("**Example**\n\n```csharp\n")
@@ -166,9 +166,8 @@ internal static class DocumentationOutput
         for (int index = start; index < end; index++)
         {
             DocumentedMember member = members[index];
-            builder.Append("##### Overload: `").Append(member.Signature).Append("` on `")
-                .Append(member.DeclaringType).Append("`\n\n")
-                .Append(member.Summary).Append("\n\n");
+            AppendOnlyOn(builder.Append("##### Overload: `").Append(member.Signature).Append("` on `")
+                .Append(member.DeclaringType).Append("`\n\n"), member).Append(member.Summary).Append("\n\n");
             if (member.Remarks.Length is not 0)
             {
                 builder.Append(member.Remarks).Append("\n\n");
@@ -424,6 +423,15 @@ internal static class DocumentationOutput
         }
     }
 
+    /// <summary>Notes, before a member's summary, the one framework it exists on, when it is not on all of them.</summary>
+    /// <param name="builder">The reference being written.</param>
+    /// <param name="member">The member about to be described.</param>
+    /// <returns><paramref name="builder"/>, for chaining.</returns>
+    private static StringBuilder AppendOnlyOn(StringBuilder builder, DocumentedMember member) =>
+        member.OnlyOn.Length is 0
+            ? builder
+            : builder.Append("*Only on `").Append(member.OnlyOn).Append("`.*\n\n");
+
     public static string RenderManifest(DocumentationModel model)
     {
         StringBuilder builder = new("{\n  \"packages\": [\n");
@@ -475,6 +483,12 @@ internal static class DocumentationOutput
         AppendJsonString(builder, member.Signature);
         builder.Append(",\n          \"summary\": ");
         AppendJsonString(builder, member.Summary);
+        if (member.OnlyOn.Length is not 0)
+        {
+            builder.Append(",\n          \"onlyOn\": ");
+            AppendJsonString(builder, member.OnlyOn);
+        }
+
         builder.Append(",\n          \"familyReference\": \"api-reference.md#")
             .Append(member.IsType ? navigation.TypeAnchors[memberIndex] : navigation.FamilyAnchors[memberIndex])
             .Append("\",\n          \"reference\": \"api-reference.md#")

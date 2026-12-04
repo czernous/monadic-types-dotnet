@@ -37,7 +37,8 @@ internal static class ApiManifest
             using JsonElement.ArrayEnumerator members = package.GetProperty("members").EnumerateArray();
             foreach (JsonElement member in members)
             {
-                if (string.Equals(member.GetProperty("kind").GetString(), "member", StringComparison.Ordinal))
+                if (string.Equals(member.GetProperty("kind").GetString(), "member", StringComparison.Ordinal)
+                    && OnThisFramework(member))
                 {
                     ids.Add(member.GetProperty("id").GetString()!);
                 }
@@ -46,6 +47,22 @@ internal static class ApiManifest
 
         return ids;
     }
+
+    /// <summary>
+    /// Whether a manifest member exists on the framework these tests run on. A member that exists on one framework only
+    /// (the .NET 11 union surface) is budgeted and probed on that framework, since on the others there is nothing to call.
+    /// </summary>
+    /// <param name="member">The manifest entry.</param>
+    /// <returns><see langword="true"/> unless the entry names another framework.</returns>
+    private static bool OnThisFramework(JsonElement member) =>
+        !member.TryGetProperty("onlyOn", out JsonElement onlyOn)
+        || string.Equals(onlyOn.GetString(), CurrentFramework, StringComparison.Ordinal);
+
+#if NET11_0_OR_GREATER
+    private const string CurrentFramework = "net11.0";
+#else
+    private const string CurrentFramework = "net10.0";
+#endif
 
     public static string DefaultPath { get; } = Path.Combine(RepositoryRoot(), "docs", "api-manifest.json");
 

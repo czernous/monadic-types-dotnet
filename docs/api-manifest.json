@@ -4,8 +4,195 @@
       "id": "MonadicTypes.NET",
       "project": "MonadicTypes",
       "reference": "api-reference.md#package-monadictypesnet",
-      "memberCount": 160,
+      "memberCount": 184,
       "members": [
+        {
+          "kind": "type",
+          "id": "T:MonadicTypes.Cases.Fail`1",
+          "declaringType": "Fail<TError>",
+          "name": "Fail<T1>",
+          "signature": "Fail<TError>",
+          "summary": "The failure case of `Result`, for matching a result as a union. A value type, so building and matching one allocates nothing.",
+          "onlyOn": "net11.0",
+          "familyReference": "api-reference.md#type-failterror",
+          "reference": "api-reference.md#type-failterror"
+        },
+        {
+          "kind": "member",
+          "id": "M:MonadicTypes.Cases.Fail`1.#ctor(`0)",
+          "declaringType": "Fail<TError>",
+          "name": "Fail",
+          "signature": "Fail<TError>(TError Error)",
+          "summary": "The failure case of `Result`, for matching a result as a union. A value type, so building and matching one allocates nothing.",
+          "onlyOn": "net11.0",
+          "familyReference": "api-reference.md#member-failterrorfail",
+          "reference": "api-reference.md#overload-failterrorterror-error-on-failterror"
+        },
+        {
+          "kind": "member",
+          "id": "P:MonadicTypes.Cases.Fail`1.Error",
+          "declaringType": "Fail<TError>",
+          "name": "Error",
+          "signature": "TError Error",
+          "summary": "The error.",
+          "onlyOn": "net11.0",
+          "familyReference": "api-reference.md#member-failterrorerror",
+          "reference": "api-reference.md#overload-terror-error-on-failterror"
+        },
+        {
+          "kind": "type",
+          "id": "T:MonadicTypes.Result`2.IUnionMembers",
+          "declaringType": "IUnionMembers<T, E>",
+          "name": "IUnionMembers",
+          "signature": "IUnionMembers<T, E>",
+          "summary": "The union protocol the C# compiler reads to treat a result as a union of `Ok` and `Fail`. It is compiler plumbing: match on the case types instead of calling it.",
+          "onlyOn": "net11.0",
+          "familyReference": "api-reference.md#type-iunionmemberst-e",
+          "reference": "api-reference.md#type-iunionmemberst-e"
+        },
+        {
+          "kind": "member",
+          "id": "M:MonadicTypes.Result`2.IUnionMembers.Create(MonadicTypes.Cases.Fail{`1})",
+          "declaringType": "IUnionMembers<T, E>",
+          "name": "Create",
+          "signature": "Result<T, E> Create(Fail<E> value)",
+          "summary": "Builds a failed result from its case, as `Fail` does.",
+          "onlyOn": "net11.0",
+          "familyReference": "api-reference.md#member-iunionmemberst-ecreate",
+          "reference": "api-reference.md#overload-resultt-e-createfaile-value-on-iunionmemberst-e"
+        },
+        {
+          "kind": "member",
+          "id": "M:MonadicTypes.Result`2.IUnionMembers.Create(MonadicTypes.Cases.Ok{`0})",
+          "declaringType": "IUnionMembers<T, E>",
+          "name": "Create",
+          "signature": "Result<T, E> Create(Ok<T> value)",
+          "summary": "Builds a successful result from its case, as `Ok` does.",
+          "onlyOn": "net11.0",
+          "familyReference": "api-reference.md#member-iunionmemberst-ecreate",
+          "reference": "api-reference.md#overload-resultt-e-createokt-value-on-iunionmemberst-e"
+        },
+        {
+          "kind": "member",
+          "id": "P:MonadicTypes.Result`2.IUnionMembers.HasValue",
+          "declaringType": "IUnionMembers<T, E>",
+          "name": "HasValue",
+          "signature": "bool HasValue",
+          "summary": "Whether the result holds a case: `false` only for an uninitialized result.",
+          "onlyOn": "net11.0",
+          "familyReference": "api-reference.md#member-iunionmemberst-ehasvalue",
+          "reference": "api-reference.md#overload-bool-hasvalue-on-iunionmemberst-e"
+        },
+        {
+          "kind": "member",
+          "id": "M:MonadicTypes.Result`2.IUnionMembers.TryGetValue(MonadicTypes.Cases.Fail{`1}@)",
+          "declaringType": "IUnionMembers<T, E>",
+          "name": "TryGetValue",
+          "signature": "bool TryGetValue(out Fail<E> value)",
+          "summary": "Reads the failure case.",
+          "onlyOn": "net11.0",
+          "familyReference": "api-reference.md#member-iunionmemberst-etrygetvalue",
+          "reference": "api-reference.md#overload-bool-trygetvalueout-faile-value-on-iunionmemberst-e"
+        },
+        {
+          "kind": "member",
+          "id": "M:MonadicTypes.Result`2.IUnionMembers.TryGetValue(MonadicTypes.Cases.Ok{`0}@)",
+          "declaringType": "IUnionMembers<T, E>",
+          "name": "TryGetValue",
+          "signature": "bool TryGetValue(out Ok<T> value)",
+          "summary": "Reads the success case.",
+          "onlyOn": "net11.0",
+          "familyReference": "api-reference.md#member-iunionmemberst-etrygetvalue",
+          "reference": "api-reference.md#overload-bool-trygetvalueout-okt-value-on-iunionmemberst-e"
+        },
+        {
+          "kind": "member",
+          "id": "P:MonadicTypes.Result`2.IUnionMembers.Value",
+          "declaringType": "IUnionMembers<T, E>",
+          "name": "Value",
+          "signature": "object? Value",
+          "summary": "The active case, boxed, or `null` for an uninitialized result.",
+          "onlyOn": "net11.0",
+          "familyReference": "api-reference.md#member-iunionmemberst-evalue",
+          "reference": "api-reference.md#overload-object-value-on-iunionmemberst-e"
+        },
+        {
+          "kind": "type",
+          "id": "T:MonadicTypes.Option`1.IUnionMembers",
+          "declaringType": "IUnionMembers<T>",
+          "name": "IUnionMembers",
+          "signature": "IUnionMembers<T>",
+          "summary": "The union protocol the C# compiler reads to treat an option as a union of `Some` and `None`. It is compiler plumbing: match on the case types instead of calling it.",
+          "onlyOn": "net11.0",
+          "familyReference": "api-reference.md#type-iunionmemberst",
+          "reference": "api-reference.md#type-iunionmemberst"
+        },
+        {
+          "kind": "member",
+          "id": "M:MonadicTypes.Option`1.IUnionMembers.Create(MonadicTypes.Cases.None)",
+          "declaringType": "IUnionMembers<T>",
+          "name": "Create",
+          "signature": "Option<T> Create(None value)",
+          "summary": "Builds an absent option from its case, as `None` does.",
+          "onlyOn": "net11.0",
+          "familyReference": "api-reference.md#member-iunionmemberstcreate",
+          "reference": "api-reference.md#overload-optiont-createnone-value-on-iunionmemberst"
+        },
+        {
+          "kind": "member",
+          "id": "M:MonadicTypes.Option`1.IUnionMembers.Create(MonadicTypes.Cases.Some{`0})",
+          "declaringType": "IUnionMembers<T>",
+          "name": "Create",
+          "signature": "Option<T> Create(Some<T> value)",
+          "summary": "Builds a present option from its case, as `Some` does.",
+          "onlyOn": "net11.0",
+          "familyReference": "api-reference.md#member-iunionmemberstcreate",
+          "reference": "api-reference.md#overload-optiont-createsomet-value-on-iunionmemberst"
+        },
+        {
+          "kind": "member",
+          "id": "P:MonadicTypes.Option`1.IUnionMembers.HasValue",
+          "declaringType": "IUnionMembers<T>",
+          "name": "HasValue",
+          "signature": "bool HasValue",
+          "summary": "Whether the option holds a case, which it always does: an absent option is `None`.",
+          "onlyOn": "net11.0",
+          "familyReference": "api-reference.md#member-iunionmembersthasvalue",
+          "reference": "api-reference.md#overload-bool-hasvalue-on-iunionmemberst"
+        },
+        {
+          "kind": "member",
+          "id": "M:MonadicTypes.Option`1.IUnionMembers.TryGetValue(MonadicTypes.Cases.None@)",
+          "declaringType": "IUnionMembers<T>",
+          "name": "TryGetValue",
+          "signature": "bool TryGetValue(out None value)",
+          "summary": "Reads the absent case.",
+          "onlyOn": "net11.0",
+          "familyReference": "api-reference.md#member-iunionmembersttrygetvalue",
+          "reference": "api-reference.md#overload-bool-trygetvalueout-none-value-on-iunionmemberst"
+        },
+        {
+          "kind": "member",
+          "id": "M:MonadicTypes.Option`1.IUnionMembers.TryGetValue(MonadicTypes.Cases.Some{`0}@)",
+          "declaringType": "IUnionMembers<T>",
+          "name": "TryGetValue",
+          "signature": "bool TryGetValue(out Some<T> value)",
+          "summary": "Reads the present case.",
+          "onlyOn": "net11.0",
+          "familyReference": "api-reference.md#member-iunionmembersttrygetvalue",
+          "reference": "api-reference.md#overload-bool-trygetvalueout-somet-value-on-iunionmemberst"
+        },
+        {
+          "kind": "member",
+          "id": "P:MonadicTypes.Option`1.IUnionMembers.Value",
+          "declaringType": "IUnionMembers<T>",
+          "name": "Value",
+          "signature": "object? Value",
+          "summary": "The active case, boxed. Never `null`: an absent option is the `None` case.",
+          "onlyOn": "net11.0",
+          "familyReference": "api-reference.md#member-iunionmemberstvalue",
+          "reference": "api-reference.md#overload-object-value-on-iunionmemberst"
+        },
         {
           "kind": "type",
           "id": "T:MonadicTypes.IValueAction`1",
@@ -45,6 +232,50 @@
           "summary": "Transforms `value` into an output value.",
           "familyReference": "api-reference.md#member-ivaluefunctiontin-toutinvoke",
           "reference": "api-reference.md#overload-tout-invoketin-value-on-ivaluefunctiontin-tout"
+        },
+        {
+          "kind": "type",
+          "id": "T:MonadicTypes.Cases.None",
+          "declaringType": "None",
+          "name": "None",
+          "signature": "None",
+          "summary": "The absent case of `Option`, for matching an option as a union. `default(Option<T>)` is this case, so a `switch` that does not handle it is reported by the compiler as not exhaustive.",
+          "onlyOn": "net11.0",
+          "familyReference": "api-reference.md#type-none",
+          "reference": "api-reference.md#type-none"
+        },
+        {
+          "kind": "type",
+          "id": "T:MonadicTypes.Cases.Ok`1",
+          "declaringType": "Ok<T>",
+          "name": "Ok<T1>",
+          "signature": "Ok<T>",
+          "summary": "The success case of `Result`, for matching a result as a union. A value type, so building and matching one allocates nothing.",
+          "onlyOn": "net11.0",
+          "familyReference": "api-reference.md#type-okt",
+          "reference": "api-reference.md#type-okt"
+        },
+        {
+          "kind": "member",
+          "id": "M:MonadicTypes.Cases.Ok`1.#ctor(`0)",
+          "declaringType": "Ok<T>",
+          "name": "Ok",
+          "signature": "Ok<T>(T Value)",
+          "summary": "The success case of `Result`, for matching a result as a union. A value type, so building and matching one allocates nothing.",
+          "onlyOn": "net11.0",
+          "familyReference": "api-reference.md#member-oktok",
+          "reference": "api-reference.md#overload-oktt-value-on-okt"
+        },
+        {
+          "kind": "member",
+          "id": "P:MonadicTypes.Cases.Ok`1.Value",
+          "declaringType": "Ok<T>",
+          "name": "Value",
+          "signature": "T Value",
+          "summary": "The success value.",
+          "onlyOn": "net11.0",
+          "familyReference": "api-reference.md#member-oktvalue",
+          "reference": "api-reference.md#overload-t-value-on-okt"
         },
         {
           "kind": "type",
@@ -1515,6 +1746,39 @@
           "summary": "Traverses Some through an allocation-free callable and preserves None.",
           "familyReference": "api-reference.md#member-resultcompositionextensionstraverse",
           "reference": "api-reference.md#overload-resultoptiontresult-terror-traversetsource-tresult-terror-tfunctionin-optiontsource-option-tfunction-selector-on-resultcompositionextensions"
+        },
+        {
+          "kind": "type",
+          "id": "T:MonadicTypes.Cases.Some`1",
+          "declaringType": "Some<T>",
+          "name": "Some<T1>",
+          "signature": "Some<T>",
+          "summary": "The present case of `Option`, for matching an option as a union. A value type, so building and matching one allocates nothing.",
+          "onlyOn": "net11.0",
+          "familyReference": "api-reference.md#type-somet",
+          "reference": "api-reference.md#type-somet"
+        },
+        {
+          "kind": "member",
+          "id": "M:MonadicTypes.Cases.Some`1.#ctor(`0)",
+          "declaringType": "Some<T>",
+          "name": "Some",
+          "signature": "Some<T>(T Value)",
+          "summary": "The present case of `Option`, for matching an option as a union. A value type, so building and matching one allocates nothing.",
+          "onlyOn": "net11.0",
+          "familyReference": "api-reference.md#member-sometsome",
+          "reference": "api-reference.md#overload-somett-value-on-somet"
+        },
+        {
+          "kind": "member",
+          "id": "P:MonadicTypes.Cases.Some`1.Value",
+          "declaringType": "Some<T>",
+          "name": "Value",
+          "signature": "T Value",
+          "summary": "The contained value.",
+          "onlyOn": "net11.0",
+          "familyReference": "api-reference.md#member-sometvalue",
+          "reference": "api-reference.md#overload-t-value-on-somet"
         },
         {
           "kind": "type",
