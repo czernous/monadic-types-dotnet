@@ -18,7 +18,16 @@ Every delegate-taking operation also offers a caller-state overload: the state
 argument comes before the callback, and the callback receives it
 (`Map(state, static (value, state) => ...)`), so a call that needs ambient
 values can still be `static` and allocates nothing. A new delegate-taking
-operation gets one too.
+operation gets one too, and `CallerStateOverloadTests` in the architecture
+suite fails a build that adds one without it.
+
+Two shapes follow the existing precedent rather than "state last": an
+operation whose callback takes no value (`Effect.Try`, `Effect.TryAsync`)
+passes the state as the callback's only argument, and the exception mapper of
+an effect takes none, because it receives the exception. The LINQ query
+operators (`Select`, `SelectMany`, `Where`) are exempt by name: query syntax
+has no way to pass state, so an overload would never be reached from the
+syntax they exist for.
 
 Where a benchmark shows delegate dispatch is material, an operation may also
 accept a callable struct (`IValueFunction<TIn, TOut>`, `IValueAction<T>`) for
@@ -51,6 +60,10 @@ default.
 - Caller-state and `IValueFunction` forms are present from the first commit,
   360ad44; the caller-state baseline was added in e0f6969 (2026-08-11).
 - `AGENTS.md` → Code conventions.
+- Enforcement: `tests/MonadicTypes.Architecture.Tests/ApiShape/CallerStateOverloadTests.cs`,
+  which failed on 26 operation names across five packages (2026-12-03) and
+  passes once every one has its overload; a planted operation without one
+  proves the rule reports it.
 
 ## Revisit when
 

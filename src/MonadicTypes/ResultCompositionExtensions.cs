@@ -293,5 +293,21 @@ public static class ResultCompositionExtensions
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public Result<T, TError> ToResult<TError>(Func<TError> whenNone) where TError : notnull =>
             option.HasValue ? Result<T, TError>.Ok(option.Value) : Result<T, TError>.Fail(whenNone());
+
+        /// <summary>Converts an option to a result using a lazy absence error factory with caller-owned state.</summary>
+        /// <example>
+        /// <code language="csharp">
+        /// Result&lt;User, LookupError&gt; required = option.ToResult(userId, static id =&gt; LookupError.NotFound(id));
+        /// </code>
+        /// </example>
+        /// <typeparam name="TState">Caller state type.</typeparam>
+        /// <typeparam name="TError">Failure type.</typeparam>
+        /// <param name="state">State passed unchanged to the factory.</param>
+        /// <param name="whenNone">Factory invoked only for None.</param>
+        /// <returns>Success containing the present value or the generated failure.</returns>
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
+        public Result<T, TError> ToResult<TState, TError>(TState state, Func<TState, TError> whenNone)
+            where TError : notnull =>
+            option.HasValue ? Result<T, TError>.Ok(option.Value) : Result<T, TError>.Fail(whenNone(state));
     }
 }

@@ -5,6 +5,16 @@ Versioning as described in [the release policy](docs/releases.md).
 
 ## Unreleased
 
+### Added
+
+- Every delegate-taking operation has a caller-state overload, so a callback
+  that needs an ambient value can stay `static` and allocate nothing: the whole
+  of `MonadicTypes.Async` on every receiver, the `Effects` `Try*` family,
+  `ToHttpResult`, `Result.Switch`, `Result.BiMap`, `Result.TapAsync`,
+  `Option.Switch`, `Option.MapNullable`, `Option.MapNullableValue`,
+  `Option.ToResult` and `BindWidened`. No existing call binds differently: each
+  new overload takes one argument more than its delegate form.
+
 ### Fixed
 
 - `AddErrorCatalogOpenApi` describes the problem payload with hand-written JSON

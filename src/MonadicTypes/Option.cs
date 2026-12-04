@@ -182,6 +182,28 @@ public readonly record struct Option<T>
         }
     }
 
+    /// <summary>Executes exactly one action for the active case, passing caller-owned state.</summary>
+    /// <example>
+    /// <code language="csharp">
+    /// option.Switch(page, static (user, view) =&gt; view.Render(user), static view =&gt; view.RenderMissingUser());
+    /// </code>
+    /// </example>
+    /// <typeparam name="TState">Caller state type.</typeparam>
+    /// <param name="state">State passed unchanged to the active action.</param>
+    /// <param name="some">Action invoked for a populated option.</param>
+    /// <param name="none">Action invoked for an empty option.</param>
+    public void Switch<TState>(TState state, Action<T, TState> some, Action<TState> none)
+    {
+        if (HasValue)
+        {
+            some(_value!, state);
+        }
+        else
+        {
+            none(state);
+        }
+    }
+
     /// <summary>Maps a present value and propagates <c language="csharp">None</c>.</summary>
     /// <typeparam name="TR">Mapped value type.</typeparam>
     /// <param name="map">Function invoked only for <c language="csharp">Some</c>.</param>
@@ -267,6 +289,33 @@ public readonly record struct Option<T>
         return value is null ? Option<TR>.None : Option<TR>.Some(value);
     }
 
+    /// <summary>
+    /// Maps a present value through a nullable reference projection with caller-owned state, treating null as
+    /// <c language="csharp">None</c>.
+    /// </summary>
+    /// <example>
+    /// <code language="csharp">
+    /// Option&lt;string&gt; label = person.MapNullable(culture, static (value, c) =&gt; value.LabelFor(c));
+    /// </code>
+    /// </example>
+    /// <typeparam name="TState">Caller state type.</typeparam>
+    /// <typeparam name="TR">Projected reference type.</typeparam>
+    /// <param name="state">State passed unchanged to the projection.</param>
+    /// <param name="map">Projection invoked only for <c language="csharp">Some</c>.</param>
+    /// <returns><c language="csharp">Some</c> for a non-null projection, otherwise <c language="csharp">None</c>.</returns>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
+    public Option<TR> MapNullable<TState, TR>(TState state, Func<T, TState, TR?> map)
+        where TR : class
+    {
+        if (!HasValue)
+        {
+            return Option<TR>.None;
+        }
+
+        TR? value = map(_value!, state);
+        return value is null ? Option<TR>.None : Option<TR>.Some(value);
+    }
+
     /// <summary>Maps a present value through a nullable value projection, treating no value as <c language="csharp">None</c>.</summary>
     /// <example>
     /// <code language="csharp">
@@ -286,6 +335,33 @@ public readonly record struct Option<T>
         }
 
         TR? value = map(_value!);
+        return value.HasValue ? Option<TR>.Some(value.Value) : Option<TR>.None;
+    }
+
+    /// <summary>
+    /// Maps a present value through a nullable value projection with caller-owned state, treating no value as
+    /// <c language="csharp">None</c>.
+    /// </summary>
+    /// <example>
+    /// <code language="csharp">
+    /// Option&lt;Guid&gt; id = person.MapNullableValue(directory, static (value, d) =&gt; d.FindId(value));
+    /// </code>
+    /// </example>
+    /// <typeparam name="TState">Caller state type.</typeparam>
+    /// <typeparam name="TR">Projected value type.</typeparam>
+    /// <param name="state">State passed unchanged to the projection.</param>
+    /// <param name="map">Projection invoked only for <c language="csharp">Some</c>.</param>
+    /// <returns><c language="csharp">Some</c> for a present projection, otherwise <c language="csharp">None</c>.</returns>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
+    public Option<TR> MapNullableValue<TState, TR>(TState state, Func<T, TState, TR?> map)
+        where TR : struct
+    {
+        if (!HasValue)
+        {
+            return Option<TR>.None;
+        }
+
+        TR? value = map(_value!, state);
         return value.HasValue ? Option<TR>.Some(value.Value) : Option<TR>.None;
     }
 

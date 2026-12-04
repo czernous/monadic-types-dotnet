@@ -65,6 +65,6 @@ Apache-2.0. Developed with AI assistance.
 
 [Complete API reference](https://github.com/czernous/monadic-types-dotnet/blob/HEAD/docs/api-reference.md#package-monadictypesneteffects)
 
-Documented public members: 15
+Documented public members: 24
 
 <!-- END GENERATED API INDEX -->

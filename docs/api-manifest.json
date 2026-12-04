@@ -4,7 +4,7 @@
       "id": "MonadicTypes.NET",
       "project": "MonadicTypes",
       "reference": "api-reference.md#package-monadictypesnet",
-      "memberCount": 153,
+      "memberCount": 160,
       "members": [
         {
           "kind": "type",
@@ -258,6 +258,16 @@
         },
         {
           "kind": "member",
+          "id": "M:MonadicTypes.Option`1.MapNullable``2(``0,System.Func{`0,``0,``1})",
+          "declaringType": "Option<T>",
+          "name": "MapNullable",
+          "signature": "Option<TR> MapNullable<TState, TR>(TState state, Func<T, TState, TR> map)",
+          "summary": "Maps a present value through a nullable reference projection with caller-owned state, treating null as `None`.",
+          "familyReference": "api-reference.md#member-optiontmapnullable",
+          "reference": "api-reference.md#overload-optiontr-mapnullabletstate-trtstate-state-funct-tstate-tr-map-on-optiont"
+        },
+        {
+          "kind": "member",
           "id": "M:MonadicTypes.Option`1.MapNullableValue``1(System.Func{`0,System.Nullable{``0}})",
           "declaringType": "Option<T>",
           "name": "MapNullableValue",
@@ -265,6 +275,16 @@
           "summary": "Maps a present value through a nullable value projection, treating no value as `None`.",
           "familyReference": "api-reference.md#member-optiontmapnullablevalue",
           "reference": "api-reference.md#overload-optiontr-mapnullablevaluetrfunct-nullabletr-map-on-optiont"
+        },
+        {
+          "kind": "member",
+          "id": "M:MonadicTypes.Option`1.MapNullableValue``2(``0,System.Func{`0,``0,System.Nullable{``1}})",
+          "declaringType": "Option<T>",
+          "name": "MapNullableValue",
+          "signature": "Option<TR> MapNullableValue<TState, TR>(TState state, Func<T, TState, Nullable<TR>> map)",
+          "summary": "Maps a present value through a nullable value projection with caller-owned state, treating no value as `None`.",
+          "familyReference": "api-reference.md#member-optiontmapnullablevalue",
+          "reference": "api-reference.md#overload-optiontr-mapnullablevaluetstate-trtstate-state-funct-tstate-nullabletr-map-on-optiont"
         },
         {
           "kind": "member",
@@ -325,6 +345,16 @@
           "summary": "Executes exactly one action for the active case.",
           "familyReference": "api-reference.md#member-optiontswitch",
           "reference": "api-reference.md#overload-void-switchactiont-some-action-none-on-optiont"
+        },
+        {
+          "kind": "member",
+          "id": "M:MonadicTypes.Option`1.Switch``1(``0,System.Action{`0,``0},System.Action{``0})",
+          "declaringType": "Option<T>",
+          "name": "Switch",
+          "signature": "void Switch<TState>(TState state, Action<T, TState> some, Action<TState> none)",
+          "summary": "Executes exactly one action for the active case, passing caller-owned state.",
+          "familyReference": "api-reference.md#member-optiontswitch",
+          "reference": "api-reference.md#overload-void-switchtstatetstate-state-actiont-tstate-some-actiontstate-none-on-optiont"
         },
         {
           "kind": "member",
@@ -515,6 +545,16 @@
           "summary": "Transforms both cases without invoking the inactive branch.",
           "familyReference": "api-reference.md#member-resultt-ebimap",
           "reference": "api-reference.md#overload-resulttresult-tnexterror-bimaptresult-tnexterrorfunct-tresult-mapvalue-funce-tnexterror-maperror-on-resultt-e"
+        },
+        {
+          "kind": "member",
+          "id": "M:MonadicTypes.Result`2.BiMap``3(``0,System.Func{`0,``0,``1},System.Func{`1,``0,``2})",
+          "declaringType": "Result<T, E>",
+          "name": "BiMap",
+          "signature": "Result<TResult, TNextError> BiMap<TState, TResult, TNextError>(TState state, Func<T, TState, TResult> mapValue, Func<E, TState, TNextError> mapError)",
+          "summary": "Transforms both cases with caller-owned state, without invoking the inactive branch.",
+          "familyReference": "api-reference.md#member-resultt-ebimap",
+          "reference": "api-reference.md#overload-resulttresult-tnexterror-bimaptstate-tresult-tnexterrortstate-state-funct-tstate-tresult-mapvalue-funce-tstate-tnexterror-maperror-on-resultt-e"
         },
         {
           "kind": "member",
@@ -898,6 +938,16 @@
         },
         {
           "kind": "member",
+          "id": "M:MonadicTypes.Result`2.Switch``1(``0,System.Action{`0,``0},System.Action{`1,``0})",
+          "declaringType": "Result<T, E>",
+          "name": "Switch",
+          "signature": "void Switch<TState>(TState state, Action<T, TState> ok, Action<E, TState> error)",
+          "summary": "Executes exactly one action for the active case, passing caller-owned state.",
+          "familyReference": "api-reference.md#member-resultt-eswitch",
+          "reference": "api-reference.md#overload-void-switchtstatetstate-state-actiont-tstate-ok-actione-tstate-error-on-resultt-e"
+        },
+        {
+          "kind": "member",
           "id": "M:MonadicTypes.Result`2.Tap(System.Action{`0})",
           "declaringType": "Result<T, E>",
           "name": "Tap",
@@ -945,6 +995,16 @@
           "summary": "Asynchronously invokes `action` only for success.",
           "familyReference": "api-reference.md#member-resultt-etapasync",
           "reference": "api-reference.md#overload-valuetaskresultt-e-tapasyncfunct-valuetask-action-on-resultt-e"
+        },
+        {
+          "kind": "member",
+          "id": "M:MonadicTypes.Result`2.TapAsync``1(``0,System.Func{`0,``0,System.Threading.Tasks.ValueTask})",
+          "declaringType": "Result<T, E>",
+          "name": "TapAsync",
+          "signature": "ValueTask<Result<T, E>> TapAsync<TState>(TState state, Func<T, TState, ValueTask> action)",
+          "summary": "Asynchronously invokes `action` only for success, passing caller-owned state.",
+          "familyReference": "api-reference.md#member-resultt-etapasync",
+          "reference": "api-reference.md#overload-valuetaskresultt-e-tapasynctstatetstate-state-funct-tstate-valuetask-action-on-resultt-e"
         },
         {
           "kind": "member",
@@ -1388,6 +1448,16 @@
         },
         {
           "kind": "member",
+          "id": "M:MonadicTypes.ResultCompositionExtensions.ToResult``3(MonadicTypes.Option{``0}@,``1,System.Func{``1,``2})",
+          "declaringType": "ResultCompositionExtensions",
+          "name": "ToResult",
+          "signature": "Result<T, TError> ToResult<T, TState, TError>(in Option<T> option, TState state, Func<TState, TError> whenNone)",
+          "summary": "Converts an option to a result using a lazy absence error factory with caller-owned state.",
+          "familyReference": "api-reference.md#member-resultcompositionextensionstoresult",
+          "reference": "api-reference.md#overload-resultt-terror-toresultt-tstate-terrorin-optiont-option-tstate-state-functstate-terror-whennone-on-resultcompositionextensions"
+        },
+        {
+          "kind": "member",
           "id": "M:MonadicTypes.ResultCompositionExtensions.Transpose``2(MonadicTypes.Option{MonadicTypes.Result{``0,``1}}@)",
           "declaringType": "ResultCompositionExtensions",
           "name": "Transpose",
@@ -1542,7 +1612,7 @@
       "id": "MonadicTypes.NET.AspNetCore",
       "project": "MonadicTypes.AspNetCore",
       "reference": "api-reference.md#package-monadictypesnetaspnetcore",
-      "memberCount": 54,
+      "memberCount": 59,
       "members": [
         {
           "kind": "type",
@@ -1980,7 +2050,7 @@
           "declaringType": "ResultHttpExtensions",
           "name": "ResultHttpExtensions",
           "signature": "ResultHttpExtensions",
-          "summary": "Maps result branches to strongly typed ASP.NET Core HTTP results.",
+          "summary": "The caller-state overloads: each mapper receives the caller's state as its last argument, so it can stay `static` instead of capturing a closure ( `docs/adr/0004-delegate-taking-operations-offer-caller-state-overloads.md`).",
           "familyReference": "api-reference.md#type-resulthttpextensions",
           "reference": "api-reference.md#type-resulthttpextensions"
         },
@@ -2006,6 +2076,16 @@
         },
         {
           "kind": "member",
+          "id": "M:MonadicTypes.AspNetCore.ResultHttpExtensions.ToHttpResult``3(MonadicTypes.Result{``0,MonadicTypes.Error}@,``1,System.Func{``0,``1,``2},Microsoft.AspNetCore.Http.HttpContext)",
+          "declaringType": "ResultHttpExtensions",
+          "name": "ToHttpResult",
+          "signature": "Results<TSuccess, ProblemHttpResult> ToHttpResult<T, TState, TSuccess>(in Result<T, Error> result, TState state, Func<T, TState, TSuccess> success, HttpContext? httpContext)",
+          "summary": "Maps success with a delegate that takes caller-owned state, and structured failure with the default problem policy.",
+          "familyReference": "api-reference.md#member-resulthttpextensionstohttpresult",
+          "reference": "api-reference.md#overload-resultstsuccess-problemhttpresult-tohttpresultt-tstate-tsuccessin-resultt-error-result-tstate-state-funct-tstate-tsuccess-success-httpcontext-httpcontext-on-resulthttpextensions"
+        },
+        {
+          "kind": "member",
           "id": "M:MonadicTypes.AspNetCore.ResultHttpExtensions.ToHttpResult``3(MonadicTypes.Result{``0,MonadicTypes.Error}@,``2,Microsoft.AspNetCore.Http.HttpContext)",
           "declaringType": "ResultHttpExtensions",
           "name": "ToHttpResult",
@@ -2013,6 +2093,16 @@
           "summary": "Maps success with a value-function struct and structured failure with the default problem policy.",
           "familyReference": "api-reference.md#member-resulthttpextensionstohttpresult",
           "reference": "api-reference.md#overload-resultstsuccess-problemhttpresult-tohttpresultt-tsuccess-tsuccessmapperin-resultt-error-result-tsuccessmapper-success-httpcontext-httpcontext-on-resulthttpextensions"
+        },
+        {
+          "kind": "member",
+          "id": "M:MonadicTypes.AspNetCore.ResultHttpExtensions.ToHttpResult``3(MonadicTypes.Result{``0,MonadicTypes.ValidationErrors}@,``1,System.Func{``0,``1,``2},Microsoft.AspNetCore.Http.HttpContext)",
+          "declaringType": "ResultHttpExtensions",
+          "name": "ToHttpResult",
+          "signature": "Results<TSuccess, ValidationProblem> ToHttpResult<T, TState, TSuccess>(in Result<T, ValidationErrors> result, TState state, Func<T, TState, TSuccess> success, HttpContext? httpContext)",
+          "summary": "Maps success with a delegate that takes caller-owned state, and failures to a validation problem result.",
+          "familyReference": "api-reference.md#member-resulthttpextensionstohttpresult",
+          "reference": "api-reference.md#overload-resultstsuccess-validationproblem-tohttpresultt-tstate-tsuccessin-resultt-validationerrors-result-tstate-state-funct-tstate-tsuccess-success-httpcontext-httpcontext-on-resulthttpextensions"
         },
         {
           "kind": "member",
@@ -2046,6 +2136,16 @@
         },
         {
           "kind": "member",
+          "id": "M:MonadicTypes.AspNetCore.ResultHttpExtensions.ToHttpResult``4(MonadicTypes.Result{``0,``1}@,``2,System.Func{``0,``2,``3},Microsoft.AspNetCore.Http.HttpContext)",
+          "declaringType": "ResultHttpExtensions",
+          "name": "ToHttpResult",
+          "signature": "Results<TSuccess, ProblemHttpResult> ToHttpResult<T, TError, TState, TSuccess>(in Result<T, TError> result, TState state, Func<T, TState, TSuccess> success, HttpContext? httpContext)",
+          "summary": "Maps success with a delegate that takes caller-owned state, and converts a domain error to the default problem result.",
+          "familyReference": "api-reference.md#member-resulthttpextensionstohttpresult",
+          "reference": "api-reference.md#overload-resultstsuccess-problemhttpresult-tohttpresultt-terror-tstate-tsuccessin-resultt-terror-result-tstate-state-funct-tstate-tsuccess-success-httpcontext-httpcontext-on-resulthttpextensions"
+        },
+        {
+          "kind": "member",
           "id": "M:MonadicTypes.AspNetCore.ResultHttpExtensions.ToHttpResult``5(MonadicTypes.Result{``0,``1}@,System.Func{``0,``2},``4,Microsoft.AspNetCore.Http.HttpContext)",
           "declaringType": "ResultHttpExtensions",
           "name": "ToHttpResult",
@@ -2053,6 +2153,26 @@
           "summary": "Maps failure with a value-type mapper while retaining a delegate success mapper.",
           "familyReference": "api-reference.md#member-resulthttpextensionstohttpresult",
           "reference": "api-reference.md#overload-resultstsuccess-tfailure-tohttpresultt-terror-tsuccess-tfailure-tmapperin-resultt-terror-result-funct-tsuccess-success-tmapper-failure-httpcontext-httpcontext-on-resulthttpextensions"
+        },
+        {
+          "kind": "member",
+          "id": "M:MonadicTypes.AspNetCore.ResultHttpExtensions.ToHttpResult``5(MonadicTypes.Result{``0,``1}@,``2,System.Func{``0,``2,``3},System.Func{``1,``2,``4})",
+          "declaringType": "ResultHttpExtensions",
+          "name": "ToHttpResult",
+          "signature": "Results<TSuccess, TFailure> ToHttpResult<T, TError, TState, TSuccess, TFailure>(in Result<T, TError> result, TState state, Func<T, TState, TSuccess> success, Func<TError, TState, TFailure> failure)",
+          "summary": "Fully caller-owned mapping path for any error type, with caller-owned state passed to both mappers.",
+          "familyReference": "api-reference.md#member-resulthttpextensionstohttpresult",
+          "reference": "api-reference.md#overload-resultstsuccess-tfailure-tohttpresultt-terror-tstate-tsuccess-tfailurein-resultt-terror-result-tstate-state-funct-tstate-tsuccess-success-functerror-tstate-tfailure-failure-on-resulthttpextensions"
+        },
+        {
+          "kind": "member",
+          "id": "M:MonadicTypes.AspNetCore.ResultHttpExtensions.ToHttpResult``6(MonadicTypes.Result{``0,``1}@,``2,System.Func{``0,``2,``3},``5,Microsoft.AspNetCore.Http.HttpContext)",
+          "declaringType": "ResultHttpExtensions",
+          "name": "ToHttpResult",
+          "signature": "Results<TSuccess, TFailure> ToHttpResult<T, TError, TState, TSuccess, TFailure, TMapper>(in Result<T, TError> result, TState state, Func<T, TState, TSuccess> success, TMapper failure, HttpContext? httpContext)",
+          "summary": "Maps failure with a value-type mapper while retaining a delegate success mapper that takes caller-owned state.",
+          "familyReference": "api-reference.md#member-resulthttpextensionstohttpresult",
+          "reference": "api-reference.md#overload-resultstsuccess-tfailure-tohttpresultt-terror-tstate-tsuccess-tfailure-tmapperin-resultt-terror-result-tstate-state-funct-tstate-tsuccess-success-tmapper-failure-httpcontext-httpcontext-on-resulthttpextensions"
         },
         {
           "kind": "member",
@@ -2138,7 +2258,7 @@
       "id": "MonadicTypes.NET.Async",
       "project": "MonadicTypes.Async",
       "reference": "api-reference.md#package-monadictypesnetasync",
-      "memberCount": 43,
+      "memberCount": 67,
       "members": [
         {
           "kind": "type",
@@ -2146,7 +2266,7 @@
           "declaringType": "AsyncResultExtensions",
           "name": "AsyncResultExtensions",
           "signature": "AsyncResultExtensions",
-          "summary": "Lifts synchronous and asynchronous result combinators over `Task` and `ValueTask` receivers. Every operator consumes its source once and converges on `ValueTask` for continued composition.",
+          "summary": "The caller-state overloads: each callback receives the caller's state as its last argument, so it can stay `static` instead of capturing a closure ( `docs/adr/0004-delegate-taking-operations-offer-caller-state-overloads.md`).",
           "familyReference": "api-reference.md#type-asyncresultextensions",
           "reference": "api-reference.md#type-asyncresultextensions"
         },
@@ -2169,6 +2289,26 @@
           "summary": "Binds a completed or pending result through a synchronous continuation.",
           "familyReference": "api-reference.md#member-asyncresultextensionsbind",
           "reference": "api-reference.md#overload-valuetaskresulttresult-terror-bindt-terror-tresultin-valuetaskresultt-terror-source-funct-resulttresult-terror-bind-on-asyncresultextensions"
+        },
+        {
+          "kind": "member",
+          "id": "M:MonadicTypes.Async.AsyncResultExtensions.Bind``4(System.Threading.Tasks.Task{MonadicTypes.Result{``0,``1}},``2,System.Func{``0,``2,MonadicTypes.Result{``3,``1}})",
+          "declaringType": "AsyncResultExtensions",
+          "name": "Bind",
+          "signature": "ValueTask<Result<TResult, TError>> Bind<T, TError, TState, TResult>(Task<Result<T, TError>> source, TState state, Func<T, TState, Result<TResult, TError>> bind)",
+          "summary": "Binds a Task-backed result through a synchronous continuation that takes caller-owned state.",
+          "familyReference": "api-reference.md#member-asyncresultextensionsbind",
+          "reference": "api-reference.md#overload-valuetaskresulttresult-terror-bindt-terror-tstate-tresulttaskresultt-terror-source-tstate-state-funct-tstate-resulttresult-terror-bind-on-asyncresultextensions"
+        },
+        {
+          "kind": "member",
+          "id": "M:MonadicTypes.Async.AsyncResultExtensions.Bind``4(System.Threading.Tasks.ValueTask{MonadicTypes.Result{``0,``1}}@,``2,System.Func{``0,``2,MonadicTypes.Result{``3,``1}})",
+          "declaringType": "AsyncResultExtensions",
+          "name": "Bind",
+          "signature": "ValueTask<Result<TResult, TError>> Bind<T, TError, TState, TResult>(in ValueTask<Result<T, TError>> source, TState state, Func<T, TState, Result<TResult, TError>> bind)",
+          "summary": "Binds a completed or pending result through a synchronous continuation that takes caller-owned state.",
+          "familyReference": "api-reference.md#member-asyncresultextensionsbind",
+          "reference": "api-reference.md#overload-valuetaskresulttresult-terror-bindt-terror-tstate-tresultin-valuetaskresultt-terror-source-tstate-state-funct-tstate-resulttresult-terror-bind-on-asyncresultextensions"
         },
         {
           "kind": "member",
@@ -2212,6 +2352,16 @@
         },
         {
           "kind": "member",
+          "id": "M:MonadicTypes.Async.AsyncResultExtensions.BindAsync``4(MonadicTypes.Result{``0,``1}@,``2,System.Func{``0,``2,System.Threading.Tasks.ValueTask{MonadicTypes.Result{``3,``1}}})",
+          "declaringType": "AsyncResultExtensions",
+          "name": "BindAsync",
+          "signature": "ValueTask<Result<TResult, TError>> BindAsync<T, TError, TState, TResult>(in Result<T, TError> result, TState state, Func<T, TState, ValueTask<Result<TResult, TError>>> bind)",
+          "summary": "Binds a successful value through an asynchronous continuation that takes caller-owned state.",
+          "familyReference": "api-reference.md#member-asyncresultextensionsbindasync",
+          "reference": "api-reference.md#overload-valuetaskresulttresult-terror-bindasynct-terror-tstate-tresultin-resultt-terror-result-tstate-state-funct-tstate-valuetaskresulttresult-terror-bind-on-asyncresultextensions"
+        },
+        {
+          "kind": "member",
           "id": "M:MonadicTypes.Async.AsyncResultExtensions.BindAsync``4(System.Threading.Tasks.Task{MonadicTypes.Result{``0,``1}},MonadicTypes.ValueFunction{``0,System.Threading.Tasks.ValueTask{MonadicTypes.Result{``2,``1}},``3})",
           "declaringType": "AsyncResultExtensions",
           "name": "BindAsync",
@@ -2222,6 +2372,16 @@
         },
         {
           "kind": "member",
+          "id": "M:MonadicTypes.Async.AsyncResultExtensions.BindAsync``4(System.Threading.Tasks.Task{MonadicTypes.Result{``0,``1}},``2,System.Func{``0,``2,System.Threading.Tasks.ValueTask{MonadicTypes.Result{``3,``1}}})",
+          "declaringType": "AsyncResultExtensions",
+          "name": "BindAsync",
+          "signature": "ValueTask<Result<TResult, TError>> BindAsync<T, TError, TState, TResult>(Task<Result<T, TError>> source, TState state, Func<T, TState, ValueTask<Result<TResult, TError>>> bind)",
+          "summary": "Binds a Task-backed result through an asynchronous continuation that takes caller-owned state.",
+          "familyReference": "api-reference.md#member-asyncresultextensionsbindasync",
+          "reference": "api-reference.md#overload-valuetaskresulttresult-terror-bindasynct-terror-tstate-tresulttaskresultt-terror-source-tstate-state-funct-tstate-valuetaskresulttresult-terror-bind-on-asyncresultextensions"
+        },
+        {
+          "kind": "member",
           "id": "M:MonadicTypes.Async.AsyncResultExtensions.BindAsync``4(System.Threading.Tasks.ValueTask{MonadicTypes.Result{``0,``1}}@,MonadicTypes.ValueFunction{``0,System.Threading.Tasks.ValueTask{MonadicTypes.Result{``2,``1}},``3})",
           "declaringType": "AsyncResultExtensions",
           "name": "BindAsync",
@@ -2229,6 +2389,16 @@
           "summary": "Binds a completed or pending result through a generated ValueTask-returning callable.",
           "familyReference": "api-reference.md#member-asyncresultextensionsbindasync",
           "reference": "api-reference.md#overload-valuetaskresulttresult-terror-bindasynct-terror-tresult-tfunctionin-valuetaskresultt-terror-source-valuefunctiont-valuetaskresulttresult-terror-tfunction-bind-on-asyncresultextensions"
+        },
+        {
+          "kind": "member",
+          "id": "M:MonadicTypes.Async.AsyncResultExtensions.BindAsync``4(System.Threading.Tasks.ValueTask{MonadicTypes.Result{``0,``1}}@,``2,System.Func{``0,``2,System.Threading.Tasks.ValueTask{MonadicTypes.Result{``3,``1}}})",
+          "declaringType": "AsyncResultExtensions",
+          "name": "BindAsync",
+          "signature": "ValueTask<Result<TResult, TError>> BindAsync<T, TError, TState, TResult>(in ValueTask<Result<T, TError>> source, TState state, Func<T, TState, ValueTask<Result<TResult, TError>>> bind)",
+          "summary": "Binds a completed or pending result through an asynchronous continuation that takes caller-owned state.",
+          "familyReference": "api-reference.md#member-asyncresultextensionsbindasync",
+          "reference": "api-reference.md#overload-valuetaskresulttresult-terror-bindasynct-terror-tstate-tresultin-valuetaskresultt-terror-source-tstate-state-funct-tstate-valuetaskresulttresult-terror-bind-on-asyncresultextensions"
         },
         {
           "kind": "member",
@@ -2249,6 +2419,26 @@
           "summary": "Binds a completed or pending failure through a synchronous continuation.",
           "familyReference": "api-reference.md#member-asyncresultextensionsbinderror",
           "reference": "api-reference.md#overload-valuetaskresultt-tnexterror-binderrort-terror-tnexterrorin-valuetaskresultt-terror-source-functerror-resultt-tnexterror-bind-on-asyncresultextensions"
+        },
+        {
+          "kind": "member",
+          "id": "M:MonadicTypes.Async.AsyncResultExtensions.BindError``4(System.Threading.Tasks.Task{MonadicTypes.Result{``0,``1}},``2,System.Func{``1,``2,MonadicTypes.Result{``0,``3}})",
+          "declaringType": "AsyncResultExtensions",
+          "name": "BindError",
+          "signature": "ValueTask<Result<T, TNextError>> BindError<T, TError, TState, TNextError>(Task<Result<T, TError>> source, TState state, Func<TError, TState, Result<T, TNextError>> bind)",
+          "summary": "Binds a Task-backed failure through a synchronous continuation that takes caller-owned state.",
+          "familyReference": "api-reference.md#member-asyncresultextensionsbinderror",
+          "reference": "api-reference.md#overload-valuetaskresultt-tnexterror-binderrort-terror-tstate-tnexterrortaskresultt-terror-source-tstate-state-functerror-tstate-resultt-tnexterror-bind-on-asyncresultextensions"
+        },
+        {
+          "kind": "member",
+          "id": "M:MonadicTypes.Async.AsyncResultExtensions.BindError``4(System.Threading.Tasks.ValueTask{MonadicTypes.Result{``0,``1}}@,``2,System.Func{``1,``2,MonadicTypes.Result{``0,``3}})",
+          "declaringType": "AsyncResultExtensions",
+          "name": "BindError",
+          "signature": "ValueTask<Result<T, TNextError>> BindError<T, TError, TState, TNextError>(in ValueTask<Result<T, TError>> source, TState state, Func<TError, TState, Result<T, TNextError>> bind)",
+          "summary": "Binds a completed or pending failure through a synchronous continuation that takes caller-owned state.",
+          "familyReference": "api-reference.md#member-asyncresultextensionsbinderror",
+          "reference": "api-reference.md#overload-valuetaskresultt-tnexterror-binderrort-terror-tstate-tnexterrorin-valuetaskresultt-terror-source-tstate-state-functerror-tstate-resultt-tnexterror-bind-on-asyncresultextensions"
         },
         {
           "kind": "member",
@@ -2292,6 +2482,16 @@
         },
         {
           "kind": "member",
+          "id": "M:MonadicTypes.Async.AsyncResultExtensions.BindErrorAsync``4(MonadicTypes.Result{``0,``1}@,``2,System.Func{``1,``2,System.Threading.Tasks.ValueTask{MonadicTypes.Result{``0,``3}}})",
+          "declaringType": "AsyncResultExtensions",
+          "name": "BindErrorAsync",
+          "signature": "ValueTask<Result<T, TNextError>> BindErrorAsync<T, TError, TState, TNextError>(in Result<T, TError> result, TState state, Func<TError, TState, ValueTask<Result<T, TNextError>>> bind)",
+          "summary": "Binds a failure through an asynchronous continuation that takes caller-owned state.",
+          "familyReference": "api-reference.md#member-asyncresultextensionsbinderrorasync",
+          "reference": "api-reference.md#overload-valuetaskresultt-tnexterror-binderrorasynct-terror-tstate-tnexterrorin-resultt-terror-result-tstate-state-functerror-tstate-valuetaskresultt-tnexterror-bind-on-asyncresultextensions"
+        },
+        {
+          "kind": "member",
           "id": "M:MonadicTypes.Async.AsyncResultExtensions.BindErrorAsync``4(System.Threading.Tasks.Task{MonadicTypes.Result{``0,``1}},MonadicTypes.ValueFunction{``1,System.Threading.Tasks.ValueTask{MonadicTypes.Result{``0,``2}},``3})",
           "declaringType": "AsyncResultExtensions",
           "name": "BindErrorAsync",
@@ -2302,6 +2502,16 @@
         },
         {
           "kind": "member",
+          "id": "M:MonadicTypes.Async.AsyncResultExtensions.BindErrorAsync``4(System.Threading.Tasks.Task{MonadicTypes.Result{``0,``1}},``2,System.Func{``1,``2,System.Threading.Tasks.ValueTask{MonadicTypes.Result{``0,``3}}})",
+          "declaringType": "AsyncResultExtensions",
+          "name": "BindErrorAsync",
+          "signature": "ValueTask<Result<T, TNextError>> BindErrorAsync<T, TError, TState, TNextError>(Task<Result<T, TError>> source, TState state, Func<TError, TState, ValueTask<Result<T, TNextError>>> bind)",
+          "summary": "Binds a Task-backed failure through an asynchronous continuation that takes caller-owned state.",
+          "familyReference": "api-reference.md#member-asyncresultextensionsbinderrorasync",
+          "reference": "api-reference.md#overload-valuetaskresultt-tnexterror-binderrorasynct-terror-tstate-tnexterrortaskresultt-terror-source-tstate-state-functerror-tstate-valuetaskresultt-tnexterror-bind-on-asyncresultextensions"
+        },
+        {
+          "kind": "member",
           "id": "M:MonadicTypes.Async.AsyncResultExtensions.BindErrorAsync``4(System.Threading.Tasks.ValueTask{MonadicTypes.Result{``0,``1}}@,MonadicTypes.ValueFunction{``1,System.Threading.Tasks.ValueTask{MonadicTypes.Result{``0,``2}},``3})",
           "declaringType": "AsyncResultExtensions",
           "name": "BindErrorAsync",
@@ -2309,6 +2519,16 @@
           "summary": "Binds a completed or pending failure through a generated ValueTask-returning callable.",
           "familyReference": "api-reference.md#member-asyncresultextensionsbinderrorasync",
           "reference": "api-reference.md#overload-valuetaskresultt-tnexterror-binderrorasynct-terror-tnexterror-tfunctionin-valuetaskresultt-terror-source-valuefunctionterror-valuetaskresultt-tnexterror-tfunction-bind-on-asyncresultextensions"
+        },
+        {
+          "kind": "member",
+          "id": "M:MonadicTypes.Async.AsyncResultExtensions.BindErrorAsync``4(System.Threading.Tasks.ValueTask{MonadicTypes.Result{``0,``1}}@,``2,System.Func{``1,``2,System.Threading.Tasks.ValueTask{MonadicTypes.Result{``0,``3}}})",
+          "declaringType": "AsyncResultExtensions",
+          "name": "BindErrorAsync",
+          "signature": "ValueTask<Result<T, TNextError>> BindErrorAsync<T, TError, TState, TNextError>(in ValueTask<Result<T, TError>> source, TState state, Func<TError, TState, ValueTask<Result<T, TNextError>>> bind)",
+          "summary": "Binds a completed or pending failure through an asynchronous continuation that takes caller-owned state.",
+          "familyReference": "api-reference.md#member-asyncresultextensionsbinderrorasync",
+          "reference": "api-reference.md#overload-valuetaskresultt-tnexterror-binderrorasynct-terror-tstate-tnexterrorin-valuetaskresultt-terror-source-tstate-state-functerror-tstate-valuetaskresultt-tnexterror-bind-on-asyncresultextensions"
         },
         {
           "kind": "member",
@@ -2352,6 +2572,16 @@
         },
         {
           "kind": "member",
+          "id": "M:MonadicTypes.Async.AsyncResultExtensions.BindErrorTaskAsync``4(MonadicTypes.Result{``0,``1}@,``2,System.Func{``1,``2,System.Threading.Tasks.Task{MonadicTypes.Result{``0,``3}}})",
+          "declaringType": "AsyncResultExtensions",
+          "name": "BindErrorTaskAsync",
+          "signature": "ValueTask<Result<T, TNextError>> BindErrorTaskAsync<T, TError, TState, TNextError>(in Result<T, TError> result, TState state, Func<TError, TState, Task<Result<T, TNextError>>> bind)",
+          "summary": "Binds a failure through a Task-returning continuation that takes caller-owned state.",
+          "familyReference": "api-reference.md#member-asyncresultextensionsbinderrortaskasync",
+          "reference": "api-reference.md#overload-valuetaskresultt-tnexterror-binderrortaskasynct-terror-tstate-tnexterrorin-resultt-terror-result-tstate-state-functerror-tstate-taskresultt-tnexterror-bind-on-asyncresultextensions"
+        },
+        {
+          "kind": "member",
           "id": "M:MonadicTypes.Async.AsyncResultExtensions.BindErrorTaskAsync``4(System.Threading.Tasks.Task{MonadicTypes.Result{``0,``1}},MonadicTypes.ValueFunction{``1,System.Threading.Tasks.Task{MonadicTypes.Result{``0,``2}},``3})",
           "declaringType": "AsyncResultExtensions",
           "name": "BindErrorTaskAsync",
@@ -2362,6 +2592,16 @@
         },
         {
           "kind": "member",
+          "id": "M:MonadicTypes.Async.AsyncResultExtensions.BindErrorTaskAsync``4(System.Threading.Tasks.Task{MonadicTypes.Result{``0,``1}},``2,System.Func{``1,``2,System.Threading.Tasks.Task{MonadicTypes.Result{``0,``3}}})",
+          "declaringType": "AsyncResultExtensions",
+          "name": "BindErrorTaskAsync",
+          "signature": "ValueTask<Result<T, TNextError>> BindErrorTaskAsync<T, TError, TState, TNextError>(Task<Result<T, TError>> source, TState state, Func<TError, TState, Task<Result<T, TNextError>>> bind)",
+          "summary": "Binds a Task-backed failure through a Task-returning continuation that takes caller-owned state.",
+          "familyReference": "api-reference.md#member-asyncresultextensionsbinderrortaskasync",
+          "reference": "api-reference.md#overload-valuetaskresultt-tnexterror-binderrortaskasynct-terror-tstate-tnexterrortaskresultt-terror-source-tstate-state-functerror-tstate-taskresultt-tnexterror-bind-on-asyncresultextensions"
+        },
+        {
+          "kind": "member",
           "id": "M:MonadicTypes.Async.AsyncResultExtensions.BindErrorTaskAsync``4(System.Threading.Tasks.ValueTask{MonadicTypes.Result{``0,``1}}@,MonadicTypes.ValueFunction{``1,System.Threading.Tasks.Task{MonadicTypes.Result{``0,``2}},``3})",
           "declaringType": "AsyncResultExtensions",
           "name": "BindErrorTaskAsync",
@@ -2369,6 +2609,16 @@
           "summary": "Binds a completed or pending failure through a generated Task-returning callable.",
           "familyReference": "api-reference.md#member-asyncresultextensionsbinderrortaskasync",
           "reference": "api-reference.md#overload-valuetaskresultt-tnexterror-binderrortaskasynct-terror-tnexterror-tfunctionin-valuetaskresultt-terror-source-valuefunctionterror-taskresultt-tnexterror-tfunction-bind-on-asyncresultextensions"
+        },
+        {
+          "kind": "member",
+          "id": "M:MonadicTypes.Async.AsyncResultExtensions.BindErrorTaskAsync``4(System.Threading.Tasks.ValueTask{MonadicTypes.Result{``0,``1}}@,``2,System.Func{``1,``2,System.Threading.Tasks.Task{MonadicTypes.Result{``0,``3}}})",
+          "declaringType": "AsyncResultExtensions",
+          "name": "BindErrorTaskAsync",
+          "signature": "ValueTask<Result<T, TNextError>> BindErrorTaskAsync<T, TError, TState, TNextError>(in ValueTask<Result<T, TError>> source, TState state, Func<TError, TState, Task<Result<T, TNextError>>> bind)",
+          "summary": "Binds a completed or pending failure through a Task-returning continuation that takes caller-owned state.",
+          "familyReference": "api-reference.md#member-asyncresultextensionsbinderrortaskasync",
+          "reference": "api-reference.md#overload-valuetaskresultt-tnexterror-binderrortaskasynct-terror-tstate-tnexterrorin-valuetaskresultt-terror-source-tstate-state-functerror-tstate-taskresultt-tnexterror-bind-on-asyncresultextensions"
         },
         {
           "kind": "member",
@@ -2412,6 +2662,16 @@
         },
         {
           "kind": "member",
+          "id": "M:MonadicTypes.Async.AsyncResultExtensions.BindTaskAsync``4(MonadicTypes.Result{``0,``1}@,``2,System.Func{``0,``2,System.Threading.Tasks.Task{MonadicTypes.Result{``3,``1}}})",
+          "declaringType": "AsyncResultExtensions",
+          "name": "BindTaskAsync",
+          "signature": "ValueTask<Result<TResult, TError>> BindTaskAsync<T, TError, TState, TResult>(in Result<T, TError> result, TState state, Func<T, TState, Task<Result<TResult, TError>>> bind)",
+          "summary": "Binds a successful value through a Task-returning continuation that takes caller-owned state.",
+          "familyReference": "api-reference.md#member-asyncresultextensionsbindtaskasync",
+          "reference": "api-reference.md#overload-valuetaskresulttresult-terror-bindtaskasynct-terror-tstate-tresultin-resultt-terror-result-tstate-state-funct-tstate-taskresulttresult-terror-bind-on-asyncresultextensions"
+        },
+        {
+          "kind": "member",
           "id": "M:MonadicTypes.Async.AsyncResultExtensions.BindTaskAsync``4(System.Threading.Tasks.Task{MonadicTypes.Result{``0,``1}},MonadicTypes.ValueFunction{``0,System.Threading.Tasks.Task{MonadicTypes.Result{``2,``1}},``3})",
           "declaringType": "AsyncResultExtensions",
           "name": "BindTaskAsync",
@@ -2422,6 +2682,16 @@
         },
         {
           "kind": "member",
+          "id": "M:MonadicTypes.Async.AsyncResultExtensions.BindTaskAsync``4(System.Threading.Tasks.Task{MonadicTypes.Result{``0,``1}},``2,System.Func{``0,``2,System.Threading.Tasks.Task{MonadicTypes.Result{``3,``1}}})",
+          "declaringType": "AsyncResultExtensions",
+          "name": "BindTaskAsync",
+          "signature": "ValueTask<Result<TResult, TError>> BindTaskAsync<T, TError, TState, TResult>(Task<Result<T, TError>> source, TState state, Func<T, TState, Task<Result<TResult, TError>>> bind)",
+          "summary": "Binds a Task-backed result through a Task-returning continuation that takes caller-owned state.",
+          "familyReference": "api-reference.md#member-asyncresultextensionsbindtaskasync",
+          "reference": "api-reference.md#overload-valuetaskresulttresult-terror-bindtaskasynct-terror-tstate-tresulttaskresultt-terror-source-tstate-state-funct-tstate-taskresulttresult-terror-bind-on-asyncresultextensions"
+        },
+        {
+          "kind": "member",
           "id": "M:MonadicTypes.Async.AsyncResultExtensions.BindTaskAsync``4(System.Threading.Tasks.ValueTask{MonadicTypes.Result{``0,``1}}@,MonadicTypes.ValueFunction{``0,System.Threading.Tasks.Task{MonadicTypes.Result{``2,``1}},``3})",
           "declaringType": "AsyncResultExtensions",
           "name": "BindTaskAsync",
@@ -2429,6 +2699,16 @@
           "summary": "Binds a completed or pending result through a generated Task-returning callable.",
           "familyReference": "api-reference.md#member-asyncresultextensionsbindtaskasync",
           "reference": "api-reference.md#overload-valuetaskresulttresult-terror-bindtaskasynct-terror-tresult-tfunctionin-valuetaskresultt-terror-source-valuefunctiont-taskresulttresult-terror-tfunction-bind-on-asyncresultextensions"
+        },
+        {
+          "kind": "member",
+          "id": "M:MonadicTypes.Async.AsyncResultExtensions.BindTaskAsync``4(System.Threading.Tasks.ValueTask{MonadicTypes.Result{``0,``1}}@,``2,System.Func{``0,``2,System.Threading.Tasks.Task{MonadicTypes.Result{``3,``1}}})",
+          "declaringType": "AsyncResultExtensions",
+          "name": "BindTaskAsync",
+          "signature": "ValueTask<Result<TResult, TError>> BindTaskAsync<T, TError, TState, TResult>(in ValueTask<Result<T, TError>> source, TState state, Func<T, TState, Task<Result<TResult, TError>>> bind)",
+          "summary": "Binds a completed or pending result through a Task-returning continuation that takes caller-owned state.",
+          "familyReference": "api-reference.md#member-asyncresultextensionsbindtaskasync",
+          "reference": "api-reference.md#overload-valuetaskresulttresult-terror-bindtaskasynct-terror-tstate-tresultin-valuetaskresultt-terror-source-tstate-state-funct-tstate-taskresulttresult-terror-bind-on-asyncresultextensions"
         },
         {
           "kind": "member",
@@ -2449,6 +2729,26 @@
           "summary": "Maps a completed or pending result through a synchronous callback.",
           "familyReference": "api-reference.md#member-asyncresultextensionsmap",
           "reference": "api-reference.md#overload-valuetaskresulttresult-terror-mapt-terror-tresultin-valuetaskresultt-terror-source-funct-tresult-map-on-asyncresultextensions"
+        },
+        {
+          "kind": "member",
+          "id": "M:MonadicTypes.Async.AsyncResultExtensions.Map``4(System.Threading.Tasks.Task{MonadicTypes.Result{``0,``1}},``2,System.Func{``0,``2,``3})",
+          "declaringType": "AsyncResultExtensions",
+          "name": "Map",
+          "signature": "ValueTask<Result<TResult, TError>> Map<T, TError, TState, TResult>(Task<Result<T, TError>> source, TState state, Func<T, TState, TResult> map)",
+          "summary": "Maps a Task-backed result through a synchronous callback that takes caller-owned state.",
+          "familyReference": "api-reference.md#member-asyncresultextensionsmap",
+          "reference": "api-reference.md#overload-valuetaskresulttresult-terror-mapt-terror-tstate-tresulttaskresultt-terror-source-tstate-state-funct-tstate-tresult-map-on-asyncresultextensions"
+        },
+        {
+          "kind": "member",
+          "id": "M:MonadicTypes.Async.AsyncResultExtensions.Map``4(System.Threading.Tasks.ValueTask{MonadicTypes.Result{``0,``1}}@,``2,System.Func{``0,``2,``3})",
+          "declaringType": "AsyncResultExtensions",
+          "name": "Map",
+          "signature": "ValueTask<Result<TResult, TError>> Map<T, TError, TState, TResult>(in ValueTask<Result<T, TError>> source, TState state, Func<T, TState, TResult> map)",
+          "summary": "Maps a completed or pending result through a synchronous callback that takes caller-owned state.",
+          "familyReference": "api-reference.md#member-asyncresultextensionsmap",
+          "reference": "api-reference.md#overload-valuetaskresulttresult-terror-mapt-terror-tstate-tresultin-valuetaskresultt-terror-source-tstate-state-funct-tstate-tresult-map-on-asyncresultextensions"
         },
         {
           "kind": "member",
@@ -2492,6 +2792,16 @@
         },
         {
           "kind": "member",
+          "id": "M:MonadicTypes.Async.AsyncResultExtensions.MapAsync``4(MonadicTypes.Result{``0,``1}@,``2,System.Func{``0,``2,System.Threading.Tasks.ValueTask{``3}})",
+          "declaringType": "AsyncResultExtensions",
+          "name": "MapAsync",
+          "signature": "ValueTask<Result<TResult, TError>> MapAsync<T, TError, TState, TResult>(in Result<T, TError> result, TState state, Func<T, TState, ValueTask<TResult>> map)",
+          "summary": "Maps a successful value through an asynchronous callback that takes caller-owned state.",
+          "familyReference": "api-reference.md#member-asyncresultextensionsmapasync",
+          "reference": "api-reference.md#overload-valuetaskresulttresult-terror-mapasynct-terror-tstate-tresultin-resultt-terror-result-tstate-state-funct-tstate-valuetasktresult-map-on-asyncresultextensions"
+        },
+        {
+          "kind": "member",
           "id": "M:MonadicTypes.Async.AsyncResultExtensions.MapAsync``4(System.Threading.Tasks.Task{MonadicTypes.Result{``0,``1}},MonadicTypes.ValueFunction{``0,System.Threading.Tasks.ValueTask{``2},``3})",
           "declaringType": "AsyncResultExtensions",
           "name": "MapAsync",
@@ -2502,6 +2812,16 @@
         },
         {
           "kind": "member",
+          "id": "M:MonadicTypes.Async.AsyncResultExtensions.MapAsync``4(System.Threading.Tasks.Task{MonadicTypes.Result{``0,``1}},``2,System.Func{``0,``2,System.Threading.Tasks.ValueTask{``3}})",
+          "declaringType": "AsyncResultExtensions",
+          "name": "MapAsync",
+          "signature": "ValueTask<Result<TResult, TError>> MapAsync<T, TError, TState, TResult>(Task<Result<T, TError>> source, TState state, Func<T, TState, ValueTask<TResult>> map)",
+          "summary": "Maps a Task-backed result through an asynchronous callback that takes caller-owned state.",
+          "familyReference": "api-reference.md#member-asyncresultextensionsmapasync",
+          "reference": "api-reference.md#overload-valuetaskresulttresult-terror-mapasynct-terror-tstate-tresulttaskresultt-terror-source-tstate-state-funct-tstate-valuetasktresult-map-on-asyncresultextensions"
+        },
+        {
+          "kind": "member",
           "id": "M:MonadicTypes.Async.AsyncResultExtensions.MapAsync``4(System.Threading.Tasks.ValueTask{MonadicTypes.Result{``0,``1}}@,MonadicTypes.ValueFunction{``0,System.Threading.Tasks.ValueTask{``2},``3})",
           "declaringType": "AsyncResultExtensions",
           "name": "MapAsync",
@@ -2509,6 +2829,16 @@
           "summary": "Maps a completed or pending result through a generated ValueTask-returning callable.",
           "familyReference": "api-reference.md#member-asyncresultextensionsmapasync",
           "reference": "api-reference.md#overload-valuetaskresulttresult-terror-mapasynct-terror-tresult-tfunctionin-valuetaskresultt-terror-source-valuefunctiont-valuetasktresult-tfunction-map-on-asyncresultextensions"
+        },
+        {
+          "kind": "member",
+          "id": "M:MonadicTypes.Async.AsyncResultExtensions.MapAsync``4(System.Threading.Tasks.ValueTask{MonadicTypes.Result{``0,``1}}@,``2,System.Func{``0,``2,System.Threading.Tasks.ValueTask{``3}})",
+          "declaringType": "AsyncResultExtensions",
+          "name": "MapAsync",
+          "signature": "ValueTask<Result<TResult, TError>> MapAsync<T, TError, TState, TResult>(in ValueTask<Result<T, TError>> source, TState state, Func<T, TState, ValueTask<TResult>> map)",
+          "summary": "Maps a completed or pending result through an asynchronous callback that takes caller-owned state.",
+          "familyReference": "api-reference.md#member-asyncresultextensionsmapasync",
+          "reference": "api-reference.md#overload-valuetaskresulttresult-terror-mapasynct-terror-tstate-tresultin-valuetaskresultt-terror-source-tstate-state-funct-tstate-valuetasktresult-map-on-asyncresultextensions"
         },
         {
           "kind": "member",
@@ -2552,6 +2882,16 @@
         },
         {
           "kind": "member",
+          "id": "M:MonadicTypes.Async.AsyncResultExtensions.MapTaskAsync``4(MonadicTypes.Result{``0,``1}@,``2,System.Func{``0,``2,System.Threading.Tasks.Task{``3}})",
+          "declaringType": "AsyncResultExtensions",
+          "name": "MapTaskAsync",
+          "signature": "ValueTask<Result<TResult, TError>> MapTaskAsync<T, TError, TState, TResult>(in Result<T, TError> result, TState state, Func<T, TState, Task<TResult>> map)",
+          "summary": "Maps a successful value through a Task-returning callback that takes caller-owned state.",
+          "familyReference": "api-reference.md#member-asyncresultextensionsmaptaskasync",
+          "reference": "api-reference.md#overload-valuetaskresulttresult-terror-maptaskasynct-terror-tstate-tresultin-resultt-terror-result-tstate-state-funct-tstate-tasktresult-map-on-asyncresultextensions"
+        },
+        {
+          "kind": "member",
           "id": "M:MonadicTypes.Async.AsyncResultExtensions.MapTaskAsync``4(System.Threading.Tasks.Task{MonadicTypes.Result{``0,``1}},MonadicTypes.ValueFunction{``0,System.Threading.Tasks.Task{``2},``3})",
           "declaringType": "AsyncResultExtensions",
           "name": "MapTaskAsync",
@@ -2562,6 +2902,16 @@
         },
         {
           "kind": "member",
+          "id": "M:MonadicTypes.Async.AsyncResultExtensions.MapTaskAsync``4(System.Threading.Tasks.Task{MonadicTypes.Result{``0,``1}},``2,System.Func{``0,``2,System.Threading.Tasks.Task{``3}})",
+          "declaringType": "AsyncResultExtensions",
+          "name": "MapTaskAsync",
+          "signature": "ValueTask<Result<TResult, TError>> MapTaskAsync<T, TError, TState, TResult>(Task<Result<T, TError>> source, TState state, Func<T, TState, Task<TResult>> map)",
+          "summary": "Maps a Task-backed result through a Task-returning callback that takes caller-owned state.",
+          "familyReference": "api-reference.md#member-asyncresultextensionsmaptaskasync",
+          "reference": "api-reference.md#overload-valuetaskresulttresult-terror-maptaskasynct-terror-tstate-tresulttaskresultt-terror-source-tstate-state-funct-tstate-tasktresult-map-on-asyncresultextensions"
+        },
+        {
+          "kind": "member",
           "id": "M:MonadicTypes.Async.AsyncResultExtensions.MapTaskAsync``4(System.Threading.Tasks.ValueTask{MonadicTypes.Result{``0,``1}}@,MonadicTypes.ValueFunction{``0,System.Threading.Tasks.Task{``2},``3})",
           "declaringType": "AsyncResultExtensions",
           "name": "MapTaskAsync",
@@ -2569,6 +2919,16 @@
           "summary": "Maps a completed or pending result through a generated Task-returning callable.",
           "familyReference": "api-reference.md#member-asyncresultextensionsmaptaskasync",
           "reference": "api-reference.md#overload-valuetaskresulttresult-terror-maptaskasynct-terror-tresult-tfunctionin-valuetaskresultt-terror-source-valuefunctiont-tasktresult-tfunction-map-on-asyncresultextensions"
+        },
+        {
+          "kind": "member",
+          "id": "M:MonadicTypes.Async.AsyncResultExtensions.MapTaskAsync``4(System.Threading.Tasks.ValueTask{MonadicTypes.Result{``0,``1}}@,``2,System.Func{``0,``2,System.Threading.Tasks.Task{``3}})",
+          "declaringType": "AsyncResultExtensions",
+          "name": "MapTaskAsync",
+          "signature": "ValueTask<Result<TResult, TError>> MapTaskAsync<T, TError, TState, TResult>(in ValueTask<Result<T, TError>> source, TState state, Func<T, TState, Task<TResult>> map)",
+          "summary": "Maps a completed or pending result through a Task-returning callback that takes caller-owned state.",
+          "familyReference": "api-reference.md#member-asyncresultextensionsmaptaskasync",
+          "reference": "api-reference.md#overload-valuetaskresulttresult-terror-maptaskasynct-terror-tstate-tresultin-valuetaskresultt-terror-source-tstate-state-funct-tstate-tasktresult-map-on-asyncresultextensions"
         }
       ]
     },
@@ -2852,7 +3212,7 @@
       "id": "MonadicTypes.NET.Effects",
       "project": "MonadicTypes.Effects",
       "reference": "api-reference.md#package-monadictypesneteffects",
-      "memberCount": 15,
+      "memberCount": 24,
       "members": [
         {
           "kind": "type",
@@ -2860,7 +3220,7 @@
           "declaringType": "Effect",
           "name": "Effect",
           "signature": "Effect",
-          "summary": "Executes explicitly fallible effects and converts selected exceptions into result failures.",
+          "summary": "The caller-state overloads: the callback receives the caller's state, so it can stay `static` instead of capturing a closure ( `docs/adr/0004-delegate-taking-operations-offer-caller-state-overloads.md`).",
           "familyReference": "api-reference.md#type-effect",
           "reference": "api-reference.md#type-effect"
         },
@@ -2886,6 +3246,26 @@
         },
         {
           "kind": "member",
+          "id": "M:MonadicTypes.Effects.Effect.Try``3(``0,System.Func{``0,``1},System.Func{System.Exception,``2})",
+          "declaringType": "Effect",
+          "name": "Try",
+          "signature": "Result<T, TError> Try<TState, T, TError>(TState state, Func<TState, T> operation, Func<Exception, TError> mapException)",
+          "summary": "Executes a synchronous effect and converts recoverable exceptions to failures, passing caller-owned state to the callback.",
+          "familyReference": "api-reference.md#member-effecttry",
+          "reference": "api-reference.md#overload-resultt-terror-trytstate-t-terrortstate-state-functstate-t-operation-funcexception-terror-mapexception-on-effect"
+        },
+        {
+          "kind": "member",
+          "id": "M:MonadicTypes.Effects.Effect.Try``4(``0,System.Func{``0,``1},System.Func{``3,``2})",
+          "declaringType": "Effect",
+          "name": "Try",
+          "signature": "Result<T, TError> Try<TState, T, TError, TException>(TState state, Func<TState, T> operation, Func<TException, TError> mapException)",
+          "summary": "Executes a synchronous effect and converts only the selected exception type, passing caller-owned state to the callback.",
+          "familyReference": "api-reference.md#member-effecttry",
+          "reference": "api-reference.md#overload-resultt-terror-trytstate-t-terror-texceptiontstate-state-functstate-t-operation-functexception-terror-mapexception-on-effect"
+        },
+        {
+          "kind": "member",
           "id": "M:MonadicTypes.Effects.Effect.TryAsync``2(System.Func{System.Threading.Tasks.ValueTask{``0}},System.Func{System.Exception,``1})",
           "declaringType": "Effect",
           "name": "TryAsync",
@@ -2903,6 +3283,26 @@
           "summary": "Executes a ValueTask-producing effect and converts only the selected exception type.",
           "familyReference": "api-reference.md#member-effecttryasync",
           "reference": "api-reference.md#overload-valuetaskresultt-terror-tryasynct-terror-texceptionfuncvaluetaskt-operation-functexception-terror-mapexception-on-effect"
+        },
+        {
+          "kind": "member",
+          "id": "M:MonadicTypes.Effects.Effect.TryAsync``3(``0,System.Func{``0,System.Threading.Tasks.ValueTask{``1}},System.Func{System.Exception,``2})",
+          "declaringType": "Effect",
+          "name": "TryAsync",
+          "signature": "ValueTask<Result<T, TError>> TryAsync<TState, T, TError>(TState state, Func<TState, ValueTask<T>> operation, Func<Exception, TError> mapException)",
+          "summary": "Executes a ValueTask-producing effect and converts recoverable exceptions to failures, passing caller-owned state to the callback.",
+          "familyReference": "api-reference.md#member-effecttryasync",
+          "reference": "api-reference.md#overload-valuetaskresultt-terror-tryasynctstate-t-terrortstate-state-functstate-valuetaskt-operation-funcexception-terror-mapexception-on-effect"
+        },
+        {
+          "kind": "member",
+          "id": "M:MonadicTypes.Effects.Effect.TryAsync``4(``0,System.Func{``0,System.Threading.Tasks.ValueTask{``1}},System.Func{``3,``2})",
+          "declaringType": "Effect",
+          "name": "TryAsync",
+          "signature": "ValueTask<Result<T, TError>> TryAsync<TState, T, TError, TException>(TState state, Func<TState, ValueTask<T>> operation, Func<TException, TError> mapException)",
+          "summary": "Executes a ValueTask-producing effect and converts only the selected exception type, passing caller-owned state to the callback.",
+          "familyReference": "api-reference.md#member-effecttryasync",
+          "reference": "api-reference.md#overload-valuetaskresultt-terror-tryasynctstate-t-terror-texceptiontstate-state-functstate-valuetaskt-operation-functexception-terror-mapexception-on-effect"
         },
         {
           "kind": "member",
@@ -2950,7 +3350,7 @@
           "declaringType": "ResultEffectExtensions",
           "name": "ResultEffectExtensions",
           "signature": "ResultEffectExtensions",
-          "summary": "Provides explicit exception-catching composition for result pipelines.",
+          "summary": "The caller-state overloads: the callback receives the caller's state, so it can stay `static` instead of capturing a closure ( `docs/adr/0004-delegate-taking-operations-offer-caller-state-overloads.md`).",
           "familyReference": "api-reference.md#type-resulteffectextensions",
           "reference": "api-reference.md#type-resulteffectextensions"
         },
@@ -2966,6 +3366,16 @@
         },
         {
           "kind": "member",
+          "id": "M:MonadicTypes.Effects.ResultEffectExtensions.TryBind``4(MonadicTypes.Result{``0,``1}@,``2,System.Func{``0,``2,MonadicTypes.Result{``3,``1}},System.Func{System.Exception,``1})",
+          "declaringType": "ResultEffectExtensions",
+          "name": "TryBind",
+          "signature": "Result<TResult, TError> TryBind<T, TError, TState, TResult>(in Result<T, TError> result, TState state, Func<T, TState, Result<TResult, TError>> bind, Func<Exception, TError> mapException)",
+          "summary": "Binds success while converting recoverable callback exceptions to failures, passing caller-owned state to the callback.",
+          "familyReference": "api-reference.md#member-resulteffectextensionstrybind",
+          "reference": "api-reference.md#overload-resulttresult-terror-trybindt-terror-tstate-tresultin-resultt-terror-result-tstate-state-funct-tstate-resulttresult-terror-bind-funcexception-terror-mapexception-on-resulteffectextensions"
+        },
+        {
+          "kind": "member",
           "id": "M:MonadicTypes.Effects.ResultEffectExtensions.TryMap``3(MonadicTypes.Result{``0,``1}@,System.Func{``0,``2},System.Func{System.Exception,``1})",
           "declaringType": "ResultEffectExtensions",
           "name": "TryMap",
@@ -2973,6 +3383,16 @@
           "summary": "Maps success while converting recoverable callback exceptions to failures.",
           "familyReference": "api-reference.md#member-resulteffectextensionstrymap",
           "reference": "api-reference.md#overload-resulttresult-terror-trymapt-terror-tresultin-resultt-terror-result-funct-tresult-map-funcexception-terror-mapexception-on-resulteffectextensions"
+        },
+        {
+          "kind": "member",
+          "id": "M:MonadicTypes.Effects.ResultEffectExtensions.TryMap``4(MonadicTypes.Result{``0,``1}@,``2,System.Func{``0,``2,``3},System.Func{System.Exception,``1})",
+          "declaringType": "ResultEffectExtensions",
+          "name": "TryMap",
+          "signature": "Result<TResult, TError> TryMap<T, TError, TState, TResult>(in Result<T, TError> result, TState state, Func<T, TState, TResult> map, Func<Exception, TError> mapException)",
+          "summary": "Maps success while converting recoverable callback exceptions to failures, passing caller-owned state to the callback.",
+          "familyReference": "api-reference.md#member-resulteffectextensionstrymap",
+          "reference": "api-reference.md#overload-resulttresult-terror-trymapt-terror-tstate-tresultin-resultt-terror-result-tstate-state-funct-tstate-tresult-map-funcexception-terror-mapexception-on-resulteffectextensions"
         },
         {
           "kind": "member",
@@ -2986,6 +3406,16 @@
         },
         {
           "kind": "member",
+          "id": "M:MonadicTypes.Effects.ResultEffectExtensions.TryMapAsync``4(MonadicTypes.Result{``0,``1}@,``2,System.Func{``0,``2,System.Threading.Tasks.ValueTask{``3}},System.Func{System.Exception,``1})",
+          "declaringType": "ResultEffectExtensions",
+          "name": "TryMapAsync",
+          "signature": "ValueTask<Result<TResult, TError>> TryMapAsync<T, TError, TState, TResult>(in Result<T, TError> result, TState state, Func<T, TState, ValueTask<TResult>> map, Func<Exception, TError> mapException)",
+          "summary": "Maps success asynchronously while converting recoverable exceptions to failures, passing caller-owned state to the callback.",
+          "familyReference": "api-reference.md#member-resulteffectextensionstrymapasync",
+          "reference": "api-reference.md#overload-valuetaskresulttresult-terror-trymapasynct-terror-tstate-tresultin-resultt-terror-result-tstate-state-funct-tstate-valuetasktresult-map-funcexception-terror-mapexception-on-resulteffectextensions"
+        },
+        {
+          "kind": "member",
           "id": "M:MonadicTypes.Effects.ResultEffectExtensions.TryTap``2(MonadicTypes.Result{``0,``1}@,System.Action{``0},System.Func{System.Exception,``1})",
           "declaringType": "ResultEffectExtensions",
           "name": "TryTap",
@@ -2996,6 +3426,16 @@
         },
         {
           "kind": "member",
+          "id": "M:MonadicTypes.Effects.ResultEffectExtensions.TryTap``3(MonadicTypes.Result{``0,``1}@,``2,System.Action{``0,``2},System.Func{System.Exception,``1})",
+          "declaringType": "ResultEffectExtensions",
+          "name": "TryTap",
+          "signature": "Result<T, TError> TryTap<T, TError, TState>(in Result<T, TError> result, TState state, Action<T, TState> action, Func<Exception, TError> mapException)",
+          "summary": "Runs a success side effect while converting recoverable callback exceptions to failures, passing caller-owned state to the callback.",
+          "familyReference": "api-reference.md#member-resulteffectextensionstrytap",
+          "reference": "api-reference.md#overload-resultt-terror-trytapt-terror-tstatein-resultt-terror-result-tstate-state-actiont-tstate-action-funcexception-terror-mapexception-on-resulteffectextensions"
+        },
+        {
+          "kind": "member",
           "id": "M:MonadicTypes.Effects.ResultEffectExtensions.TryTapAsync``2(MonadicTypes.Result{``0,``1}@,System.Func{``0,System.Threading.Tasks.ValueTask},System.Func{System.Exception,``1})",
           "declaringType": "ResultEffectExtensions",
           "name": "TryTapAsync",
@@ -3003,6 +3443,16 @@
           "summary": "Runs an asynchronous success side effect and converts recoverable exceptions to failures.",
           "familyReference": "api-reference.md#member-resulteffectextensionstrytapasync",
           "reference": "api-reference.md#overload-valuetaskresultt-terror-trytapasynct-terrorin-resultt-terror-result-funct-valuetask-action-funcexception-terror-mapexception-on-resulteffectextensions"
+        },
+        {
+          "kind": "member",
+          "id": "M:MonadicTypes.Effects.ResultEffectExtensions.TryTapAsync``3(MonadicTypes.Result{``0,``1}@,``2,System.Func{``0,``2,System.Threading.Tasks.ValueTask},System.Func{System.Exception,``1})",
+          "declaringType": "ResultEffectExtensions",
+          "name": "TryTapAsync",
+          "signature": "ValueTask<Result<T, TError>> TryTapAsync<T, TError, TState>(in Result<T, TError> result, TState state, Func<T, TState, ValueTask> action, Func<Exception, TError> mapException)",
+          "summary": "Runs an asynchronous success side effect and converts recoverable exceptions to failures, passing caller-owned state to the callback.",
+          "familyReference": "api-reference.md#member-resulteffectextensionstrytapasync",
+          "reference": "api-reference.md#overload-valuetaskresultt-terror-trytapasynct-terror-tstatein-resultt-terror-result-tstate-state-funct-tstate-valuetask-action-funcexception-terror-mapexception-on-resulteffectextensions"
         }
       ]
     },
@@ -3010,7 +3460,7 @@
       "id": "MonadicTypes.NET.Errors",
       "project": "MonadicTypes.Errors",
       "reference": "api-reference.md#package-monadictypesneterrors",
-      "memberCount": 84,
+      "memberCount": 85,
       "members": [
         {
           "kind": "type",
@@ -3651,6 +4101,16 @@
           "summary": "Composes a successful result and widens the continuation's domain error without boxing or requiring a conversion on the already-wide failure branch.",
           "familyReference": "api-reference.md#member-resulterrorextensionsbindwidened",
           "reference": "api-reference.md#overload-resulttresult-terror-bindwidenedt-terror-tresult-tdomainerrorin-resultt-terror-result-funct-resulttresult-tdomainerror-next-on-resulterrorextensions"
+        },
+        {
+          "kind": "member",
+          "id": "M:MonadicTypes.ResultErrorExtensions.BindWidened``5(MonadicTypes.Result{``0,``1}@,``2,System.Func{``0,``2,MonadicTypes.Result{``3,``4}})",
+          "declaringType": "ResultErrorExtensions",
+          "name": "BindWidened",
+          "signature": "Result<TResult, TError> BindWidened<T, TError, TState, TResult, TDomainError>(in Result<T, TError> result, TState state, Func<T, TState, Result<TResult, TDomainError>> next)",
+          "summary": "Composes a successful result with caller-owned state and widens the continuation's domain error without boxing or requiring a conversion on the already-wide failure branch.",
+          "familyReference": "api-reference.md#member-resulterrorextensionsbindwidened",
+          "reference": "api-reference.md#overload-resulttresult-terror-bindwidenedt-terror-tstate-tresult-tdomainerrorin-resultt-terror-result-tstate-state-funct-tstate-resulttresult-tdomainerror-next-on-resulterrorextensions"
         },
         {
           "kind": "type",

@@ -9,7 +9,7 @@ namespace MonadicTypes.Effects;
 /// Result&lt;Config, ReadError&gt; parsed = text.TryMap(ParseConfig, ReadError.FromException);
 /// </code>
 /// </example>
-public static class ResultEffectExtensions
+public static partial class ResultEffectExtensions
 {
     /// <summary>Composes exception-catching continuations over a result.</summary>
     /// <typeparam name="T">Success value type.</typeparam>

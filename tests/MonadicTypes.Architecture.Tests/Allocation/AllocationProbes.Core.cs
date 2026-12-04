@@ -103,9 +103,15 @@ internal static partial class AllocationProbes
         new("M:MonadicTypes.Option`1.MapNullable``1(System.Func{`0,``0})",
             static () => PerCall(F.SomeText, static option => option.MapNullable(static value => value)),
             static () => PerCall(F.NoText, static option => option.MapNullable(static value => value))),
+        new("M:MonadicTypes.Option`1.MapNullable``2(``0,System.Func{`0,``0,``1})",
+            static () => PerCall(F.SomeText, static option => option.MapNullable(1, static (value, _) => value)),
+            static () => PerCall(F.NoText, static option => option.MapNullable(1, static (value, _) => value))),
         new("M:MonadicTypes.Option`1.MapNullableValue``1(System.Func{`0,System.Nullable{``0}})",
             static () => PerCall(F.Some, static option => option.MapNullableValue(static value => (int?)value)),
             static () => PerCall(F.None, static option => option.MapNullableValue(static value => (int?)value))),
+        new("M:MonadicTypes.Option`1.MapNullableValue``2(``0,System.Func{`0,``0,System.Nullable{``1}})",
+            static () => PerCall(F.Some, static option => option.MapNullableValue(1, static (value, step) => (int?)(value + step))),
+            static () => PerCall(F.None, static option => option.MapNullableValue(1, static (value, step) => (int?)(value + step)))),
         new("M:MonadicTypes.Option`1.Match``1(System.Func{`0,``0},System.Func{``0})",
             static () => PerCall(F.Some, static option => option.Match(static value => value, static () => 0)),
             static () => PerCall(F.None, static option => option.Match(static value => value, static () => 0))),
@@ -128,6 +134,17 @@ internal static partial class AllocationProbes
             static () => PerCall(F.None, static option =>
             {
                 option.Switch(static _ => { }, static () => { });
+                return option;
+            })),
+        new("M:MonadicTypes.Option`1.Switch``1(``0,System.Action{`0,``0},System.Action{``0})",
+            static () => PerCall(F.Some, static option =>
+            {
+                option.Switch(1, static (_, _) => { }, static _ => { });
+                return option;
+            }),
+            static () => PerCall(F.None, static option =>
+            {
+                option.Switch(1, static (_, _) => { }, static _ => { });
                 return option;
             })),
         new("M:MonadicTypes.Option`1.Tap(System.Action{`0})",
@@ -183,6 +200,9 @@ internal static partial class AllocationProbes
         new("M:MonadicTypes.Result`2.BiMap``2(System.Func{`0,``0},System.Func{`1,``1})",
             static () => PerCall(F.Ok, static result => result.BiMap(static value => value + 1L, static error => new Code(error.NumericType))),
             static () => PerCall(F.Bad, static result => result.BiMap(static value => value + 1L, static error => new Code(error.NumericType)))),
+        new("M:MonadicTypes.Result`2.BiMap``3(``0,System.Func{`0,``0,``1},System.Func{`1,``0,``2})",
+            static () => PerCall(F.Ok, static result => result.BiMap(1L, static (value, step) => value + step, static (error, _) => new Code(error.NumericType))),
+            static () => PerCall(F.Bad, static result => result.BiMap(1L, static (value, step) => value + step, static (error, _) => new Code(error.NumericType)))),
         new("M:MonadicTypes.Result`2.Bind(System.Func{`0,MonadicTypes.Result{`0,`1}})",
             static () => PerCall(F.Ok, static result => result.Bind(static value => Result<int, Error>.Ok(value + 1))),
             static () => PerCall(F.Bad, static result => result.Bind(static value => Result<int, Error>.Ok(value + 1)))),
@@ -321,6 +341,17 @@ internal static partial class AllocationProbes
                 result.Switch(static _ => { }, static _ => { });
                 return result;
             })),
+        new("M:MonadicTypes.Result`2.Switch``1(``0,System.Action{`0,``0},System.Action{`1,``0})",
+            static () => PerCall(F.Ok, static result =>
+            {
+                result.Switch(1, static (_, _) => { }, static (_, _) => { });
+                return result;
+            }),
+            static () => PerCall(F.Bad, static result =>
+            {
+                result.Switch(1, static (_, _) => { }, static (_, _) => { });
+                return result;
+            })),
         new("M:MonadicTypes.Result`2.Tap(System.Action{`0})",
             static () => PerCall(F.Ok, static result => result.Tap(static _ => { })),
             static () => PerCall(F.Bad, static result => result.Tap(static _ => { }))),
@@ -336,6 +367,9 @@ internal static partial class AllocationProbes
         new("M:MonadicTypes.Result`2.TapAsync(System.Func{`0,System.Threading.Tasks.ValueTask})",
             static () => PerCall(F.Ok, static result => F.Completed(result.TapAsync(static _ => ValueTask.CompletedTask))),
             static () => PerCall(F.Bad, static result => F.Completed(result.TapAsync(static _ => ValueTask.CompletedTask)))),
+        new("M:MonadicTypes.Result`2.TapAsync``1(``0,System.Func{`0,``0,System.Threading.Tasks.ValueTask})",
+            static () => PerCall(F.Ok, static result => F.Completed(result.TapAsync(1, static (_, _) => ValueTask.CompletedTask))),
+            static () => PerCall(F.Bad, static result => F.Completed(result.TapAsync(1, static (_, _) => ValueTask.CompletedTask)))),
         new("M:MonadicTypes.Result`2.TapError(System.Action{`1})",
             static () => PerCall(F.Ok, static result => result.TapError(static _ => { })),
             static () => PerCall(F.Bad, static result => result.TapError(static _ => { }))),
@@ -402,6 +436,9 @@ internal static partial class AllocationProbes
         new("M:MonadicTypes.ResultCompositionExtensions.ToResult``2(MonadicTypes.Option{``0}@,System.Func{``1})",
             static () => PerCall(F.Some, static option => option.ToResult(static () => F.Err)),
             static () => PerCall(F.None, static option => option.ToResult(static () => F.Err))),
+        new("M:MonadicTypes.ResultCompositionExtensions.ToResult``3(MonadicTypes.Option{``0}@,``1,System.Func{``1,``2})",
+            static () => PerCall(F.Some, static option => option.ToResult(1, static _ => F.Err)),
+            static () => PerCall(F.None, static option => option.ToResult(1, static _ => F.Err))),
         new("M:MonadicTypes.ResultCompositionExtensions.ToResult``2(MonadicTypes.Option{``0}@,``1)",
             static () => PerCall(F.Some, static option => option.ToResult(F.Err)),
             static () => PerCall(F.None, static option => option.ToResult(F.Err))),

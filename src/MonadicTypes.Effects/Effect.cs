@@ -9,7 +9,7 @@ namespace MonadicTypes.Effects;
 /// Result&lt;Config, ReadError&gt; config = Effect.Try(ReadConfig, ReadError.FromException);
 /// </code>
 /// </example>
-public static class Effect
+public static partial class Effect
 {
     /// <summary>Executes a synchronous effect and converts recoverable exceptions to failures.</summary>
     /// <example>

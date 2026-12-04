@@ -27,8 +27,6 @@ boundary; theoretical completeness alone is insufficient.
 
 ## Near Term
 
-- Add caller-state async composition only where profiling shows delegate capture;
-  do not create a combinatorial overload matrix speculatively.
 - Maintain generic validation-source mappers so FluentValidation compatibility
   needs no runtime dependency. Compatibility tests pin the exact third-party
   version and upgrades are explicit maintenance work.

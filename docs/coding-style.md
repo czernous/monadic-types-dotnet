@@ -971,7 +971,7 @@ measured on .NET 10 is not a claim about .NET 11.
 | Package boundaries (references and dependencies) | `PackageBoundaryTests`; `mt-pack` nuspec dependency check |
 | Portable lockfiles, pinned SDK | `mt-verify-locks`, `--locked-mode` restore (CI) |
 | Skill mirror in sync | `eng/sync-agent-skills.sh --check` (CI) |
-| Caller-state overload for each delegate operation | review only |
+| Caller-state overload for each delegate operation | `CallerStateOverloadTests` |
 | Natural-syntax inference tests | review only |
 | Comments explain why; no unopenable references | review only |
 | Equatable incremental-generator models | `ValueFunctionGeneratorIncrementalTests.AnUnrelatedEditReusesEveryStep` |
