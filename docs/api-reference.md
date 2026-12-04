@@ -4040,7 +4040,7 @@ Registers reflection-free error-catalog OpenAPI services.
 
 | Member | Description |
 | --- | --- |
-| [`AddErrorCatalogOpenApi`](#member-openapiservicecollectionextensionsadderrorcatalogopenapi) | Adds OpenAPI error-catalog transformation and source-generated JSON metadata for the problem payload returned by `ProblemHttpResult`. |
+| [`AddErrorCatalogOpenApi`](#member-openapiservicecollectionextensionsadderrorcatalogopenapi) | Adds OpenAPI error-catalog transformation and reflection-free JSON metadata for the problem payload returned by `ProblemHttpResult`. |
 
 #### Member: `OpenApiServiceCollectionExtensions.AddErrorCatalogOpenApi`
 
@@ -4052,11 +4052,11 @@ builder.Services.AddErrorCatalogOpenApi();
 
 | Overload | Description |
 | --- | --- |
-| [`IServiceCollection AddErrorCatalogOpenApi(IServiceCollection services)`](#overload-iservicecollection-adderrorcatalogopenapiiservicecollection-services-on-openapiservicecollectionextensions) | Adds OpenAPI error-catalog transformation and source-generated JSON metadata for the problem payload returned by `ProblemHttpResult`. |
+| [`IServiceCollection AddErrorCatalogOpenApi(IServiceCollection services)`](#overload-iservicecollection-adderrorcatalogopenapiiservicecollection-services-on-openapiservicecollectionextensions) | Adds OpenAPI error-catalog transformation and reflection-free JSON metadata for the problem payload returned by `ProblemHttpResult`. |
 
 ##### Overload: `IServiceCollection AddErrorCatalogOpenApi(IServiceCollection services)` on `OpenApiServiceCollectionExtensions`
 
-Adds OpenAPI error-catalog transformation and source-generated JSON metadata for the problem payload returned by `ProblemHttpResult`.
+Adds OpenAPI error-catalog transformation and reflection-free JSON metadata for the problem payload returned by `ProblemHttpResult`.
 
 **Returns:** The same service collection for continued configuration.
 

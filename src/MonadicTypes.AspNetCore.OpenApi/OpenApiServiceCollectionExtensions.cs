@@ -8,7 +8,7 @@ public static class OpenApiServiceCollectionExtensions
     extension(IServiceCollection services)
     {
         /// <summary>
-        /// Adds OpenAPI error-catalog transformation and source-generated JSON metadata for
+        /// Adds OpenAPI error-catalog transformation and reflection-free JSON metadata for
         /// the problem payload returned by <c language="csharp">ProblemHttpResult</c>.
         /// </summary>
         /// <example>
@@ -23,7 +23,7 @@ public static class OpenApiServiceCollectionExtensions
             _ = services.ConfigureHttpJsonOptions(static options =>
                 options.SerializerOptions.TypeInfoResolverChain.Insert(
                     0,
-                    ErrorCatalogJsonSerializerContext.Default));
+                    ProblemDetailsJsonMetadata.Instance));
             return services.AddOpenApi(static options => options.AddErrorCatalogs());
         }
     }

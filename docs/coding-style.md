@@ -876,8 +876,8 @@ tiered compilation off so a figure does not move between runs. It runs under
 the JIT, so it catches per-call allocations but does not replace the NativeAOT
 benchmarks for timing.
 `CompiledCode/ShippingAssemblyTests.cs` reads each runtime assembly through
-metadata and fails on any heap closure or reflection member call, with an
-allowlist whose every entry states its reason. Each rule is also run against a
+metadata and fails on any heap closure or reflection member call, with no
+allowlist: generated code is held to the same rule. Each rule is also run against a
 planted violation in the test assembly, so a rule that stops finding anything
 fails instead of reporting a clean library.
 

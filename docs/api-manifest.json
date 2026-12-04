@@ -2128,7 +2128,7 @@
           "declaringType": "OpenApiServiceCollectionExtensions",
           "name": "AddErrorCatalogOpenApi",
           "signature": "IServiceCollection AddErrorCatalogOpenApi(IServiceCollection services)",
-          "summary": "Adds OpenAPI error-catalog transformation and source-generated JSON metadata for the problem payload returned by `ProblemHttpResult`.",
+          "summary": "Adds OpenAPI error-catalog transformation and reflection-free JSON metadata for the problem payload returned by `ProblemHttpResult`.",
           "familyReference": "api-reference.md#member-openapiservicecollectionextensionsadderrorcatalogopenapi",
           "reference": "api-reference.md#overload-iservicecollection-adderrorcatalogopenapiiservicecollection-services-on-openapiservicecollectionextensions"
         }
