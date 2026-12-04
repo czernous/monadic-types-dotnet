@@ -966,7 +966,7 @@ measured on .NET 10 is not a claim about .NET 11.
 | Generated docs current; links and anchors resolve | `mt-docs verify` (CI `documentation` and `packages` jobs) |
 | Cited ADR paths resolve; ADR numbers unique | `mt-docs verify` (`SourceReferenceValidator`) |
 | `Option<T> == null` | analyzer `MT0001` |
-| A `Map` or `MapError` projection that returns `Result` or `Option` | analyzer `MT0002` |
+| A `Map` that nests the same railway, or a `MapError` that returns `Result` | analyzer `MT0002` |
 | Both Roslyn builds packed | `mt-pack` package inspection (`eng/Pack.cs`) |
 | Package boundaries (references and dependencies) | `PackageBoundaryTests`; `mt-pack` nuspec dependency check |
 | Portable lockfiles, pinned SDK | `mt-verify-locks`, `--locked-mode` restore (CI) |

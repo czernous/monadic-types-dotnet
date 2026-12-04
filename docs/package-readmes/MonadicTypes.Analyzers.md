@@ -21,11 +21,13 @@ lifted to `Nullable<Option<T>>` and a present option never equals null. Use
 `IsNone`, `IsSome`, or compare with `Option<T>.None`. Nullable reference and
 nullable value comparisons remain unaffected.
 
-`MT0002` warns when an instance or multi-input `Map` produces another `Result`
-or `Option`, or when `MapError` produces a railway in the error slot. These
-create nested railway values where `Bind` or `BindError` is usually intended.
-Nested values can be legitimate data; suppress `MT0002` at those explicit
-boundaries.
+`MT0002` warns when an instance or multi-input `Map` produces the same railway -
+a `Result` from a `Result`, an `Option` from an `Option` - or when `MapError`
+produces a `Result` in the error slot. These create nesting that `Bind` or
+`BindError` would flatten. A `Result` holding an `Option`, or an `Option`
+holding a `Result`, is a composition model rather than a missing `Bind`, and is
+not reported. Same-railway nesting can be legitimate data; suppress `MT0002` at
+those explicit boundaries.
 
 Both rules are warnings once the package is referenced; installing the package
 is the opt-in. Consumers can configure their severity in `.editorconfig` or

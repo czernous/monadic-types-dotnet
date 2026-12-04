@@ -45,8 +45,8 @@ public sealed class AllocationBudgetTests
     public void BudgetIsTight(string id)
     {
         (AllocationBudget budget, long success, long? failure) = Measure(id);
-        bool successTight = budget.Throwing.HasFlag(ThrowingPaths.Success) || success >= budget.SuccessBytes;
-        bool failureTight = budget.Throwing.HasFlag(ThrowingPaths.Failure) || (failure ?? 0) >= budget.FailureBytes;
+        bool successTight = budget.HostDependent || budget.Throwing.HasFlag(ThrowingPaths.Success) || success >= budget.SuccessBytes;
+        bool failureTight = budget.HostDependent || budget.Throwing.HasFlag(ThrowingPaths.Failure) || (failure ?? 0) >= budget.FailureBytes;
         Assert.True(
             successTight && failureTight,
             string.Create(

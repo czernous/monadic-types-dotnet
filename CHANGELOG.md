@@ -17,6 +17,10 @@ Versioning as described in [the release policy](docs/releases.md).
 
 ### Fixed
 
+- MT0002 no longer reports a projection whose payload is the other railway -
+  `Result<Option<T>, E>` or `Option<Result<T, E>>` - and so no longer
+  recommends a `Bind` that cannot flatten it; same-railway nesting is reported
+  as before (#25).
 - `AddErrorCatalogOpenApi` describes the problem payload with hand-written JSON
   metadata instead of a source-generated context, whose output reflected over
   `ProblemDetails` (`Type.GetProperty`, `Type.GetConstructor`) and captured its
