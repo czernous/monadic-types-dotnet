@@ -403,6 +403,7 @@ internal static class AllocationBudgets
         new("M:MonadicTypes.Error.GetHashCode", 0, 0, ""),
         new("M:MonadicTypes.Error.IO(System.String)", 40, 0, "owns its result: the Error"),
         new("M:MonadicTypes.Error.IO(System.String,System.String,System.Boolean,System.Exception)", 40, 0, "owns its result: the Error"),
+        new("P:MonadicTypes.Error.IsFault", 0, 0, ""),
         new("P:MonadicTypes.Error.IsMessagePublic", 0, 0, ""),
         new("P:MonadicTypes.Error.Message", 0, 0, ""),
         new("M:MonadicTypes.Error.NotFound(System.String,System.String,System.Boolean,System.Exception)", 40, 0, "owns its result: the Error"),

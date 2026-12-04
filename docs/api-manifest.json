@@ -3460,7 +3460,7 @@
       "id": "MonadicTypes.NET.Errors",
       "project": "MonadicTypes.Errors",
       "reference": "api-reference.md#package-monadictypesneterrors",
-      "memberCount": 85,
+      "memberCount": 86,
       "members": [
         {
           "kind": "type",
@@ -3611,6 +3611,16 @@
           "summary": "Creates an input/output failure with a caller-defined code, visibility, and optional retained cause.",
           "familyReference": "api-reference.md#member-errorio",
           "reference": "api-reference.md#overload-error-iostring-code-string-message-bool-ismessagepublic-exception-cause-on-error"
+        },
+        {
+          "kind": "member",
+          "id": "P:MonadicTypes.Error.IsFault",
+          "declaringType": "Error",
+          "name": "IsFault",
+          "signature": "bool IsFault",
+          "summary": "Gets whether this error is a fault on the serving side - something an operator should look at - rather than an outcome the caller caused or can correct.",
+          "familyReference": "api-reference.md#member-errorisfault",
+          "reference": "api-reference.md#overload-bool-isfault-on-error"
         },
         {
           "kind": "member",

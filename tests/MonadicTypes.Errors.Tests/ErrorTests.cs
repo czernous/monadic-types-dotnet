@@ -222,6 +222,47 @@ public class ErrorTests
         Assert.Contains(nameof(ThrowOriginalException), rethrown.StackTrace, StringComparison.Ordinal);
     }
 
+    [Theory]
+    [InlineData(ErrorType.Failure, true)]
+    [InlineData(ErrorType.Unexpected, true)]
+    [InlineData(ErrorType.Unavailable, true)]
+    [InlineData(ErrorType.Timeout, true)]
+    [InlineData(ErrorType.BadGateway, true)]
+    [InlineData(ErrorType.NotImplemented, true)]
+    [InlineData(ErrorType.Validation, false)]
+    [InlineData(ErrorType.Conflict, false)]
+    [InlineData(ErrorType.NotFound, false)]
+    [InlineData(ErrorType.Unauthorized, false)]
+    [InlineData(ErrorType.Forbidden, false)]
+    [InlineData(ErrorType.RateLimited, false)]
+    [InlineData(ErrorType.Cancelled, false)]
+    [InlineData(ErrorType.PaymentRequired, false)]
+    [InlineData(ErrorType.NotAcceptable, false)]
+    [InlineData(ErrorType.RequestTimeout, false)]
+    [InlineData(ErrorType.Gone, false)]
+    [InlineData(ErrorType.PreconditionFailed, false)]
+    [InlineData(ErrorType.ContentTooLarge, false)]
+    [InlineData(ErrorType.UnsupportedMediaType, false)]
+    [InlineData(ErrorType.UnprocessableContent, false)]
+    [InlineData(ErrorType.Locked, false)]
+    [InlineData(ErrorType.PreconditionRequired, false)]
+    public void IsFaultIsTrueOnlyForAServerSideCategory(ErrorType type, bool fault) =>
+        Assert.Equal(fault, new Error(type, "CODE", "message").IsFault);
+
+    [Theory]
+    [InlineData(400, false)]
+    [InlineData(422, false)]
+    [InlineData(499, false)]
+    [InlineData(500, true)]
+    [InlineData(503, true)]
+    [InlineData(1000, true)]
+    public void ACustomErrorIsAFaultUnlessItsStatusIsAClientError(int numericType, bool fault) =>
+        Assert.Equal(fault, Error.Custom(numericType, "CODE", "message").IsFault);
+
+    [Fact]
+    public void EveryCategoryIsClassified() =>
+        Assert.Equal(25, Enum.GetValues<ErrorType>().Length);
+
     private static void ThrowOriginalException() => throw new InvalidOperationException("failure");
 
     private readonly record struct DomainError(string Code) : IErrorConvertible<Error>

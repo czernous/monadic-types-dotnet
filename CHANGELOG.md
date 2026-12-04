@@ -7,6 +7,11 @@ Versioning as described in [the release policy](docs/releases.md).
 
 ### Added
 
+- `Error.IsFault` says whether an error is a serving-side fault (`Failure`,
+  `Unexpected`, `Unavailable`, `Timeout`, `BadGateway`, `NotImplemented`, or a
+  `Custom` error outside 400-499) rather than an outcome the caller can resolve,
+  so a log level or alert can follow the same rule as the automatic span status,
+  which now uses it.
 - On .NET 11, `Result<T, E>` and `Option<T>` are C# unions of the case types
   `Ok<T>`/`Fail<E>` and `Some<T>`/`None`, in the opt-in namespace
   `MonadicTypes.Cases`. A `switch` over the cases is checked for exhaustiveness
