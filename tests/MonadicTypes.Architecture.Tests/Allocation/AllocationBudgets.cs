@@ -487,5 +487,26 @@ internal static class AllocationBudgets
         new("M:MonadicTypes.Testing.MonadicAssertions.ShouldBeSome``1(MonadicTypes.Option{``0},System.String)", 0, 1024, "test-only: a failed assertion formats its message and throws; a throwing path is held to a 1024 B ceiling, since the stack trace it captures varies with call depth", ThrowingPaths.Failure),
         new("M:MonadicTypes.Testing.MonadicAssertions.ValueOrFail``1(MonadicTypes.Option{``0},System.String)", 0, 1024, "test-only: a failed assertion formats its message and throws; a throwing path is held to a 1024 B ceiling, since the stack trace it captures varies with call depth", ThrowingPaths.Failure),
         new("M:MonadicTypes.Testing.MonadicAssertions.ValueOrFail``2(MonadicTypes.Result{``0,``1},System.String)", 0, 1024, "test-only: a failed assertion formats its message and throws; a throwing path is held to a 1024 B ceiling, since the stack trace it captures varies with call depth", ThrowingPaths.Failure),
+#if NET11_0_OR_GREATER
+        // The .NET 11 union surface (docs/adr/0016-union-cases-are-opt-in.md); nothing to call on net10.0.
+        new("M:MonadicTypes.Cases.Ok`1.#ctor(`0)", 0, 0, ""),
+        new("P:MonadicTypes.Cases.Ok`1.Value", 0, 0, ""),
+        new("M:MonadicTypes.Cases.Fail`1.#ctor(`0)", 0, 0, ""),
+        new("P:MonadicTypes.Cases.Fail`1.Error", 0, 0, ""),
+        new("M:MonadicTypes.Cases.Some`1.#ctor(`0)", 0, 0, ""),
+        new("P:MonadicTypes.Cases.Some`1.Value", 0, 0, ""),
+        new("M:MonadicTypes.Result`2.IUnionMembers.Create(MonadicTypes.Cases.Ok{`0})", 0, 0, ""),
+        new("M:MonadicTypes.Result`2.IUnionMembers.Create(MonadicTypes.Cases.Fail{`1})", 0, 0, ""),
+        new("P:MonadicTypes.Result`2.IUnionMembers.HasValue", 0, 0, ""),
+        new("P:MonadicTypes.Result`2.IUnionMembers.Value", 24, 0, "boxes the active case into object, as the compiler's union protocol requires; a case switch never reads it"),
+        new("M:MonadicTypes.Result`2.IUnionMembers.TryGetValue(MonadicTypes.Cases.Ok{`0}@)", 0, 0, ""),
+        new("M:MonadicTypes.Result`2.IUnionMembers.TryGetValue(MonadicTypes.Cases.Fail{`1}@)", 0, 0, ""),
+        new("M:MonadicTypes.Option`1.IUnionMembers.Create(MonadicTypes.Cases.Some{`0})", 0, 0, ""),
+        new("M:MonadicTypes.Option`1.IUnionMembers.Create(MonadicTypes.Cases.None)", 0, 0, ""),
+        new("P:MonadicTypes.Option`1.IUnionMembers.HasValue", 0, 0, ""),
+        new("P:MonadicTypes.Option`1.IUnionMembers.Value", 24, 0, "boxes the active case into object, as the compiler's union protocol requires; a case switch never reads it"),
+        new("M:MonadicTypes.Option`1.IUnionMembers.TryGetValue(MonadicTypes.Cases.Some{`0}@)", 0, 0, ""),
+        new("M:MonadicTypes.Option`1.IUnionMembers.TryGetValue(MonadicTypes.Cases.None@)", 0, 0, ""),
+#endif
     ];
 }

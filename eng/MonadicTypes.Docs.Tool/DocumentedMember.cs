@@ -14,7 +14,8 @@ internal readonly record struct DocumentedMember(
     string[]? ExpectedParameters = null,
     string[]? ExpectedTypeParameters = null,
     bool ExpectsReturns = false,
-    bool ExampleHasCode = false)
+    bool ExampleHasCode = false,
+    string OnlyOn = "")
 {
     public string Label { get; } = DocumentationIdentity.MemberLabel(Id);
     public string DeclaringType { get; } = DisplayDeclaringType.Length is 0

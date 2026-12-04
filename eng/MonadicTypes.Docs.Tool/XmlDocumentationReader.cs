@@ -54,7 +54,7 @@ internal static class XmlDocumentationReader
         return members;
     }
 
-    private static int CompareMembers(DocumentedMember left, DocumentedMember right)
+    internal static int CompareMembers(DocumentedMember left, DocumentedMember right)
     {
         int type = StringComparer.Ordinal.Compare(left.DeclaringType, right.DeclaringType);
         if (type is not 0)

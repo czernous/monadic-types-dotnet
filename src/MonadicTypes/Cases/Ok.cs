@@ -11,4 +11,13 @@ namespace MonadicTypes.Cases;
 /// </example>
 /// <typeparam name="T">Success value type.</typeparam>
 /// <param name="Value">The success value.</param>
-public readonly record struct Ok<T>(T Value);
+public readonly record struct Ok<T>(T Value)
+{
+    /// <summary>The success value.</summary>
+    /// <example>
+    /// <code language="csharp">
+    /// int id = result is Ok&lt;int&gt; ok ? ok.Value : 0;
+    /// </code>
+    /// </example>
+    public T Value { get; init; } = Value;
+}

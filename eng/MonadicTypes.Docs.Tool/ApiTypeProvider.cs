@@ -105,7 +105,7 @@ internal sealed class ApiTypeProvider(MetadataReader metadata) : ISignatureTypeP
             string documentation = reference.ResolutionScope.Kind is HandleKind.TypeReference
                 ? string.Concat(
                     GetTypeFromReference(reader, (TypeReferenceHandle)reference.ResolutionScope, 0).Documentation,
-                    "+",
+                    ".",
                     name)
                 : QualifiedName(reader.GetString(reference.Namespace), name);
             type = new ApiType(documentation, ShortDisplayName(documentation));
@@ -197,7 +197,7 @@ internal sealed class ApiTypeProvider(MetadataReader metadata) : ISignatureTypeP
         string name = reader.GetString(definition.Name);
         TypeDefinitionHandle declaring = definition.GetDeclaringType();
         string documentation = !declaring.IsNil
-            ? $"{GetTypeFromDefinitionCore(declaring).Documentation}+{name}"
+            ? $"{GetTypeFromDefinitionCore(declaring).Documentation}.{name}"
             : QualifiedName(reader.GetString(definition.Namespace), name);
         cached = new ApiType(documentation, ShortDisplayName(documentation));
         _definitions[row] = cached;

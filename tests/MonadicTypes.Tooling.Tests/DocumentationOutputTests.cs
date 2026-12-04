@@ -202,6 +202,25 @@ public sealed class DocumentationOutputTests
     }
 
     [Fact]
+    public void AMemberOnOneFrameworkOnlyIsMarkedInTheManifestAndTheReference()
+    {
+        DocumentedMember everywhere = new("P:MonadicTypes.Option`1.HasValue", "Whether a value is present.", string.Empty);
+        DocumentedMember later = new("T:MonadicTypes.Cases.None", "The absent case.", string.Empty, OnlyOn: "net11.0");
+        DocumentationModel model = new() { Packages = [Package(everywhere, later)] };
+
+        string manifest = DocumentationOutput.RenderManifest(model);
+
+        Assert.Equal(1, manifest.Split("\"onlyOn\": \"net11.0\"").Length - 1);
+        Assert.Contains("*Only on `net11.0`.*", DocumentationOutput.RenderReference(model), StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void TheRepositoryNamesEveryPackageFramework() =>
+        Assert.Equal(
+            ["net10.0", "net11.0"],
+            ProjectInfo.ReadPackageFrameworks(Path.Combine(RepositoryRoot(), "Directory.Build.props")));
+
+    [Fact]
     public void ManifestContainsSearchableMemberMetadataAndExactTargets()
     {
         DocumentedMember member = new(
@@ -603,6 +622,17 @@ public sealed class DocumentationOutputTests
         {
             File.Delete(path);
         }
+    }
+
+    private static string RepositoryRoot()
+    {
+        DirectoryInfo? directory = new(AppContext.BaseDirectory);
+        while (directory is not null && !File.Exists(Path.Combine(directory.FullName, "src", "Directory.Build.props")))
+        {
+            directory = directory.Parent;
+        }
+
+        return directory?.FullName ?? throw new DirectoryNotFoundException("Repository root was not found.");
     }
 
     private static PackageDocumentation Package(params DocumentedMember[] members) => new()

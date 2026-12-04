@@ -18,7 +18,330 @@ Generated from public PE metadata and compiler XML documentation.
 
 ## Package MonadicTypes.NET
 
-**Types:** [`IValueAction<T>`](#type-ivalueactiont) · [`IValueFunction<TIn, TOut>`](#type-ivaluefunctiontin-tout) · [`Option`](#type-option) · [`Option<T>`](#type-optiont) · [`OptionNullableExtensions`](#type-optionnullableextensions) · [`Result`](#type-result) · [`Result<T, E>`](#type-resultt-e) · [`ResultCombination`](#type-resultcombination) · [`ResultCompositionExtensions`](#type-resultcompositionextensions) · [`Unit`](#type-unit) · [`ValueAction<T, TAction>`](#type-valueactiont-taction) · [`ValueFunction<TIn, TOut, TFunction>`](#type-valuefunctiontin-tout-tfunction)
+**Types:** [`Fail<TError>`](#type-failterror) · [`IUnionMembers<T, E>`](#type-iunionmemberst-e) · [`IUnionMembers<T>`](#type-iunionmemberst) · [`IValueAction<T>`](#type-ivalueactiont) · [`IValueFunction<TIn, TOut>`](#type-ivaluefunctiontin-tout) · [`None`](#type-none) · [`Ok<T>`](#type-okt) · [`Option`](#type-option) · [`Option<T>`](#type-optiont) · [`OptionNullableExtensions`](#type-optionnullableextensions) · [`Result`](#type-result) · [`Result<T, E>`](#type-resultt-e) · [`ResultCombination`](#type-resultcombination) · [`ResultCompositionExtensions`](#type-resultcompositionextensions) · [`Some<T>`](#type-somet) · [`Unit`](#type-unit) · [`ValueAction<T, TAction>`](#type-valueactiont-taction) · [`ValueFunction<TIn, TOut, TFunction>`](#type-valuefunctiontin-tout-tfunction)
+
+### Type: `Fail<TError>`
+
+*Only on `net11.0`.*
+
+The failure case of `Result`, for matching a result as a union. A value type, so building and matching one allocates nothing.
+
+**Example**
+
+```csharp
+string shown = result switch { Ok<Order> ok => ok.Value.Number, Fail<Error> fail => fail.Error.Code };
+```
+
+| Member | Description |
+| --- | --- |
+| [`Fail`](#member-failterrorfail) | The failure case of `Result`, for matching a result as a union. A value type, so building and matching one allocates nothing. |
+| [`Error`](#member-failterrorerror) | The error. |
+
+#### Member: `Fail<TError>.Fail`
+
+**Example**
+
+```csharp
+string shown = result switch { Ok<Order> ok => ok.Value.Number, Fail<Error> fail => fail.Error.Code };
+```
+
+| Overload | Description |
+| --- | --- |
+| [`Fail<TError>(TError Error)`](#overload-failterrorterror-error-on-failterror) | The failure case of `Result`, for matching a result as a union. A value type, so building and matching one allocates nothing. |
+
+##### Overload: `Fail<TError>(TError Error)` on `Fail<TError>`
+
+*Only on `net11.0`.*
+
+The failure case of `Result`, for matching a result as a union. A value type, so building and matching one allocates nothing.
+
+**Type parameters**
+
+- `TError`: Error value type.
+
+**Parameters**
+
+- `Error`: The error.
+
+#### Member: `Fail<TError>.Error`
+
+**Example**
+
+```csharp
+string code = result is Fail<Error> fail ? fail.Error.Code : "";
+```
+
+| Overload | Description |
+| --- | --- |
+| [`TError Error`](#overload-terror-error-on-failterror) | The error. |
+
+##### Overload: `TError Error` on `Fail<TError>`
+
+*Only on `net11.0`.*
+
+The error.
+
+### Type: `IUnionMembers<T, E>`
+
+*Only on `net11.0`.*
+
+The union protocol the C# compiler reads to treat a result as a union of `Ok` and `Fail`. It is compiler plumbing: match on the case types instead of calling it.
+
+**Example**
+
+```csharp
+string shown = result switch { Ok<Order> ok => ok.Value.Number, Fail<Error> fail => fail.Error.Code };
+```
+
+| Member | Description |
+| --- | --- |
+| [`Create`](#member-iunionmemberst-ecreate) | Builds a failed result from its case, as `Fail` does. |
+| [`HasValue`](#member-iunionmemberst-ehasvalue) | Whether the result holds a case: `false` only for an uninitialized result. |
+| [`TryGetValue`](#member-iunionmemberst-etrygetvalue) | Reads the failure case. |
+| [`Value`](#member-iunionmemberst-evalue) | The active case, boxed, or `null` for an uninitialized result. |
+
+#### Member: `IUnionMembers<T, E>.Create`
+
+**Example**
+
+```csharp
+Result<int, Error> result = new Fail<Error>(error);
+```
+
+| Overload | Description |
+| --- | --- |
+| [`Result<T, E> Create(Fail<E> value)`](#overload-resultt-e-createfaile-value-on-iunionmemberst-e) | Builds a failed result from its case, as `Fail` does. |
+| [`Result<T, E> Create(Ok<T> value)`](#overload-resultt-e-createokt-value-on-iunionmemberst-e) | Builds a successful result from its case, as `Ok` does. |
+
+##### Overload: `Result<T, E> Create(Fail<E> value)` on `IUnionMembers<T, E>`
+
+*Only on `net11.0`.*
+
+Builds a failed result from its case, as `Fail` does.
+
+**Parameters**
+
+- `value`: The failure case.
+
+**Returns:** A failed result.
+
+##### Overload: `Result<T, E> Create(Ok<T> value)` on `IUnionMembers<T, E>`
+
+*Only on `net11.0`.*
+
+Builds a successful result from its case, as `Ok` does.
+
+**Parameters**
+
+- `value`: The success case.
+
+**Returns:** A successful result.
+
+#### Member: `IUnionMembers<T, E>.HasValue`
+
+**Example**
+
+```csharp
+bool initialized = ((Result<int, Error>.IUnionMembers)result).HasValue;
+```
+
+| Overload | Description |
+| --- | --- |
+| [`bool HasValue`](#overload-bool-hasvalue-on-iunionmemberst-e) | Whether the result holds a case: `false` only for an uninitialized result. |
+
+##### Overload: `bool HasValue` on `IUnionMembers<T, E>`
+
+*Only on `net11.0`.*
+
+Whether the result holds a case: `false` only for an uninitialized result.
+
+#### Member: `IUnionMembers<T, E>.TryGetValue`
+
+**Example**
+
+```csharp
+bool failed = ((Result<int, Error>.IUnionMembers)result).TryGetValue(out Fail<Error> failure);
+```
+
+| Overload | Description |
+| --- | --- |
+| [`bool TryGetValue(out Fail<E> value)`](#overload-bool-trygetvalueout-faile-value-on-iunionmemberst-e) | Reads the failure case. |
+| [`bool TryGetValue(out Ok<T> value)`](#overload-bool-trygetvalueout-okt-value-on-iunionmemberst-e) | Reads the success case. |
+
+##### Overload: `bool TryGetValue(out Fail<E> value)` on `IUnionMembers<T, E>`
+
+*Only on `net11.0`.*
+
+Reads the failure case.
+
+**Parameters**
+
+- `value`: The failure case when this returns `true`.
+
+**Returns:** `true` for a failure.
+
+##### Overload: `bool TryGetValue(out Ok<T> value)` on `IUnionMembers<T, E>`
+
+*Only on `net11.0`.*
+
+Reads the success case.
+
+**Parameters**
+
+- `value`: The success case when this returns `true`.
+
+**Returns:** `true` for a success.
+
+#### Member: `IUnionMembers<T, E>.Value`
+
+**Example**
+
+```csharp
+object? active = ((Result<int, Error>.IUnionMembers)result).Value;
+```
+
+| Overload | Description |
+| --- | --- |
+| [`object? Value`](#overload-object-value-on-iunionmemberst-e) | The active case, boxed, or `null` for an uninitialized result. |
+
+##### Overload: `object? Value` on `IUnionMembers<T, E>`
+
+*Only on `net11.0`.*
+
+The active case, boxed, or `null` for an uninitialized result.
+
+Boxes the case on every read. A case-type `switch` never reads it.
+
+### Type: `IUnionMembers<T>`
+
+*Only on `net11.0`.*
+
+The union protocol the C# compiler reads to treat an option as a union of `Some` and `None`. It is compiler plumbing: match on the case types instead of calling it.
+
+**Example**
+
+```csharp
+string shown = option switch { Some<User> some => some.Value.Name, None => "nobody" };
+```
+
+| Member | Description |
+| --- | --- |
+| [`Create`](#member-iunionmemberstcreate) | Builds an absent option from its case, as `None` does. |
+| [`HasValue`](#member-iunionmembersthasvalue) | Whether the option holds a case, which it always does: an absent option is `None`. |
+| [`TryGetValue`](#member-iunionmembersttrygetvalue) | Reads the absent case. |
+| [`Value`](#member-iunionmemberstvalue) | The active case, boxed. Never `null`: an absent option is the `None` case. |
+
+#### Member: `IUnionMembers<T>.Create`
+
+**Example**
+
+```csharp
+Option<int> option = new None();
+```
+
+| Overload | Description |
+| --- | --- |
+| [`Option<T> Create(None value)`](#overload-optiont-createnone-value-on-iunionmemberst) | Builds an absent option from its case, as `None` does. |
+| [`Option<T> Create(Some<T> value)`](#overload-optiont-createsomet-value-on-iunionmemberst) | Builds a present option from its case, as `Some` does. |
+
+##### Overload: `Option<T> Create(None value)` on `IUnionMembers<T>`
+
+*Only on `net11.0`.*
+
+Builds an absent option from its case, as `None` does.
+
+**Parameters**
+
+- `value`: The absent case.
+
+**Returns:** An absent option.
+
+##### Overload: `Option<T> Create(Some<T> value)` on `IUnionMembers<T>`
+
+*Only on `net11.0`.*
+
+Builds a present option from its case, as `Some` does.
+
+**Parameters**
+
+- `value`: The present case.
+
+**Returns:** A present option.
+
+#### Member: `IUnionMembers<T>.HasValue`
+
+**Example**
+
+```csharp
+bool holdsCase = ((Option<int>.IUnionMembers)option).HasValue;
+```
+
+| Overload | Description |
+| --- | --- |
+| [`bool HasValue`](#overload-bool-hasvalue-on-iunionmemberst) | Whether the option holds a case, which it always does: an absent option is `None`. |
+
+##### Overload: `bool HasValue` on `IUnionMembers<T>`
+
+*Only on `net11.0`.*
+
+Whether the option holds a case, which it always does: an absent option is `None`.
+
+#### Member: `IUnionMembers<T>.TryGetValue`
+
+**Example**
+
+```csharp
+bool absent = ((Option<int>.IUnionMembers)option).TryGetValue(out None none);
+```
+
+| Overload | Description |
+| --- | --- |
+| [`bool TryGetValue(out None value)`](#overload-bool-trygetvalueout-none-value-on-iunionmemberst) | Reads the absent case. |
+| [`bool TryGetValue(out Some<T> value)`](#overload-bool-trygetvalueout-somet-value-on-iunionmemberst) | Reads the present case. |
+
+##### Overload: `bool TryGetValue(out None value)` on `IUnionMembers<T>`
+
+*Only on `net11.0`.*
+
+Reads the absent case.
+
+**Parameters**
+
+- `value`: The absent case when this returns `true`.
+
+**Returns:** `true` when the option holds no value.
+
+##### Overload: `bool TryGetValue(out Some<T> value)` on `IUnionMembers<T>`
+
+*Only on `net11.0`.*
+
+Reads the present case.
+
+**Parameters**
+
+- `value`: The present case when this returns `true`.
+
+**Returns:** `true` when the option holds a value.
+
+#### Member: `IUnionMembers<T>.Value`
+
+**Example**
+
+```csharp
+object? active = ((Option<int>.IUnionMembers)option).Value;
+```
+
+| Overload | Description |
+| --- | --- |
+| [`object? Value`](#overload-object-value-on-iunionmemberst) | The active case, boxed. Never `null`: an absent option is the `None` case. |
+
+##### Overload: `object? Value` on `IUnionMembers<T>`
+
+*Only on `net11.0`.*
+
+The active case, boxed. Never `null`: an absent option is the `None` case.
+
+Boxes the case on every read. A case-type `switch` never reads it.
 
 ### Type: `IValueAction<T>`
 
@@ -95,6 +418,79 @@ Transforms `value` into an output value.
 - `value`: Input value.
 
 **Returns:** The transformed output.
+
+### Type: `None`
+
+*Only on `net11.0`.*
+
+The absent case of `Option`, for matching an option as a union. `default(Option<T>)` is this case, so a `switch` that does not handle it is reported by the compiler as not exhaustive.
+
+**Example**
+
+```csharp
+string shown = option switch { Some<User> some => some.Value.Name, None => "nobody" };
+```
+
+### Type: `Ok<T>`
+
+*Only on `net11.0`.*
+
+The success case of `Result`, for matching a result as a union. A value type, so building and matching one allocates nothing.
+
+**Example**
+
+```csharp
+string shown = result switch { Ok<Order> ok => ok.Value.Number, Fail<Error> fail => fail.Error.Code };
+```
+
+| Member | Description |
+| --- | --- |
+| [`Ok`](#member-oktok) | The success case of `Result`, for matching a result as a union. A value type, so building and matching one allocates nothing. |
+| [`Value`](#member-oktvalue) | The success value. |
+
+#### Member: `Ok<T>.Ok`
+
+**Example**
+
+```csharp
+string shown = result switch { Ok<Order> ok => ok.Value.Number, Fail<Error> fail => fail.Error.Code };
+```
+
+| Overload | Description |
+| --- | --- |
+| [`Ok<T>(T Value)`](#overload-oktt-value-on-okt) | The success case of `Result`, for matching a result as a union. A value type, so building and matching one allocates nothing. |
+
+##### Overload: `Ok<T>(T Value)` on `Ok<T>`
+
+*Only on `net11.0`.*
+
+The success case of `Result`, for matching a result as a union. A value type, so building and matching one allocates nothing.
+
+**Type parameters**
+
+- `T`: Success value type.
+
+**Parameters**
+
+- `Value`: The success value.
+
+#### Member: `Ok<T>.Value`
+
+**Example**
+
+```csharp
+int id = result is Ok<int> ok ? ok.Value : 0;
+```
+
+| Overload | Description |
+| --- | --- |
+| [`T Value`](#overload-t-value-on-okt) | The success value. |
+
+##### Overload: `T Value` on `Ok<T>`
+
+*Only on `net11.0`.*
+
+The success value.
 
 ### Type: `Option`
 
@@ -3324,6 +3720,67 @@ Traverses Some through an allocation-free callable and preserves None.
 - `selector`: Selector invoked only for Some.
 
 **Returns:** A failed selector result, Some containing its success, or successful None.
+
+### Type: `Some<T>`
+
+*Only on `net11.0`.*
+
+The present case of `Option`, for matching an option as a union. A value type, so building and matching one allocates nothing.
+
+**Example**
+
+```csharp
+string shown = option switch { Some<User> some => some.Value.Name, None => "nobody" };
+```
+
+| Member | Description |
+| --- | --- |
+| [`Some`](#member-sometsome) | The present case of `Option`, for matching an option as a union. A value type, so building and matching one allocates nothing. |
+| [`Value`](#member-sometvalue) | The contained value. |
+
+#### Member: `Some<T>.Some`
+
+**Example**
+
+```csharp
+string shown = option switch { Some<User> some => some.Value.Name, None => "nobody" };
+```
+
+| Overload | Description |
+| --- | --- |
+| [`Some<T>(T Value)`](#overload-somett-value-on-somet) | The present case of `Option`, for matching an option as a union. A value type, so building and matching one allocates nothing. |
+
+##### Overload: `Some<T>(T Value)` on `Some<T>`
+
+*Only on `net11.0`.*
+
+The present case of `Option`, for matching an option as a union. A value type, so building and matching one allocates nothing.
+
+**Type parameters**
+
+- `T`: Contained value type.
+
+**Parameters**
+
+- `Value`: The contained value.
+
+#### Member: `Some<T>.Value`
+
+**Example**
+
+```csharp
+string name = option is Some<User> some ? some.Value.Name : "nobody";
+```
+
+| Overload | Description |
+| --- | --- |
+| [`T Value`](#overload-t-value-on-somet) | The contained value. |
+
+##### Overload: `T Value` on `Some<T>`
+
+*Only on `net11.0`.*
+
+The contained value.
 
 ### Type: `Unit`
 

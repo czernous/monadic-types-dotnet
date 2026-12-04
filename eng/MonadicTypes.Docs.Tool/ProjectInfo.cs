@@ -25,6 +25,29 @@ internal sealed class ProjectInfo
         throw new InvalidDataException($"TargetFramework is not defined in {path}.");
     }
 
+    /// <summary>
+    /// The target frameworks every runtime package builds for, from <c language="xml">MonadicTypesTargetFrameworks</c>,
+    /// in declared order; empty when the property is absent.
+    /// </summary>
+    /// <param name="path">The repository's root Directory.Build.props.</param>
+    /// <returns>The frameworks, for example net10.0 then net11.0.</returns>
+    public static string[] ReadPackageFrameworks(string path)
+    {
+        using XmlReader reader = XmlReader.Create(
+            path,
+            new XmlReaderSettings { IgnoreComments = true, IgnoreWhitespace = true });
+        while (reader.Read())
+        {
+            if (reader.NodeType is XmlNodeType.Element
+                && string.Equals(reader.Name, "MonadicTypesTargetFrameworks", StringComparison.Ordinal))
+            {
+                return reader.ReadElementContentAsString().Split(';', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
+            }
+        }
+
+        return [];
+    }
+
     public static string ReadRepositoryUrl(string path)
     {
         if (!File.Exists(path))

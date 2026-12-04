@@ -29,6 +29,9 @@ internal static partial class AllocationProbes
                 CoreProbes, OptionProbes, ResultProbes, CompositionProbes, CombinationProbes, AsyncProbes,
                 CollectionsProbes, EffectsProbes, ErrorsProbes, DiagnosticsProbes, LinqProbes, TestingProbes,
                 AspNetCoreProbes,
+#if NET11_0_OR_GREATER
+                UnionProbes,
+#endif
             ];
             // Throws on a duplicate id, as Add did: one probe per operation.
             return tables.SelectMany(static table => table).ToDictionary(static probe => probe.Id, StringComparer.Ordinal);
