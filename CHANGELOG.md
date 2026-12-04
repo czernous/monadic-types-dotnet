@@ -12,6 +12,12 @@ Versioning as described in [the release policy](docs/releases.md).
   `Custom` error outside 400-499) rather than an outcome the caller can resolve,
   so a log level or alert can follow the same rule as the automatic span status,
   which now uses it.
+- On .NET 11, `Result<T, E>` and `Option<T>` are C# unions of the case types
+  `Ok<T>`/`Fail<E>` and `Some<T>`/`None`, in the opt-in namespace
+  `MonadicTypes.Cases`. A `switch` over the cases is checked for exhaustiveness
+  and allocates nothing; `default(Option<T>)` is `None`. No existing member
+  changes meaning, and nothing changes on .NET 10 or for code that does not
+  import the namespace (docs/adr/0016-union-cases-are-opt-in.md).
 - Every delegate-taking operation has a caller-state overload, so a callback
   that needs an ambient value can stay `static` and allocate nothing: the whole
   of `MonadicTypes.Async` on every receiver, the `Effects` `Try*` family,
