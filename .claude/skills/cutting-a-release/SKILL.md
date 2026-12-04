@@ -32,7 +32,9 @@ The workflow validates the version, runs the gates, packs, consumes the packages
 publishes to NuGet.org and GitHub Packages, then creates the GitHub Release.
 
 ## After
-Verify the tag, the GitHub Release, each `MonadicTypes.NET*` package on NuGet.org once indexing finishes,
+Move the compatibility baseline in a pull request: `MonadicTypesBaselineVersion` in `Directory.Build.props`
+becomes the version just released and `VersionPrefix` the next one; `VersionPolicyTests` fails until both are
+right (`docs/adr/0015-a-breaking-change-is-recorded-before-it-merges.md`). Then verify the tag, the GitHub Release, each `MonadicTypes.NET*` package on NuGet.org once indexing finishes,
 and a clean restore from a sample project. A new package shown as unlisted for the first few minutes is
 NuGet.org still validating it, not a failure.
 

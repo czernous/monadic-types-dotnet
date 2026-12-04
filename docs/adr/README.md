@@ -54,3 +54,4 @@ remains the place those rules are maintained (`AGENTS.md` → Precedence).
 | [0012](0012-only-whitespace-formatting-is-verified-by-dotnet-format.md) | Only whitespace formatting is verified by `dotnet format` | Accepted | 2026-08-12 |
 | [0013](0013-timing-results-are-advisory-for-a-release.md) | Timing results are advisory for a release | Proposed | 2026-12-02 |
 | [0014](0014-public-repository-rules-are-enforced-mechanically.md) | Public-repository rules are enforced mechanically | Accepted | 2026-12-02 |
+| [0015](0015-a-breaking-change-is-recorded-before-it-merges.md) | A breaking change is recorded before it merges | Accepted | 2026-12-04 |
