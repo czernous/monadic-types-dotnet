@@ -241,9 +241,10 @@ internal static class AffectedProjects
                         continue;
                     }
 
-                    string include = Encoding.UTF8.GetString(includeBytes);
-                    string fullPath = Path.GetFullPath(Path.Combine(projectDirectory, include));
-                    string relative = Path.GetRelativePath(repositoryRoot, fullPath);
+                    string relative = ReferencedProject(
+                        repositoryRoot,
+                        projectDirectory,
+                        Encoding.UTF8.GetString(includeBytes));
                     int referenceIndex = BinarySearchNormalized(projects, relative);
                     if (referenceIndex >= 0)
                     {
@@ -259,6 +260,23 @@ internal static class AffectedProjects
             }
         }
     }
+
+    /// <summary>
+    /// The repository-relative path of a project a <c language="xml">ProjectReference</c> names.
+    /// </summary>
+    /// <param name="repositoryRoot">Absolute repository root.</param>
+    /// <param name="projectDirectory">Absolute directory of the referencing project.</param>
+    /// <param name="include">The reference's <c language="xml">Include</c> value as written.</param>
+    /// <returns>The referenced project's path relative to <paramref name="repositoryRoot"/>.</returns>
+    /// <remarks>
+    /// Project files write references with a backslash, which MSBuild accepts on every OS but Linux does not
+    /// treat as a separator. Read unchanged, every reference failed to resolve on Linux and a change to a
+    /// library selected none of the projects that depend on it, so their tests did not run.
+    /// </remarks>
+    internal static string ReferencedProject(string repositoryRoot, string projectDirectory, string include) =>
+        Path.GetRelativePath(
+            repositoryRoot,
+            Path.GetFullPath(Path.Combine(projectDirectory, include.Replace('\\', '/'))));
 
     private static int BinarySearchNormalized(ReadOnlySpan<string> values, ReadOnlySpan<char> value)
     {

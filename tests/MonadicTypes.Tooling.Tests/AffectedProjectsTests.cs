@@ -3,6 +3,20 @@ namespace MonadicTypes.Tooling.Tests;
 public sealed class AffectedProjectsTests
 {
     [Theory]
+    [InlineData(@"..\..\src\MonadicTypes.Collections\MonadicTypes.Collections.csproj")]
+    [InlineData("../../src/MonadicTypes.Collections/MonadicTypes.Collections.csproj")]
+    public void AReferenceResolvesWhicheverSeparatorItIsWrittenWith(string include)
+    {
+        ArgumentNullException.ThrowIfNull(include);
+        string root = Path.GetFullPath("repository");
+        string referencing = Path.Combine(root, "tests", "MonadicTypes.Collections.Tests");
+
+        Assert.Equal(
+            Path.Combine("src", "MonadicTypes.Collections", "MonadicTypes.Collections.csproj"),
+            AffectedProjects.ReferencedProject(root, referencing, include));
+    }
+
+    [Theory]
     [InlineData("tests/MonadicTypes.PackageSmoke/Program.cs")]
     [InlineData("eng/Pack.cs")]
     [InlineData("eng/Pack.proj")]
