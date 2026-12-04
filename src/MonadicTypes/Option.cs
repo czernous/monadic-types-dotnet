@@ -10,7 +10,8 @@ namespace MonadicTypes;
 /// </code>
 /// </example>
 /// <typeparam name="T">Contained value type.</typeparam>
-public readonly record struct Option<T>
+[SuppressMessage("Style", "MA0204:Remove unnecessary partial modifier", Justification = "The net11.0 build adds the union part (Option.Union.cs); net10.0 compiles this part alone.")]
+public readonly partial record struct Option<T>
 {
     private readonly T? _value;
 

@@ -797,6 +797,36 @@ pipeline. `Switch` accepts delegates; static lambdas and static method groups
 avoid captures and per-call closure allocation. An uninitialized Result throws
 before either action runs.
 
+#### Matching On Cases (.NET 11)
+
+On .NET 11, `Result<T, E>` is a C# union of `Ok<T>` and `Fail<E>`, and
+`Option<T>` of `Some<T>` and `None`. Import `MonadicTypes.Cases` where you want
+to match on them, and the compiler reports a `switch` that forgets a case:
+
+```csharp
+using MonadicTypes.Cases;
+
+string message = checkout switch
+{
+    Ok<Receipt> ok => $"Receipt {ok.Value.Id}",
+    Fail<Error> fail => $"Checkout failed: {fail.Error.Code}",
+};
+
+string shown = customer switch
+{
+    Some<Customer> some => some.Value.Name,
+    None => "Guest",
+};
+```
+
+A case switch allocates nothing. `default(Option<T>)` is `None`; an
+uninitialized Result matches no case and the switch throws. The case types live
+in their own namespace so that importing `MonadicTypes` never makes ASP.NET
+Core's `Ok<T>` ambiguous; a file that imports both `MonadicTypes.Cases` and
+`Microsoft.AspNetCore.Http.HttpResults` needs an alias for one of them. Nothing
+changes on .NET 10, and `Match`, `Switch` and the positional patterns keep
+working on both.
+
 ### Combining Independent Results
 
 ```csharp

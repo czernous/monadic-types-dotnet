@@ -24,22 +24,14 @@ internal static partial class AllocationProbes
         /// </summary>
         private static Dictionary<string, AllocationProbe> Build()
         {
-            Dictionary<string, AllocationProbe> probes = new(StringComparer.Ordinal);
             AllocationProbe[][] tables =
             [
                 CoreProbes, OptionProbes, ResultProbes, CompositionProbes, CombinationProbes, AsyncProbes,
                 CollectionsProbes, EffectsProbes, ErrorsProbes, DiagnosticsProbes, LinqProbes, TestingProbes,
                 AspNetCoreProbes,
             ];
-            foreach (AllocationProbe[] table in tables)
-            {
-                foreach (AllocationProbe probe in table)
-                {
-                    probes.Add(probe.Id, probe);
-                }
-            }
-
-            return probes;
+            // Throws on a duplicate id, as Add did: one probe per operation.
+            return tables.SelectMany(static table => table).ToDictionary(static probe => probe.Id, StringComparer.Ordinal);
         }
     }
 }

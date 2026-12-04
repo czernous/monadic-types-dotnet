@@ -317,6 +317,14 @@ Positional and property patterns are preferred to repeated property reads
 patterns on `Result` and `Option` beat delegate `Match` in all four cases, all at
 0 B ([Positional Patterns](../benchmarks/baseline.md#positional-patterns)).
 
+**Union sources are .NET 11 only.** Anything that needs C# 15 - the union
+declarations and the case types - lives in a `*.Union.cs` file (or the `Cases`
+folder), which the `net10.0` build excludes; everything else compiles as both
+C# 14 and C# 15, so write shared code in a form both accept. A test of a case
+`switch` goes in a `*.Union.cs` test file, and suppresses IDE0072 on that member
+with the reason that the IDE analyzer does not yet understand unions
+([0016](adr/0016-union-cases-are-opt-in.md)).
+
 **Collection expressions** (`[]`, `[.. source]`) where the target type is
 exact. For an array target, `[]` reuses the cached empty array; a test asserts
 that `TraverseToArray` over empty input returns the same instance as
