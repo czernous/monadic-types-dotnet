@@ -56,3 +56,4 @@ remains the place those rules are maintained (`AGENTS.md` → Precedence).
 | [0014](0014-public-repository-rules-are-enforced-mechanically.md) | Public-repository rules are enforced mechanically | Accepted | 2026-12-02 |
 | [0015](0015-a-breaking-change-is-recorded-before-it-merges.md) | A breaking change is recorded before it merges | Accepted | 2026-12-04 |
 | [0016](0016-union-cases-are-opt-in.md) | Union cases are opt-in, in `MonadicTypes.Cases` | Accepted | 2026-12-04 |
+| [0017](0017-runtime-async-is-not-adopted.md) | Runtime async is not adopted | Accepted | 2026-12-04 |
