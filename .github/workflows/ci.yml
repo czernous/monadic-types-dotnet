@@ -294,12 +294,16 @@ jobs:
         run: dotnet restore MonadicTypes.slnx --locked-mode
       - name: Build and verify packages
         run: |
+          # The CI version takes its prefix from Directory.Build.props, which stays above the last release, so
+          # package validation compares like with like (docs/adr/0015-a-breaking-change-is-recorded-before-it-merges.md).
+          prefix="$(sed -n 's:.*<VersionPrefix>\(.*\)</VersionPrefix>.*:\1:p' Directory.Build.props)"
+          echo "PACKAGE_VERSION=${prefix}-ci.${{ github.run_number }}" >> "$GITHUB_ENV"
           eng/build-tools.sh mt-pack mt-test-packages
-          dotnet artifacts/tools/mt-pack/mt-pack.dll 0.1.0-ci.${{ github.run_number }}
+          dotnet artifacts/tools/mt-pack/mt-pack.dll "${prefix}-ci.${{ github.run_number }}"
       - name: Verify generated documentation
         run: dotnet run --project eng/MonadicTypes.Docs.Tool/MonadicTypes.Docs.Tool.csproj -c Release --no-restore -- verify .
       - name: Consume packages under NativeAOT
-        run: dotnet artifacts/tools/mt-test-packages/mt-test-packages.dll 0.1.0-ci.${{ github.run_number }} linux-x64
+        run: dotnet artifacts/tools/mt-test-packages/mt-test-packages.dll "$PACKAGE_VERSION" linux-x64
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: packages-${{ github.sha }}
