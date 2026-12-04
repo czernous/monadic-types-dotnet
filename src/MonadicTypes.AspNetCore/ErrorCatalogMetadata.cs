@@ -127,5 +127,6 @@ public sealed class ErrorCatalogMetadata
     /// ReadOnlySpan&lt;ErrorCatalogEntry&gt; entries = metadata.AsSpan();
     /// </code>
     /// </example>
+    /// <returns>A read-only view over the catalog entries, in declaration order.</returns>
     public ReadOnlySpan<ErrorCatalogEntry> AsSpan() => _entries;
 }

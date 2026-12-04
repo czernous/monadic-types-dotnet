@@ -4,6 +4,11 @@ using System.Runtime.CompilerServices;
 namespace MonadicTypes.Effects;
 
 /// <summary>Executes explicitly fallible effects and converts selected exceptions into result failures.</summary>
+/// <example>
+/// <code language="csharp">
+/// Result&lt;Config, ReadError&gt; config = Effect.Try(ReadConfig, ReadError.FromException);
+/// </code>
+/// </example>
 public static class Effect
 {
     /// <summary>Executes a synchronous effect and converts recoverable exceptions to failures.</summary>
@@ -38,6 +43,11 @@ public static class Effect
     }
 
     /// <summary>Executes a synchronous effect and converts only the selected exception type.</summary>
+    /// <example>
+    /// <code language="csharp">
+    /// Result&lt;Config, ReadError&gt; config = Effect.Try(ReadConfig, static (IOException exception) =&gt; ReadError.FromException(exception));
+    /// </code>
+    /// </example>
     /// <typeparam name="T">Effect value type.</typeparam>
     /// <typeparam name="TError">Failure type.</typeparam>
     /// <typeparam name="TException">Exception type to convert.</typeparam>
@@ -94,6 +104,11 @@ public static class Effect
     }
 
     /// <summary>Executes a ValueTask-producing effect and converts only the selected exception type.</summary>
+    /// <example>
+    /// <code language="csharp">
+    /// Result&lt;User, LoadError&gt; user = await Effect.TryAsync(LoadUserAsync, static (HttpRequestException exception) =&gt; LoadError.FromException(exception));
+    /// </code>
+    /// </example>
     /// <typeparam name="T">Effect value type.</typeparam>
     /// <typeparam name="TError">Failure type.</typeparam>
     /// <typeparam name="TException">Exception type to convert.</typeparam>
@@ -156,6 +171,11 @@ public static class Effect
     }
 
     /// <summary>Executes a Task effect with caller-owned state and converts recoverable exceptions.</summary>
+    /// <example>
+    /// <code language="csharp">
+    /// Result&lt;User, LoadError&gt; user = await Effect.TryTaskAsync(userId, static id =&gt; LoadUserTaskAsync(id), LoadError.FromException);
+    /// </code>
+    /// </example>
     /// <typeparam name="TState">Caller state passed to the operation.</typeparam>
     /// <typeparam name="T">Effect value type.</typeparam>
     /// <typeparam name="TError">Failure type.</typeparam>
@@ -187,6 +207,11 @@ public static class Effect
     }
 
     /// <summary>Executes a Task-producing effect and converts only the selected exception type.</summary>
+    /// <example>
+    /// <code language="csharp">
+    /// Result&lt;User, LoadError&gt; user = await Effect.TryTaskAsync(LoadUserTaskAsync, static (HttpRequestException exception) =&gt; LoadError.FromException(exception));
+    /// </code>
+    /// </example>
     /// <typeparam name="T">Effect value type.</typeparam>
     /// <typeparam name="TError">Failure type.</typeparam>
     /// <typeparam name="TException">Exception type to convert.</typeparam>
@@ -217,6 +242,11 @@ public static class Effect
     }
 
     /// <summary>Executes a Task effect with caller-owned state and converts one exception type.</summary>
+    /// <example>
+    /// <code language="csharp">
+    /// Result&lt;User, LoadError&gt; user = await Effect.TryTaskAsync(userId, static id =&gt; LoadUserTaskAsync(id), static (HttpRequestException exception) =&gt; LoadError.FromException(exception));
+    /// </code>
+    /// </example>
     /// <typeparam name="TState">Caller state passed to the operation.</typeparam>
     /// <typeparam name="T">Effect value type.</typeparam>
     /// <typeparam name="TError">Failure type.</typeparam>
