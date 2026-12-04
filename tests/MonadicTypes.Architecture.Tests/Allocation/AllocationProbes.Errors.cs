@@ -135,6 +135,9 @@ internal static partial class AllocationProbes
         new("M:MonadicTypes.ResultErrorExtensions.BindWidened``4(MonadicTypes.Result{``0,``1}@,System.Func{``0,MonadicTypes.Result{``2,``3}})",
             static () => PerCall(F.Ok, static result => result.BindWidened(static value => Result<long, DomainError>.Ok(value + 1L))),
             static () => PerCall(F.Ok, static result => result.BindWidened(static _ => Result<long, DomainError>.Fail(default)))),
+        new("M:MonadicTypes.ResultErrorExtensions.BindWidened``5(MonadicTypes.Result{``0,``1}@,``2,System.Func{``0,``2,MonadicTypes.Result{``3,``4}})",
+            static () => PerCall(F.Ok, static result => result.BindWidened(1L, static (value, step) => Result<long, DomainError>.Ok(value + step))),
+            static () => PerCall(F.Ok, static result => result.BindWidened(1, static (_, _) => Result<long, DomainError>.Fail(default)))),
 
         new("M:MonadicTypes.ValidationErrors.#ctor(MonadicTypes.ValidationIssue[])",
             static () => PerCall(F.Issues, static issues => new ValidationErrors(issues))),
