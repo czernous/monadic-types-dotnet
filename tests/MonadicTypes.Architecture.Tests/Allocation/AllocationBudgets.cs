@@ -215,6 +215,10 @@ internal static class AllocationBudgets
         new("P:MonadicTypes.AspNetCore.ErrorCatalogEntry.StatusCode", 0, 0, ""),
         new("P:MonadicTypes.AspNetCore.ErrorCatalogEntry.Type", 0, 0, ""),
         new("M:MonadicTypes.AspNetCore.ErrorCatalogMetadata.#ctor(System.ReadOnlySpan{MonadicTypes.AspNetCore.ErrorCatalogEntry})", 96, 0, "cold, catalog construction: owns a copy of the entries"),
+        new("M:MonadicTypes.AspNetCore.ErrorCatalogEntry.ToError", 40, 0, "returns a new Error, which is a class"),
+        new("M:MonadicTypes.AspNetCore.ErrorCatalogEntryExtensions.ToCatalogEntry(MonadicTypes.Error)", 0, 0, ""),
+        new("M:MonadicTypes.AspNetCore.ErrorCatalogEntryExtensions.ToCatalogEntry(MonadicTypes.Error,System.String)", 0, 0, ""),
+        new("M:MonadicTypes.AspNetCore.ErrorCatalogMetadata.Merge(System.ReadOnlySpan{MonadicTypes.AspNetCore.ErrorCatalogMetadata})", 216, 0, "cold, endpoint registration: the merged entries, then the catalog's own copy of them"),
         new("M:MonadicTypes.AspNetCore.ErrorCatalogMetadata.AsSpan", 0, 0, ""),
         new("P:MonadicTypes.AspNetCore.ErrorCatalogMetadata.Count", 0, 0, ""),
 #if NET11_0_OR_GREATER

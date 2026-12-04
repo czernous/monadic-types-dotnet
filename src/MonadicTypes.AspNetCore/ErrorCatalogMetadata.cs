@@ -113,6 +113,83 @@ public sealed class ErrorCatalogMetadata
             : (int)bucketCount;
     }
 
+    /// <summary>
+    /// Merges catalogs that may overlap - an endpoint that performs several operations, each with its own catalog -
+    /// into one. An entry that appears in several catalogs is kept once, at its first position; two different entries
+    /// for the same code are refused, since a caller could not tell which one applies.
+    /// </summary>
+    /// <remarks>Runs once, at endpoint registration; it is not built for a request path.</remarks>
+    /// <example>
+    /// <code language="csharp">
+    /// ErrorCatalogMetadata errors = ErrorCatalogMetadata.Merge(OrderErrors.Lookup, OrderErrors.Locking);
+    /// </code>
+    /// </example>
+    /// <param name="catalogs">The catalogs to merge; at least one, none null.</param>
+    /// <returns>A catalog holding every distinct entry, in first-seen order.</returns>
+    /// <exception cref="ArgumentException">
+    /// No catalog is given, or two different entries share a code.
+    /// </exception>
+    /// <exception cref="ArgumentNullException">A catalog is null.</exception>
+    public static ErrorCatalogMetadata Merge(params ReadOnlySpan<ErrorCatalogMetadata> catalogs)
+    {
+        if (catalogs.IsEmpty)
+        {
+            throw new ArgumentException("At least one error catalog is required.", nameof(catalogs));
+        }
+
+        int total = 0;
+        foreach (ErrorCatalogMetadata catalog in catalogs)
+        {
+            if (catalog is null)
+            {
+                throw new ArgumentNullException(nameof(catalogs), "A catalog to merge is null.");
+            }
+
+            total += catalog.Count;
+        }
+
+        ErrorCatalogEntry[] merged = new ErrorCatalogEntry[total];
+        Dictionary<string, int>? positions = total > LinearScanThreshold ? new(total, StringComparer.Ordinal) : null;
+        int count = 0;
+        foreach (ErrorCatalogMetadata catalog in catalogs)
+        {
+            foreach (ErrorCatalogEntry entry in catalog._entries)
+            {
+                int existing = positions is null ? IndexOfCode(merged.AsSpan(0, count), entry.Code) : PositionOf(positions, entry.Code);
+                if (existing >= 0)
+                {
+                    if (merged[existing] != entry)
+                    {
+                        throw new ArgumentException($"Two different catalog entries share the error code '{entry.Code}'.", nameof(catalogs));
+                    }
+
+                    continue;
+                }
+
+                positions?.Add(entry.Code, count);
+                merged[count++] = entry;
+            }
+        }
+
+        return new ErrorCatalogMetadata(merged.AsSpan(0, count));
+    }
+
+    private static int IndexOfCode(ReadOnlySpan<ErrorCatalogEntry> entries, string code)
+    {
+        for (int index = 0; index < entries.Length; index++)
+        {
+            if (string.Equals(entries[index].Code, code, StringComparison.Ordinal))
+            {
+                return index;
+            }
+        }
+
+        return -1;
+    }
+
+    private static int PositionOf(Dictionary<string, int> positions, string code) =>
+        positions.TryGetValue(code, out int position) ? position : -1;
+
     /// <summary>Gets the number of catalog entries.</summary>
     /// <example>
     /// <code language="csharp">
