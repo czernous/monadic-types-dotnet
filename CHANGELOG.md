@@ -7,6 +7,11 @@ Versioning as described in [the release policy](docs/releases.md).
 
 ### Added
 
+- `Error.IsFault` says whether an error is a serving-side fault (`Failure`,
+  `Unexpected`, `Unavailable`, `Timeout`, `BadGateway`, `NotImplemented`, or a
+  `Custom` error outside 400-499) rather than an outcome the caller can resolve,
+  so a log level or alert can follow the same rule as the automatic span status,
+  which now uses it.
 - Every delegate-taking operation has a caller-state overload, so a callback
   that needs an ambient value can stay `static` and allocate nothing: the whole
   of `MonadicTypes.Async` on every receiver, the `Effects` `Try*` family,

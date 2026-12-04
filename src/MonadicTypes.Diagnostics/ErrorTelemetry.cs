@@ -102,14 +102,7 @@ public static class ErrorTelemetry
     {
         ErrorActivityStatusPolicy.Preserve => false,
         ErrorActivityStatusPolicy.MarkError => true,
-        ErrorActivityStatusPolicy.Automatic => error.Type is
-            ErrorType.Failure or
-            ErrorType.Unexpected or
-            ErrorType.BadGateway or
-            ErrorType.NotImplemented or
-            ErrorType.Unavailable or
-            ErrorType.Timeout
-            || (error.Type is ErrorType.Custom && error.NumericType is not (>= 400 and <= 499)),
+        ErrorActivityStatusPolicy.Automatic => error.IsFault,
         _ => throw new ArgumentOutOfRangeException(nameof(statusPolicy), statusPolicy, message: null),
     };
 

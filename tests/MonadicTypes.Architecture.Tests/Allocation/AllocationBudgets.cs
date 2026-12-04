@@ -14,12 +14,19 @@ namespace MonadicTypes.Architecture.Tests.Allocation;
 /// The paths whose whole cost is throwing an exception. Such a path is held to its figure as a ceiling only:
 /// the stack trace an exception captures varies with call depth, so an exact figure would be noise.
 /// </param>
+/// <param name="HostDependent">
+/// The figure is set by process-wide state the test host owns, not by our code, so it is held as a ceiling only.
+/// Creating an instrument on a <c language="csharp">Meter</c> costs more while the host has metrics listeners
+/// active: measured on 2026-12-04, the same <c language="csharp">ErrorMetrics</c> constructor allocates 568 B under
+/// <c language="text">dotnet test</c> and 504 B when the same test executable is started directly.
+/// </param>
 internal sealed record AllocationBudget(
     string Id,
     long SuccessBytes,
     long FailureBytes,
     string Reason,
-    ThrowingPaths Throwing = ThrowingPaths.None);
+    ThrowingPaths Throwing = ThrowingPaths.None,
+    bool HostDependent = false);
 
 /// <summary>The paths of an operation whose cost is throwing an exception.</summary>
 [Flags]
@@ -346,9 +353,9 @@ internal static class AllocationBudgets
         new("F:MonadicTypes.ErrorActivityStatusPolicy.MarkError", 0, 0, ""),
         new("F:MonadicTypes.ErrorActivityStatusPolicy.Preserve", 0, 0, ""),
 #if NET11_0_OR_GREATER
-        new("M:MonadicTypes.ErrorMetrics.#ctor(System.Diagnostics.Metrics.Meter,System.Boolean,System.String)", 560, 0, "cold, registration: creates the counter on the meter"),
+        new("M:MonadicTypes.ErrorMetrics.#ctor(System.Diagnostics.Metrics.Meter,System.Boolean,System.String)", 560, 0, "cold, registration: creates the counter on the meter; the BCL's cost depends on the host's metrics listeners", HostDependent: true),
 #else
-        new("M:MonadicTypes.ErrorMetrics.#ctor(System.Diagnostics.Metrics.Meter,System.Boolean,System.String)", 568, 0, "cold, registration: creates the counter on the meter"),
+        new("M:MonadicTypes.ErrorMetrics.#ctor(System.Diagnostics.Metrics.Meter,System.Boolean,System.String)", 568, 0, "cold, registration: creates the counter on the meter; the BCL's cost depends on the host's metrics listeners", HostDependent: true),
 #endif
         new("P:MonadicTypes.ErrorMetrics.Disabled", 0, 0, ""),
         new("P:MonadicTypes.ErrorMetrics.IsEnabled", 0, 0, ""),
@@ -396,6 +403,7 @@ internal static class AllocationBudgets
         new("M:MonadicTypes.Error.GetHashCode", 0, 0, ""),
         new("M:MonadicTypes.Error.IO(System.String)", 40, 0, "owns its result: the Error"),
         new("M:MonadicTypes.Error.IO(System.String,System.String,System.Boolean,System.Exception)", 40, 0, "owns its result: the Error"),
+        new("P:MonadicTypes.Error.IsFault", 0, 0, ""),
         new("P:MonadicTypes.Error.IsMessagePublic", 0, 0, ""),
         new("P:MonadicTypes.Error.Message", 0, 0, ""),
         new("M:MonadicTypes.Error.NotFound(System.String,System.String,System.Boolean,System.Exception)", 40, 0, "owns its result: the Error"),

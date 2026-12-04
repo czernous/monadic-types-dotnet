@@ -134,6 +134,29 @@ public sealed record Error : ISpanFormattable
     /// </example>
     public bool IsMessagePublic { get; }
     /// <summary>
+    /// Gets whether this error is a fault on the serving side - something an operator should look at - rather
+    /// than an outcome the caller caused or can correct.
+    /// </summary>
+    /// <remarks>
+    /// <see cref="ErrorType.Failure"/>, <see cref="ErrorType.Unexpected"/>, <see cref="ErrorType.Unavailable"/>,
+    /// <see cref="ErrorType.Timeout"/>, <see cref="ErrorType.BadGateway"/> and <see cref="ErrorType.NotImplemented"/>
+    /// are faults; every other built-in category is the caller's to resolve. A <see cref="ErrorType.Custom"/> error
+    /// is a fault unless its <see cref="NumericType"/> is an HTTP client-error status (400-499). This is the classification the Diagnostics package's automatic span status uses.
+    /// </remarks>
+    /// <example>
+    /// <code language="csharp">
+    /// LogLevel level = error.IsFault ? LogLevel.Warning : LogLevel.Debug;
+    /// </code>
+    /// </example>
+    public bool IsFault => Type is
+        ErrorType.Failure or
+        ErrorType.Unexpected or
+        ErrorType.BadGateway or
+        ErrorType.NotImplemented or
+        ErrorType.Unavailable or
+        ErrorType.Timeout
+        || (Type is ErrorType.Custom && NumericType is not (>= 400 and <= 499));
+    /// <summary>
     /// Retained exception for telemetry. Use <see cref="ThrowCause"/> rather than
     /// throwing this property directly when exception propagation is required.
     /// </summary>
