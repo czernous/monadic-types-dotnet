@@ -19,6 +19,7 @@ internal static class Allocations
     private const int MeasuredIterations = 10_000;
     private const int ColdWarmups = 3;
     private const int ColdSamples = 5;
+    private const int RepeatedSamples = 3;
 
     public static long Measure<TState, TResult>(TState state, Func<TState, TResult> operation)
     {
@@ -40,13 +41,27 @@ internal static class Allocations
     /// The bytes one call allocates, rounded up, so a single byte in the whole measured run still reads as a
     /// non-zero figure against a 0 B budget.
     /// </summary>
+    /// <remarks>
+    /// The smallest of several measured runs is reported. A cost paid once on this thread (a lazily created
+    /// static, a thread-local buffer another test in the process happened not to create first) lands in one run
+    /// and, rounded up, read as one byte over budget; a cost the operation pays on every call appears in every
+    /// run, so the minimum still catches it.
+    /// </remarks>
     /// <typeparam name="TState">The input the operation reads.</typeparam>
     /// <typeparam name="TResult">The operation's result.</typeparam>
     /// <param name="state">The input, built once outside the measured window.</param>
     /// <param name="operation">The call being measured.</param>
     /// <returns>The bytes allocated per call, rounded up.</returns>
-    public static long PerCall<TState, TResult>(TState state, Func<TState, TResult> operation) =>
-        (Measure(state, operation) + MeasuredIterations - 1) / MeasuredIterations;
+    public static long PerCall<TState, TResult>(TState state, Func<TState, TResult> operation)
+    {
+        long smallest = long.MaxValue;
+        for (int sample = 0; sample < RepeatedSamples; sample++)
+        {
+            smallest = Math.Min(smallest, (Measure(state, operation) + MeasuredIterations - 1) / MeasuredIterations);
+        }
+
+        return smallest;
+    }
 
     /// <summary>
     /// The bytes one call allocates on a fresh fixture, for cold members (registration, catalog construction,

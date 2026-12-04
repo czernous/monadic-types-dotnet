@@ -512,6 +512,7 @@ Option<string> nickname = person.MapNullable(static value => value.Nickname);
 | Overload | Description |
 | --- | --- |
 | [`Option<TR> MapNullable<TR>(Func<T, TR> map)`](#overload-optiontr-mapnullabletrfunct-tr-map-on-optiont) | Maps a present value through a nullable reference projection, treating null as `None`. |
+| [`Option<TR> MapNullable<TState, TR>(TState state, Func<T, TState, TR> map)`](#overload-optiontr-mapnullabletstate-trtstate-state-funct-tstate-tr-map-on-optiont) | Maps a present value through a nullable reference projection with caller-owned state, treating null as `None`. |
 
 ##### Overload: `Option<TR> MapNullable<TR>(Func<T, TR> map)` on `Option<T>`
 
@@ -527,6 +528,22 @@ Maps a present value through a nullable reference projection, treating null as `
 
 **Returns:** `Some` for a non-null projection, otherwise `None`.
 
+##### Overload: `Option<TR> MapNullable<TState, TR>(TState state, Func<T, TState, TR> map)` on `Option<T>`
+
+Maps a present value through a nullable reference projection with caller-owned state, treating null as `None`.
+
+**Type parameters**
+
+- `TState`: Caller state type.
+- `TR`: Projected reference type.
+
+**Parameters**
+
+- `state`: State passed unchanged to the projection.
+- `map`: Projection invoked only for `Some`.
+
+**Returns:** `Some` for a non-null projection, otherwise `None`.
+
 #### Member: `Option<T>.MapNullableValue`
 
 **Example**
@@ -538,6 +555,7 @@ Option<Guid> id = person.MapNullableValue(static value => value.UserId);
 | Overload | Description |
 | --- | --- |
 | [`Option<TR> MapNullableValue<TR>(Func<T, Nullable<TR>> map)`](#overload-optiontr-mapnullablevaluetrfunct-nullabletr-map-on-optiont) | Maps a present value through a nullable value projection, treating no value as `None`. |
+| [`Option<TR> MapNullableValue<TState, TR>(TState state, Func<T, TState, Nullable<TR>> map)`](#overload-optiontr-mapnullablevaluetstate-trtstate-state-funct-tstate-nullabletr-map-on-optiont) | Maps a present value through a nullable value projection with caller-owned state, treating no value as `None`. |
 
 ##### Overload: `Option<TR> MapNullableValue<TR>(Func<T, Nullable<TR>> map)` on `Option<T>`
 
@@ -549,6 +567,22 @@ Maps a present value through a nullable value projection, treating no value as `
 
 **Parameters**
 
+- `map`: Projection invoked only for `Some`.
+
+**Returns:** `Some` for a present projection, otherwise `None`.
+
+##### Overload: `Option<TR> MapNullableValue<TState, TR>(TState state, Func<T, TState, Nullable<TR>> map)` on `Option<T>`
+
+Maps a present value through a nullable value projection with caller-owned state, treating no value as `None`.
+
+**Type parameters**
+
+- `TState`: Caller state type.
+- `TR`: Projected value type.
+
+**Parameters**
+
+- `state`: State passed unchanged to the projection.
 - `map`: Projection invoked only for `Some`.
 
 **Returns:** `Some` for a present projection, otherwise `None`.
@@ -669,6 +703,7 @@ option.Switch(RenderUser, RenderMissingUser);
 | Overload | Description |
 | --- | --- |
 | [`void Switch(Action<T> some, Action none)`](#overload-void-switchactiont-some-action-none-on-optiont) | Executes exactly one action for the active case. |
+| [`void Switch<TState>(TState state, Action<T, TState> some, Action<TState> none)`](#overload-void-switchtstatetstate-state-actiont-tstate-some-actiontstate-none-on-optiont) | Executes exactly one action for the active case, passing caller-owned state. |
 
 ##### Overload: `void Switch(Action<T> some, Action none)` on `Option<T>`
 
@@ -676,6 +711,20 @@ Executes exactly one action for the active case.
 
 **Parameters**
 
+- `some`: Action invoked for a populated option.
+- `none`: Action invoked for an empty option.
+
+##### Overload: `void Switch<TState>(TState state, Action<T, TState> some, Action<TState> none)` on `Option<T>`
+
+Executes exactly one action for the active case, passing caller-owned state.
+
+**Type parameters**
+
+- `TState`: Caller state type.
+
+**Parameters**
+
+- `state`: State passed unchanged to the active action.
 - `some`: Action invoked for a populated option.
 - `none`: Action invoked for an empty option.
 
@@ -1083,6 +1132,7 @@ Result<UserDto, ProblemCode> mapped = result.BiMap(UserDto.From, ProblemCode.Fro
 | Overload | Description |
 | --- | --- |
 | [`Result<TResult, TNextError> BiMap<TResult, TNextError>(Func<T, TResult> mapValue, Func<E, TNextError> mapError)`](#overload-resulttresult-tnexterror-bimaptresult-tnexterrorfunct-tresult-mapvalue-funce-tnexterror-maperror-on-resultt-e) | Transforms both cases without invoking the inactive branch. |
+| [`Result<TResult, TNextError> BiMap<TState, TResult, TNextError>(TState state, Func<T, TState, TResult> mapValue, Func<E, TState, TNextError> mapError)`](#overload-resulttresult-tnexterror-bimaptstate-tresult-tnexterrortstate-state-funct-tstate-tresult-mapvalue-funce-tstate-tnexterror-maperror-on-resultt-e) | Transforms both cases with caller-owned state, without invoking the inactive branch. |
 
 ##### Overload: `Result<TResult, TNextError> BiMap<TResult, TNextError>(Func<T, TResult> mapValue, Func<E, TNextError> mapError)` on `Result<T, E>`
 
@@ -1095,6 +1145,28 @@ Transforms both cases without invoking the inactive branch.
 
 **Parameters**
 
+- `mapValue`: Success mapping function.
+- `mapError`: Failure mapping function.
+
+**Returns:** A result containing the mapped active case.
+
+**Throws**
+
+- `InvalidOperationException`: The result is uninitialized.
+
+##### Overload: `Result<TResult, TNextError> BiMap<TState, TResult, TNextError>(TState state, Func<T, TState, TResult> mapValue, Func<E, TState, TNextError> mapError)` on `Result<T, E>`
+
+Transforms both cases with caller-owned state, without invoking the inactive branch.
+
+**Type parameters**
+
+- `TState`: Caller state type.
+- `TResult`: Mapped success type.
+- `TNextError`: Mapped error type.
+
+**Parameters**
+
+- `state`: State passed unchanged to the active mapping.
 - `mapValue`: Success mapping function.
 - `mapError`: Failure mapping function.
 
@@ -1928,6 +2000,7 @@ result.Switch(RenderUser, RenderLookupError);
 | Overload | Description |
 | --- | --- |
 | [`void Switch(Action<T> ok, Action<E> error)`](#overload-void-switchactiont-ok-actione-error-on-resultt-e) | Executes exactly one action for the active case. |
+| [`void Switch<TState>(TState state, Action<T, TState> ok, Action<E, TState> error)`](#overload-void-switchtstatetstate-state-actiont-tstate-ok-actione-tstate-error-on-resultt-e) | Executes exactly one action for the active case, passing caller-owned state. |
 
 ##### Overload: `void Switch(Action<T> ok, Action<E> error)` on `Result<T, E>`
 
@@ -1935,6 +2008,24 @@ Executes exactly one action for the active case.
 
 **Parameters**
 
+- `ok`: Branch invoked only for success.
+- `error`: Branch invoked only for failure.
+
+**Throws**
+
+- `InvalidOperationException`: The result is uninitialized.
+
+##### Overload: `void Switch<TState>(TState state, Action<T, TState> ok, Action<E, TState> error)` on `Result<T, E>`
+
+Executes exactly one action for the active case, passing caller-owned state.
+
+**Type parameters**
+
+- `TState`: Caller state type.
+
+**Parameters**
+
+- `state`: State passed unchanged to the active branch.
 - `ok`: Branch invoked only for success.
 - `error`: Branch invoked only for failure.
 
@@ -2021,6 +2112,7 @@ Result<Order, CheckoutError> observed = await order.TapAsync(AuditOrderAsync);
 | Overload | Description |
 | --- | --- |
 | [`ValueTask<Result<T, E>> TapAsync(Func<T, ValueTask> action)`](#overload-valuetaskresultt-e-tapasyncfunct-valuetask-action-on-resultt-e) | Asynchronously invokes `action` only for success. |
+| [`ValueTask<Result<T, E>> TapAsync<TState>(TState state, Func<T, TState, ValueTask> action)`](#overload-valuetaskresultt-e-tapasynctstatetstate-state-funct-tstate-valuetask-action-on-resultt-e) | Asynchronously invokes `action` only for success, passing caller-owned state. |
 
 ##### Overload: `ValueTask<Result<T, E>> TapAsync(Func<T, ValueTask> action)` on `Result<T, E>`
 
@@ -2031,6 +2123,25 @@ Asynchronously invokes `action` only for success.
 - `action`: Action invoked only for success.
 
 **Returns:** An awaitable that completes with this result, unchanged.
+
+##### Overload: `ValueTask<Result<T, E>> TapAsync<TState>(TState state, Func<T, TState, ValueTask> action)` on `Result<T, E>`
+
+Asynchronously invokes `action` only for success, passing caller-owned state.
+
+**Type parameters**
+
+- `TState`: Caller state type.
+
+**Parameters**
+
+- `state`: State passed unchanged to the action.
+- `action`: Action invoked only for success.
+
+**Returns:** This result, once the action has completed.
+
+**Throws**
+
+- `InvalidOperationException`: The result is uninitialized.
 
 #### Member: `Result<T, E>.TapError`
 
@@ -3018,6 +3129,7 @@ Result<User, LookupError> required = option.ToResult(static () => LookupError.No
 | --- | --- |
 | [`Result<T, TError> ToResult<T, TError>(in Option<T> option, Func<TError> whenNone)`](#overload-resultt-terror-toresultt-terrorin-optiont-option-functerror-whennone-on-resultcompositionextensions) | Converts an option to a result using a lazy absence error factory. |
 | [`Result<T, TError> ToResult<T, TError>(in Option<T> option, TError whenNone)`](#overload-resultt-terror-toresultt-terrorin-optiont-option-terror-whennone-on-resultcompositionextensions) | Converts an option to a result using an eagerly supplied absence error. |
+| [`Result<T, TError> ToResult<T, TState, TError>(in Option<T> option, TState state, Func<TState, TError> whenNone)`](#overload-resultt-terror-toresultt-tstate-terrorin-optiont-option-tstate-state-functstate-terror-whennone-on-resultcompositionextensions) | Converts an option to a result using a lazy absence error factory with caller-owned state. |
 
 ##### Overload: `Result<T, TError> ToResult<T, TError>(in Option<T> option, Func<TError> whenNone)` on `ResultCompositionExtensions`
 
@@ -3054,6 +3166,26 @@ Converts an option to a result using an eagerly supplied absence error.
 - `whenNone`: Failure returned for None.
 
 **Returns:** Success containing the present value or the supplied failure.
+
+##### Overload: `Result<T, TError> ToResult<T, TState, TError>(in Option<T> option, TState state, Func<TState, TError> whenNone)` on `ResultCompositionExtensions`
+
+Converts an option to a result using a lazy absence error factory with caller-owned state.
+
+**Type parameters**
+
+- `TSource`: Contained value type.
+- `T`: Contained value type.
+- `TState`: Caller state type.
+- `TError`: Failure type.
+
+**Parameters**
+
+- `option`: Option to traverse.
+- `option`: Option to convert.
+- `state`: State passed unchanged to the factory.
+- `whenNone`: Factory invoked only for None.
+
+**Returns:** Success containing the present value or the generated failure.
 
 #### Member: `ResultCompositionExtensions.Transpose`
 
@@ -4133,7 +4265,7 @@ Gets the documented RFC 9457 response body type.
 
 ### Type: `ResultHttpExtensions`
 
-Maps result branches to strongly typed ASP.NET Core HTTP results.
+The caller-state overloads: each mapper receives the caller's state as its last argument, so it can stay `static` instead of capturing a closure ( `docs/adr/0004-delegate-taking-operations-offer-caller-state-overloads.md`).
 
 **Example**
 
@@ -4157,11 +4289,16 @@ Results<Ok<User>, ProblemHttpResult> response = result.ToHttpResult(TypedResults
 | --- | --- |
 | [`Results<TSuccess, ProblemHttpResult> ToHttpResult<T, TSuccess>(in Result<T, Error> result, Func<T, TSuccess> success, HttpContext? httpContext)`](#overload-resultstsuccess-problemhttpresult-tohttpresultt-tsuccessin-resultt-error-result-funct-tsuccess-success-httpcontext-httpcontext-on-resulthttpextensions) | Maps success with a delegate and structured failure with the default problem policy. |
 | [`Results<TSuccess, ValidationProblem> ToHttpResult<T, TSuccess>(in Result<T, ValidationErrors> result, Func<T, TSuccess> success, HttpContext? httpContext)`](#overload-resultstsuccess-validationproblem-tohttpresultt-tsuccessin-resultt-validationerrors-result-funct-tsuccess-success-httpcontext-httpcontext-on-resulthttpextensions) | Maps success with a delegate and failures to a validation problem result. |
+| [`Results<TSuccess, ProblemHttpResult> ToHttpResult<T, TState, TSuccess>(in Result<T, Error> result, TState state, Func<T, TState, TSuccess> success, HttpContext? httpContext)`](#overload-resultstsuccess-problemhttpresult-tohttpresultt-tstate-tsuccessin-resultt-error-result-tstate-state-funct-tstate-tsuccess-success-httpcontext-httpcontext-on-resulthttpextensions) | Maps success with a delegate that takes caller-owned state, and structured failure with the default problem policy. |
 | [`Results<TSuccess, ProblemHttpResult> ToHttpResult<T, TSuccess, TSuccessMapper>(in Result<T, Error> result, TSuccessMapper success, HttpContext? httpContext)`](#overload-resultstsuccess-problemhttpresult-tohttpresultt-tsuccess-tsuccessmapperin-resultt-error-result-tsuccessmapper-success-httpcontext-httpcontext-on-resulthttpextensions) | Maps success with a value-function struct and structured failure with the default problem policy. |
+| [`Results<TSuccess, ValidationProblem> ToHttpResult<T, TState, TSuccess>(in Result<T, ValidationErrors> result, TState state, Func<T, TState, TSuccess> success, HttpContext? httpContext)`](#overload-resultstsuccess-validationproblem-tohttpresultt-tstate-tsuccessin-resultt-validationerrors-result-tstate-state-funct-tstate-tsuccess-success-httpcontext-httpcontext-on-resulthttpextensions) | Maps success with a delegate that takes caller-owned state, and failures to a validation problem result. |
 | [`Results<TSuccess, ValidationProblem> ToHttpResult<T, TSuccess, TSuccessMapper>(in Result<T, ValidationErrors> result, TSuccessMapper success, HttpContext? httpContext)`](#overload-resultstsuccess-validationproblem-tohttpresultt-tsuccess-tsuccessmapperin-resultt-validationerrors-result-tsuccessmapper-success-httpcontext-httpcontext-on-resulthttpextensions) | Maps success with a value-function struct and failures to a validation problem result. |
 | [`Results<TSuccess, ProblemHttpResult> ToHttpResult<T, TError, TSuccess>(in Result<T, TError> result, Func<T, TSuccess> success, HttpContext? httpContext)`](#overload-resultstsuccess-problemhttpresult-tohttpresultt-terror-tsuccessin-resultt-terror-result-funct-tsuccess-success-httpcontext-httpcontext-on-resulthttpextensions) | Maps success with a delegate and converts a domain error to the default problem result. |
 | [`Results<TSuccess, TFailure> ToHttpResult<T, TError, TSuccess, TFailure>(in Result<T, TError> result, Func<T, TSuccess> success, Func<TError, TFailure> failure)`](#overload-resultstsuccess-tfailure-tohttpresultt-terror-tsuccess-tfailurein-resultt-terror-result-funct-tsuccess-success-functerror-tfailure-failure-on-resulthttpextensions) | Fully caller-owned mapping path for any error type. Use this to return custom ProblemDetails, framework results, or application-specific results. |
+| [`Results<TSuccess, ProblemHttpResult> ToHttpResult<T, TError, TState, TSuccess>(in Result<T, TError> result, TState state, Func<T, TState, TSuccess> success, HttpContext? httpContext)`](#overload-resultstsuccess-problemhttpresult-tohttpresultt-terror-tstate-tsuccessin-resultt-terror-result-tstate-state-funct-tstate-tsuccess-success-httpcontext-httpcontext-on-resulthttpextensions) | Maps success with a delegate that takes caller-owned state, and converts a domain error to the default problem result. |
 | [`Results<TSuccess, TFailure> ToHttpResult<T, TError, TSuccess, TFailure, TMapper>(in Result<T, TError> result, Func<T, TSuccess> success, TMapper failure, HttpContext? httpContext)`](#overload-resultstsuccess-tfailure-tohttpresultt-terror-tsuccess-tfailure-tmapperin-resultt-terror-result-funct-tsuccess-success-tmapper-failure-httpcontext-httpcontext-on-resulthttpextensions) | Maps failure with a value-type mapper while retaining a delegate success mapper. |
+| [`Results<TSuccess, TFailure> ToHttpResult<T, TError, TState, TSuccess, TFailure>(in Result<T, TError> result, TState state, Func<T, TState, TSuccess> success, Func<TError, TState, TFailure> failure)`](#overload-resultstsuccess-tfailure-tohttpresultt-terror-tstate-tsuccess-tfailurein-resultt-terror-result-tstate-state-funct-tstate-tsuccess-success-functerror-tstate-tfailure-failure-on-resulthttpextensions) | Fully caller-owned mapping path for any error type, with caller-owned state passed to both mappers. |
+| [`Results<TSuccess, TFailure> ToHttpResult<T, TError, TState, TSuccess, TFailure, TMapper>(in Result<T, TError> result, TState state, Func<T, TState, TSuccess> success, TMapper failure, HttpContext? httpContext)`](#overload-resultstsuccess-tfailure-tohttpresultt-terror-tstate-tsuccess-tfailure-tmapperin-resultt-terror-result-tstate-state-funct-tstate-tsuccess-success-tmapper-failure-httpcontext-httpcontext-on-resulthttpextensions) | Maps failure with a value-type mapper while retaining a delegate success mapper that takes caller-owned state. |
 | [`Results<TSuccess, TFailure> ToHttpResult<T, TError, TSuccess, TFailure, TSuccessMapper, TFailureMapper>(in Result<T, TError> result, TSuccessMapper success, TFailureMapper failure, HttpContext? httpContext)`](#overload-resultstsuccess-tfailure-tohttpresultt-terror-tsuccess-tfailure-tsuccessmapper-tfailuremapperin-resultt-terror-result-tsuccessmapper-success-tfailuremapper-failure-httpcontext-httpcontext-on-resulthttpextensions) | Maps both branches through value-type mappers for allocation-free dispatch. |
 
 ##### Overload: `Results<TSuccess, ProblemHttpResult> ToHttpResult<T, TSuccess>(in Result<T, Error> result, Func<T, TSuccess> success, HttpContext? httpContext)` on `ResultHttpExtensions`
@@ -4198,6 +4335,25 @@ Maps success with a delegate and failures to a validation problem result.
 
 **Returns:** The success mapping for a success, or the failure response for a failure.
 
+##### Overload: `Results<TSuccess, ProblemHttpResult> ToHttpResult<T, TState, TSuccess>(in Result<T, Error> result, TState state, Func<T, TState, TSuccess> success, HttpContext? httpContext)` on `ResultHttpExtensions`
+
+Maps success with a delegate that takes caller-owned state, and structured failure with the default problem policy.
+
+**Type parameters**
+
+- `T`: Success value type.
+- `TState`: Caller state type.
+- `TSuccess`: HTTP result type produced for success.
+
+**Parameters**
+
+- `result`: Result to map.
+- `state`: State passed unchanged to `success`.
+- `success`: Maps the success value; invoked only for success.
+- `httpContext`: Optional request context included in the problem payload.
+
+**Returns:** The mapped success or the problem result.
+
 ##### Overload: `Results<TSuccess, ProblemHttpResult> ToHttpResult<T, TSuccess, TSuccessMapper>(in Result<T, Error> result, TSuccessMapper success, HttpContext? httpContext)` on `ResultHttpExtensions`
 
 Maps success with a value-function struct and structured failure with the default problem policy.
@@ -4215,6 +4371,25 @@ Maps success with a value-function struct and structured failure with the defaul
 - `httpContext`: Optional request context included in the problem payload.
 
 **Returns:** The success mapping for a success, or the failure response for a failure.
+
+##### Overload: `Results<TSuccess, ValidationProblem> ToHttpResult<T, TState, TSuccess>(in Result<T, ValidationErrors> result, TState state, Func<T, TState, TSuccess> success, HttpContext? httpContext)` on `ResultHttpExtensions`
+
+Maps success with a delegate that takes caller-owned state, and failures to a validation problem result.
+
+**Type parameters**
+
+- `T`: Success value type.
+- `TState`: Caller state type.
+- `TSuccess`: HTTP result type produced for success.
+
+**Parameters**
+
+- `result`: Result to map.
+- `state`: State passed unchanged to `success`.
+- `success`: Maps the success value; invoked only for success.
+- `httpContext`: Optional request context included in the problem payload.
+
+**Returns:** The mapped success or the validation problem result.
 
 ##### Overload: `Results<TSuccess, ValidationProblem> ToHttpResult<T, TSuccess, TSuccessMapper>(in Result<T, ValidationErrors> result, TSuccessMapper success, HttpContext? httpContext)` on `ResultHttpExtensions`
 
@@ -4271,6 +4446,26 @@ Fully caller-owned mapping path for any error type. Use this to return custom Pr
 
 **Returns:** The success mapping for a success, or the failure response for a failure.
 
+##### Overload: `Results<TSuccess, ProblemHttpResult> ToHttpResult<T, TError, TState, TSuccess>(in Result<T, TError> result, TState state, Func<T, TState, TSuccess> success, HttpContext? httpContext)` on `ResultHttpExtensions`
+
+Maps success with a delegate that takes caller-owned state, and converts a domain error to the default problem result.
+
+**Type parameters**
+
+- `T`: Success value type.
+- `TError`: Domain error type that converts to an `Error`.
+- `TState`: Caller state type.
+- `TSuccess`: HTTP result type produced for success.
+
+**Parameters**
+
+- `result`: Result to map.
+- `state`: State passed unchanged to `success`.
+- `success`: Maps the success value; invoked only for success.
+- `httpContext`: Optional request context included in the problem payload.
+
+**Returns:** The mapped success or the problem result.
+
 ##### Overload: `Results<TSuccess, TFailure> ToHttpResult<T, TError, TSuccess, TFailure, TMapper>(in Result<T, TError> result, Func<T, TSuccess> success, TMapper failure, HttpContext? httpContext)` on `ResultHttpExtensions`
 
 Maps failure with a value-type mapper while retaining a delegate success mapper.
@@ -4291,6 +4486,50 @@ Maps failure with a value-type mapper while retaining a delegate success mapper.
 - `httpContext`: Optional request context passed to `failure`.
 
 **Returns:** The success mapping for a success, or the failure response for a failure.
+
+##### Overload: `Results<TSuccess, TFailure> ToHttpResult<T, TError, TState, TSuccess, TFailure>(in Result<T, TError> result, TState state, Func<T, TState, TSuccess> success, Func<TError, TState, TFailure> failure)` on `ResultHttpExtensions`
+
+Fully caller-owned mapping path for any error type, with caller-owned state passed to both mappers.
+
+**Type parameters**
+
+- `T`: Success value type.
+- `TError`: Error type.
+- `TState`: Caller state type.
+- `TSuccess`: HTTP result type produced for success.
+- `TFailure`: HTTP result type produced for failure.
+
+**Parameters**
+
+- `result`: Result to map.
+- `state`: State passed unchanged to the active mapper.
+- `success`: Maps the success value; invoked only for success.
+- `failure`: Maps the error; invoked only for failure.
+
+**Returns:** The mapped success or failure result.
+
+##### Overload: `Results<TSuccess, TFailure> ToHttpResult<T, TError, TState, TSuccess, TFailure, TMapper>(in Result<T, TError> result, TState state, Func<T, TState, TSuccess> success, TMapper failure, HttpContext? httpContext)` on `ResultHttpExtensions`
+
+Maps failure with a value-type mapper while retaining a delegate success mapper that takes caller-owned state.
+
+**Type parameters**
+
+- `T`: Success value type.
+- `TError`: Error type.
+- `TState`: Caller state type.
+- `TSuccess`: HTTP result type produced for success.
+- `TFailure`: HTTP result type produced for failure.
+- `TMapper`: Value-type mapper that maps the error to `TFailure`.
+
+**Parameters**
+
+- `result`: Result to map.
+- `state`: State passed unchanged to `success`.
+- `success`: Maps the success value; invoked only for success.
+- `failure`: Value-type mapper invoked only for failure.
+- `httpContext`: Optional request context passed to `failure`.
+
+**Returns:** The mapped success or failure result.
 
 ##### Overload: `Results<TSuccess, TFailure> ToHttpResult<T, TError, TSuccess, TFailure, TSuccessMapper, TFailureMapper>(in Result<T, TError> result, TSuccessMapper success, TFailureMapper failure, HttpContext? httpContext)` on `ResultHttpExtensions`
 
@@ -4435,7 +4674,7 @@ Adds OpenAPI error-catalog transformation and reflection-free JSON metadata for 
 
 ### Type: `AsyncResultExtensions`
 
-Lifts synchronous and asynchronous result combinators over `Task` and `ValueTask` receivers. Every operator consumes its source once and converges on `ValueTask` for continued composition.
+The caller-state overloads: each callback receives the caller's state as its last argument, so it can stay `static` instead of capturing a closure ( `docs/adr/0004-delegate-taking-operations-offer-caller-state-overloads.md`).
 
 **Example**
 
@@ -4467,6 +4706,8 @@ Result<Account, LoadError> account = await pendingTask.Bind(LoadAccount);
 | --- | --- |
 | [`ValueTask<Result<TResult, TError>> Bind<T, TError, TResult>(Task<Result<T, TError>> source, Func<T, Result<TResult, TError>> bind)`](#overload-valuetaskresulttresult-terror-bindt-terror-tresulttaskresultt-terror-source-funct-resulttresult-terror-bind-on-asyncresultextensions) | Binds a Task-backed result through a synchronous continuation. |
 | [`ValueTask<Result<TResult, TError>> Bind<T, TError, TResult>(in ValueTask<Result<T, TError>> source, Func<T, Result<TResult, TError>> bind)`](#overload-valuetaskresulttresult-terror-bindt-terror-tresultin-valuetaskresultt-terror-source-funct-resulttresult-terror-bind-on-asyncresultextensions) | Binds a completed or pending result through a synchronous continuation. |
+| [`ValueTask<Result<TResult, TError>> Bind<T, TError, TState, TResult>(Task<Result<T, TError>> source, TState state, Func<T, TState, Result<TResult, TError>> bind)`](#overload-valuetaskresulttresult-terror-bindt-terror-tstate-tresulttaskresultt-terror-source-tstate-state-funct-tstate-resulttresult-terror-bind-on-asyncresultextensions) | Binds a Task-backed result through a synchronous continuation that takes caller-owned state. |
+| [`ValueTask<Result<TResult, TError>> Bind<T, TError, TState, TResult>(ValueTask<Result<T, TError>> source, TState state, Func<T, TState, Result<TResult, TError>> bind)`](#overload-valuetaskresulttresult-terror-bindt-terror-tstate-tresultvaluetaskresultt-terror-source-tstate-state-funct-tstate-resulttresult-terror-bind-on-asyncresultextensions) | Binds a completed or pending result through a synchronous continuation that takes caller-owned state. |
 
 ##### Overload: `ValueTask<Result<TResult, TError>> Bind<T, TError, TResult>(Task<Result<T, TError>> source, Func<T, Result<TResult, TError>> bind)` on `AsyncResultExtensions`
 
@@ -4502,6 +4743,44 @@ Binds a completed or pending result through a synchronous continuation.
 
 **Returns:** A single-consumption awaitable containing the continuation result.
 
+##### Overload: `ValueTask<Result<TResult, TError>> Bind<T, TError, TState, TResult>(Task<Result<T, TError>> source, TState state, Func<T, TState, Result<TResult, TError>> bind)` on `AsyncResultExtensions`
+
+Binds a Task-backed result through a synchronous continuation that takes caller-owned state.
+
+**Type parameters**
+
+- `T`: Success value type.
+- `TError`: Error type.
+- `TState`: Caller state type.
+- `TResult`: Mapped success type.
+
+**Parameters**
+
+- `source`: Task-backed result to compose.
+- `state`: State passed unchanged to the callback.
+- `bind`: Callback invoked with the value and `state`.
+
+**Returns:** A ValueTask-backed pipeline containing the resulting value.
+
+##### Overload: `ValueTask<Result<TResult, TError>> Bind<T, TError, TState, TResult>(ValueTask<Result<T, TError>> source, TState state, Func<T, TState, Result<TResult, TError>> bind)` on `AsyncResultExtensions`
+
+Binds a completed or pending result through a synchronous continuation that takes caller-owned state.
+
+**Type parameters**
+
+- `T`: Success value type.
+- `TError`: Error type.
+- `TState`: Caller state type.
+- `TResult`: Mapped success type.
+
+**Parameters**
+
+- `source`: Completed or pending result to compose.
+- `state`: State passed unchanged to the callback.
+- `bind`: Callback invoked with the value and `state`.
+
+**Returns:** A single-consumption awaitable containing the resulting value.
+
 #### Member: `AsyncResultExtensions.BindAsync`
 
 **Example**
@@ -4516,7 +4795,10 @@ Result<Account, LoadError> account = await result.BindAsync(LoadAccountAsync);
 | [`ValueTask<Result<TResult, TError>> BindAsync<T, TError, TResult>(Task<Result<T, TError>> source, Func<T, ValueTask<Result<TResult, TError>>> bind)`](#overload-valuetaskresulttresult-terror-bindasynct-terror-tresulttaskresultt-terror-source-funct-valuetaskresulttresult-terror-bind-on-asyncresultextensions) | Binds a Task-backed result through an asynchronous continuation. |
 | [`ValueTask<Result<TResult, TError>> BindAsync<T, TError, TResult>(in ValueTask<Result<T, TError>> source, Func<T, ValueTask<Result<TResult, TError>>> bind)`](#overload-valuetaskresulttresult-terror-bindasynct-terror-tresultin-valuetaskresultt-terror-source-funct-valuetaskresulttresult-terror-bind-on-asyncresultextensions) | Binds a completed or pending result through an asynchronous continuation. |
 | [`ValueTask<Result<TResult, TError>> BindAsync<T, TError, TResult, TFunction>(in Result<T, TError> result, ValueFunction<T, ValueTask<Result<TResult, TError>>, TFunction> bind)`](#overload-valuetaskresulttresult-terror-bindasynct-terror-tresult-tfunctionin-resultt-terror-result-valuefunctiont-valuetaskresulttresult-terror-tfunction-bind-on-asyncresultextensions) | Binds a successful value through a generated ValueTask-returning callable. |
+| [`ValueTask<Result<TResult, TError>> BindAsync<T, TError, TState, TResult>(in Result<T, TError> result, TState state, Func<T, TState, ValueTask<Result<TResult, TError>>> bind)`](#overload-valuetaskresulttresult-terror-bindasynct-terror-tstate-tresultin-resultt-terror-result-tstate-state-funct-tstate-valuetaskresulttresult-terror-bind-on-asyncresultextensions) | Binds a successful value through an asynchronous continuation that takes caller-owned state. |
 | [`ValueTask<Result<TResult, TError>> BindAsync<T, TError, TResult, TFunction>(Task<Result<T, TError>> source, ValueFunction<T, ValueTask<Result<TResult, TError>>, TFunction> bind)`](#overload-valuetaskresulttresult-terror-bindasynct-terror-tresult-tfunctiontaskresultt-terror-source-valuefunctiont-valuetaskresulttresult-terror-tfunction-bind-on-asyncresultextensions) | Binds a Task-backed result through a generated ValueTask-returning callable. |
+| [`ValueTask<Result<TResult, TError>> BindAsync<T, TError, TState, TResult>(Task<Result<T, TError>> source, TState state, Func<T, TState, ValueTask<Result<TResult, TError>>> bind)`](#overload-valuetaskresulttresult-terror-bindasynct-terror-tstate-tresulttaskresultt-terror-source-tstate-state-funct-tstate-valuetaskresulttresult-terror-bind-on-asyncresultextensions) | Binds a Task-backed result through an asynchronous continuation that takes caller-owned state. |
+| [`ValueTask<Result<TResult, TError>> BindAsync<T, TError, TState, TResult>(ValueTask<Result<T, TError>> source, TState state, Func<T, TState, ValueTask<Result<TResult, TError>>> bind)`](#overload-valuetaskresulttresult-terror-bindasynct-terror-tstate-tresultvaluetaskresultt-terror-source-tstate-state-funct-tstate-valuetaskresulttresult-terror-bind-on-asyncresultextensions) | Binds a completed or pending result through an asynchronous continuation that takes caller-owned state. |
 | [`ValueTask<Result<TResult, TError>> BindAsync<T, TError, TResult, TFunction>(in ValueTask<Result<T, TError>> source, ValueFunction<T, ValueTask<Result<TResult, TError>>, TFunction> bind)`](#overload-valuetaskresulttresult-terror-bindasynct-terror-tresult-tfunctionin-valuetaskresultt-terror-source-valuefunctiont-valuetaskresulttresult-terror-tfunction-bind-on-asyncresultextensions) | Binds a completed or pending result through a generated ValueTask-returning callable. |
 
 ##### Overload: `ValueTask<Result<TResult, TError>> BindAsync<T, TError, TResult>(in Result<T, TError> result, Func<T, ValueTask<Result<TResult, TError>>> bind)` on `AsyncResultExtensions`
@@ -4588,6 +4870,25 @@ Binds a successful value through a generated ValueTask-returning callable.
 
 **Returns:** The asynchronous continuation result or original failure.
 
+##### Overload: `ValueTask<Result<TResult, TError>> BindAsync<T, TError, TState, TResult>(in Result<T, TError> result, TState state, Func<T, TState, ValueTask<Result<TResult, TError>>> bind)` on `AsyncResultExtensions`
+
+Binds a successful value through an asynchronous continuation that takes caller-owned state.
+
+**Type parameters**
+
+- `T`: Success value type.
+- `TError`: Error type.
+- `TState`: Caller state type.
+- `TResult`: Mapped success type.
+
+**Parameters**
+
+- `result`: Result to compose.
+- `state`: State passed unchanged to the callback.
+- `bind`: Callback invoked with the value and `state`.
+
+**Returns:** An awaitable result containing the continuation's outcome or the propagated case.
+
 ##### Overload: `ValueTask<Result<TResult, TError>> BindAsync<T, TError, TResult, TFunction>(Task<Result<T, TError>> source, ValueFunction<T, ValueTask<Result<TResult, TError>>, TFunction> bind)` on `AsyncResultExtensions`
 
 Binds a Task-backed result through a generated ValueTask-returning callable.
@@ -4605,6 +4906,44 @@ Binds a Task-backed result through a generated ValueTask-returning callable.
 - `bind`: Allocation-free callable token invoked only for success.
 
 **Returns:** A ValueTask-backed pipeline containing the continuation result.
+
+##### Overload: `ValueTask<Result<TResult, TError>> BindAsync<T, TError, TState, TResult>(Task<Result<T, TError>> source, TState state, Func<T, TState, ValueTask<Result<TResult, TError>>> bind)` on `AsyncResultExtensions`
+
+Binds a Task-backed result through an asynchronous continuation that takes caller-owned state.
+
+**Type parameters**
+
+- `T`: Success value type.
+- `TError`: Error type.
+- `TState`: Caller state type.
+- `TResult`: Mapped success type.
+
+**Parameters**
+
+- `source`: Task-backed result to compose.
+- `state`: State passed unchanged to the callback.
+- `bind`: Callback invoked with the value and `state`.
+
+**Returns:** A ValueTask-backed pipeline containing the resulting value.
+
+##### Overload: `ValueTask<Result<TResult, TError>> BindAsync<T, TError, TState, TResult>(ValueTask<Result<T, TError>> source, TState state, Func<T, TState, ValueTask<Result<TResult, TError>>> bind)` on `AsyncResultExtensions`
+
+Binds a completed or pending result through an asynchronous continuation that takes caller-owned state.
+
+**Type parameters**
+
+- `T`: Success value type.
+- `TError`: Error type.
+- `TState`: Caller state type.
+- `TResult`: Mapped success type.
+
+**Parameters**
+
+- `source`: Completed or pending result to compose.
+- `state`: State passed unchanged to the callback.
+- `bind`: Callback invoked with the value and `state`.
+
+**Returns:** A single-consumption awaitable containing the resulting value.
 
 ##### Overload: `ValueTask<Result<TResult, TError>> BindAsync<T, TError, TResult, TFunction>(in ValueTask<Result<T, TError>> source, ValueFunction<T, ValueTask<Result<TResult, TError>>, TFunction> bind)` on `AsyncResultExtensions`
 
@@ -4636,6 +4975,8 @@ Result<User, FinalError> recovered = await pendingTask.BindError(Retry);
 | --- | --- |
 | [`ValueTask<Result<T, TNextError>> BindError<T, TError, TNextError>(Task<Result<T, TError>> source, Func<TError, Result<T, TNextError>> bind)`](#overload-valuetaskresultt-tnexterror-binderrort-terror-tnexterrortaskresultt-terror-source-functerror-resultt-tnexterror-bind-on-asyncresultextensions) | Binds a Task-backed failure through a synchronous continuation. |
 | [`ValueTask<Result<T, TNextError>> BindError<T, TError, TNextError>(in ValueTask<Result<T, TError>> source, Func<TError, Result<T, TNextError>> bind)`](#overload-valuetaskresultt-tnexterror-binderrort-terror-tnexterrorin-valuetaskresultt-terror-source-functerror-resultt-tnexterror-bind-on-asyncresultextensions) | Binds a completed or pending failure through a synchronous continuation. |
+| [`ValueTask<Result<T, TNextError>> BindError<T, TError, TState, TNextError>(Task<Result<T, TError>> source, TState state, Func<TError, TState, Result<T, TNextError>> bind)`](#overload-valuetaskresultt-tnexterror-binderrort-terror-tstate-tnexterrortaskresultt-terror-source-tstate-state-functerror-tstate-resultt-tnexterror-bind-on-asyncresultextensions) | Binds a Task-backed failure through a synchronous continuation that takes caller-owned state. |
+| [`ValueTask<Result<T, TNextError>> BindError<T, TError, TState, TNextError>(ValueTask<Result<T, TError>> source, TState state, Func<TError, TState, Result<T, TNextError>> bind)`](#overload-valuetaskresultt-tnexterror-binderrort-terror-tstate-tnexterrorvaluetaskresultt-terror-source-tstate-state-functerror-tstate-resultt-tnexterror-bind-on-asyncresultextensions) | Binds a completed or pending failure through a synchronous continuation that takes caller-owned state. |
 
 ##### Overload: `ValueTask<Result<T, TNextError>> BindError<T, TError, TNextError>(Task<Result<T, TError>> source, Func<TError, Result<T, TNextError>> bind)` on `AsyncResultExtensions`
 
@@ -4671,6 +5012,44 @@ Binds a completed or pending failure through a synchronous continuation.
 
 **Returns:** A single-consumption awaitable containing the resulting value.
 
+##### Overload: `ValueTask<Result<T, TNextError>> BindError<T, TError, TState, TNextError>(Task<Result<T, TError>> source, TState state, Func<TError, TState, Result<T, TNextError>> bind)` on `AsyncResultExtensions`
+
+Binds a Task-backed failure through a synchronous continuation that takes caller-owned state.
+
+**Type parameters**
+
+- `T`: Success value type.
+- `TError`: Error type.
+- `TState`: Caller state type.
+- `TNextError`: Continuation error type.
+
+**Parameters**
+
+- `source`: Task-backed result to compose.
+- `state`: State passed unchanged to the callback.
+- `bind`: Callback invoked with the value and `state`.
+
+**Returns:** A ValueTask-backed pipeline containing the resulting value.
+
+##### Overload: `ValueTask<Result<T, TNextError>> BindError<T, TError, TState, TNextError>(ValueTask<Result<T, TError>> source, TState state, Func<TError, TState, Result<T, TNextError>> bind)` on `AsyncResultExtensions`
+
+Binds a completed or pending failure through a synchronous continuation that takes caller-owned state.
+
+**Type parameters**
+
+- `T`: Success value type.
+- `TError`: Error type.
+- `TState`: Caller state type.
+- `TNextError`: Continuation error type.
+
+**Parameters**
+
+- `source`: Completed or pending result to compose.
+- `state`: State passed unchanged to the callback.
+- `bind`: Callback invoked with the value and `state`.
+
+**Returns:** A single-consumption awaitable containing the resulting value.
+
 #### Member: `AsyncResultExtensions.BindErrorAsync`
 
 **Example**
@@ -4685,7 +5064,10 @@ Result<User, FinalError> recovered = await result.BindErrorAsync(RetryAsync);
 | [`ValueTask<Result<T, TNextError>> BindErrorAsync<T, TError, TNextError>(Task<Result<T, TError>> source, Func<TError, ValueTask<Result<T, TNextError>>> bind)`](#overload-valuetaskresultt-tnexterror-binderrorasynct-terror-tnexterrortaskresultt-terror-source-functerror-valuetaskresultt-tnexterror-bind-on-asyncresultextensions) | Binds a Task-backed failure through an asynchronous continuation. |
 | [`ValueTask<Result<T, TNextError>> BindErrorAsync<T, TError, TNextError>(in ValueTask<Result<T, TError>> source, Func<TError, ValueTask<Result<T, TNextError>>> bind)`](#overload-valuetaskresultt-tnexterror-binderrorasynct-terror-tnexterrorin-valuetaskresultt-terror-source-functerror-valuetaskresultt-tnexterror-bind-on-asyncresultextensions) | Binds a completed or pending failure through an asynchronous continuation. |
 | [`ValueTask<Result<T, TNextError>> BindErrorAsync<T, TError, TNextError, TFunction>(in Result<T, TError> result, ValueFunction<TError, ValueTask<Result<T, TNextError>>, TFunction> bind)`](#overload-valuetaskresultt-tnexterror-binderrorasynct-terror-tnexterror-tfunctionin-resultt-terror-result-valuefunctionterror-valuetaskresultt-tnexterror-tfunction-bind-on-asyncresultextensions) | Binds a failure through a generated ValueTask-returning callable. |
+| [`ValueTask<Result<T, TNextError>> BindErrorAsync<T, TError, TState, TNextError>(in Result<T, TError> result, TState state, Func<TError, TState, ValueTask<Result<T, TNextError>>> bind)`](#overload-valuetaskresultt-tnexterror-binderrorasynct-terror-tstate-tnexterrorin-resultt-terror-result-tstate-state-functerror-tstate-valuetaskresultt-tnexterror-bind-on-asyncresultextensions) | Binds a failure through an asynchronous continuation that takes caller-owned state. |
 | [`ValueTask<Result<T, TNextError>> BindErrorAsync<T, TError, TNextError, TFunction>(Task<Result<T, TError>> source, ValueFunction<TError, ValueTask<Result<T, TNextError>>, TFunction> bind)`](#overload-valuetaskresultt-tnexterror-binderrorasynct-terror-tnexterror-tfunctiontaskresultt-terror-source-valuefunctionterror-valuetaskresultt-tnexterror-tfunction-bind-on-asyncresultextensions) | Binds a Task-backed failure through a generated ValueTask-returning callable. |
+| [`ValueTask<Result<T, TNextError>> BindErrorAsync<T, TError, TState, TNextError>(Task<Result<T, TError>> source, TState state, Func<TError, TState, ValueTask<Result<T, TNextError>>> bind)`](#overload-valuetaskresultt-tnexterror-binderrorasynct-terror-tstate-tnexterrortaskresultt-terror-source-tstate-state-functerror-tstate-valuetaskresultt-tnexterror-bind-on-asyncresultextensions) | Binds a Task-backed failure through an asynchronous continuation that takes caller-owned state. |
+| [`ValueTask<Result<T, TNextError>> BindErrorAsync<T, TError, TState, TNextError>(ValueTask<Result<T, TError>> source, TState state, Func<TError, TState, ValueTask<Result<T, TNextError>>> bind)`](#overload-valuetaskresultt-tnexterror-binderrorasynct-terror-tstate-tnexterrorvaluetaskresultt-terror-source-tstate-state-functerror-tstate-valuetaskresultt-tnexterror-bind-on-asyncresultextensions) | Binds a completed or pending failure through an asynchronous continuation that takes caller-owned state. |
 | [`ValueTask<Result<T, TNextError>> BindErrorAsync<T, TError, TNextError, TFunction>(in ValueTask<Result<T, TError>> source, ValueFunction<TError, ValueTask<Result<T, TNextError>>, TFunction> bind)`](#overload-valuetaskresultt-tnexterror-binderrorasynct-terror-tnexterror-tfunctionin-valuetaskresultt-terror-source-valuefunctionterror-valuetaskresultt-tnexterror-tfunction-bind-on-asyncresultextensions) | Binds a completed or pending failure through a generated ValueTask-returning callable. |
 
 ##### Overload: `ValueTask<Result<T, TNextError>> BindErrorAsync<T, TError, TNextError>(in Result<T, TError> result, Func<TError, ValueTask<Result<T, TNextError>>> bind)` on `AsyncResultExtensions`
@@ -4757,6 +5139,25 @@ Binds a failure through a generated ValueTask-returning callable.
 
 **Returns:** The unchanged success or asynchronous failure continuation result.
 
+##### Overload: `ValueTask<Result<T, TNextError>> BindErrorAsync<T, TError, TState, TNextError>(in Result<T, TError> result, TState state, Func<TError, TState, ValueTask<Result<T, TNextError>>> bind)` on `AsyncResultExtensions`
+
+Binds a failure through an asynchronous continuation that takes caller-owned state.
+
+**Type parameters**
+
+- `T`: Success value type.
+- `TError`: Error type.
+- `TState`: Caller state type.
+- `TNextError`: Continuation error type.
+
+**Parameters**
+
+- `result`: Result to compose.
+- `state`: State passed unchanged to the callback.
+- `bind`: Callback invoked with the value and `state`.
+
+**Returns:** An awaitable result containing the continuation's outcome or the propagated case.
+
 ##### Overload: `ValueTask<Result<T, TNextError>> BindErrorAsync<T, TError, TNextError, TFunction>(Task<Result<T, TError>> source, ValueFunction<TError, ValueTask<Result<T, TNextError>>, TFunction> bind)` on `AsyncResultExtensions`
 
 Binds a Task-backed failure through a generated ValueTask-returning callable.
@@ -4774,6 +5175,44 @@ Binds a Task-backed failure through a generated ValueTask-returning callable.
 - `bind`: Allocation-free callable token invoked only for failure.
 
 **Returns:** A ValueTask-backed pipeline containing the resulting value.
+
+##### Overload: `ValueTask<Result<T, TNextError>> BindErrorAsync<T, TError, TState, TNextError>(Task<Result<T, TError>> source, TState state, Func<TError, TState, ValueTask<Result<T, TNextError>>> bind)` on `AsyncResultExtensions`
+
+Binds a Task-backed failure through an asynchronous continuation that takes caller-owned state.
+
+**Type parameters**
+
+- `T`: Success value type.
+- `TError`: Error type.
+- `TState`: Caller state type.
+- `TNextError`: Continuation error type.
+
+**Parameters**
+
+- `source`: Task-backed result to compose.
+- `state`: State passed unchanged to the callback.
+- `bind`: Callback invoked with the value and `state`.
+
+**Returns:** A ValueTask-backed pipeline containing the resulting value.
+
+##### Overload: `ValueTask<Result<T, TNextError>> BindErrorAsync<T, TError, TState, TNextError>(ValueTask<Result<T, TError>> source, TState state, Func<TError, TState, ValueTask<Result<T, TNextError>>> bind)` on `AsyncResultExtensions`
+
+Binds a completed or pending failure through an asynchronous continuation that takes caller-owned state.
+
+**Type parameters**
+
+- `T`: Success value type.
+- `TError`: Error type.
+- `TState`: Caller state type.
+- `TNextError`: Continuation error type.
+
+**Parameters**
+
+- `source`: Completed or pending result to compose.
+- `state`: State passed unchanged to the callback.
+- `bind`: Callback invoked with the value and `state`.
+
+**Returns:** A single-consumption awaitable containing the resulting value.
 
 ##### Overload: `ValueTask<Result<T, TNextError>> BindErrorAsync<T, TError, TNextError, TFunction>(in ValueTask<Result<T, TError>> source, ValueFunction<TError, ValueTask<Result<T, TNextError>>, TFunction> bind)` on `AsyncResultExtensions`
 
@@ -4807,7 +5246,10 @@ Result<User, FinalError> recovered = await result.BindErrorTaskAsync(RetryTaskAs
 | [`ValueTask<Result<T, TNextError>> BindErrorTaskAsync<T, TError, TNextError>(Task<Result<T, TError>> source, Func<TError, Task<Result<T, TNextError>>> bind)`](#overload-valuetaskresultt-tnexterror-binderrortaskasynct-terror-tnexterrortaskresultt-terror-source-functerror-taskresultt-tnexterror-bind-on-asyncresultextensions) | Binds a Task-backed failure through a Task-returning continuation. |
 | [`ValueTask<Result<T, TNextError>> BindErrorTaskAsync<T, TError, TNextError>(in ValueTask<Result<T, TError>> source, Func<TError, Task<Result<T, TNextError>>> bind)`](#overload-valuetaskresultt-tnexterror-binderrortaskasynct-terror-tnexterrorin-valuetaskresultt-terror-source-functerror-taskresultt-tnexterror-bind-on-asyncresultextensions) | Binds a completed or pending failure through a Task-returning continuation. |
 | [`ValueTask<Result<T, TNextError>> BindErrorTaskAsync<T, TError, TNextError, TFunction>(in Result<T, TError> result, ValueFunction<TError, Task<Result<T, TNextError>>, TFunction> bind)`](#overload-valuetaskresultt-tnexterror-binderrortaskasynct-terror-tnexterror-tfunctionin-resultt-terror-result-valuefunctionterror-taskresultt-tnexterror-tfunction-bind-on-asyncresultextensions) | Binds a failure through a generated Task-returning callable. |
+| [`ValueTask<Result<T, TNextError>> BindErrorTaskAsync<T, TError, TState, TNextError>(in Result<T, TError> result, TState state, Func<TError, TState, Task<Result<T, TNextError>>> bind)`](#overload-valuetaskresultt-tnexterror-binderrortaskasynct-terror-tstate-tnexterrorin-resultt-terror-result-tstate-state-functerror-tstate-taskresultt-tnexterror-bind-on-asyncresultextensions) | Binds a failure through a Task-returning continuation that takes caller-owned state. |
 | [`ValueTask<Result<T, TNextError>> BindErrorTaskAsync<T, TError, TNextError, TFunction>(Task<Result<T, TError>> source, ValueFunction<TError, Task<Result<T, TNextError>>, TFunction> bind)`](#overload-valuetaskresultt-tnexterror-binderrortaskasynct-terror-tnexterror-tfunctiontaskresultt-terror-source-valuefunctionterror-taskresultt-tnexterror-tfunction-bind-on-asyncresultextensions) | Binds a Task-backed failure through a generated Task-returning callable. |
+| [`ValueTask<Result<T, TNextError>> BindErrorTaskAsync<T, TError, TState, TNextError>(Task<Result<T, TError>> source, TState state, Func<TError, TState, Task<Result<T, TNextError>>> bind)`](#overload-valuetaskresultt-tnexterror-binderrortaskasynct-terror-tstate-tnexterrortaskresultt-terror-source-tstate-state-functerror-tstate-taskresultt-tnexterror-bind-on-asyncresultextensions) | Binds a Task-backed failure through a Task-returning continuation that takes caller-owned state. |
+| [`ValueTask<Result<T, TNextError>> BindErrorTaskAsync<T, TError, TState, TNextError>(ValueTask<Result<T, TError>> source, TState state, Func<TError, TState, Task<Result<T, TNextError>>> bind)`](#overload-valuetaskresultt-tnexterror-binderrortaskasynct-terror-tstate-tnexterrorvaluetaskresultt-terror-source-tstate-state-functerror-tstate-taskresultt-tnexterror-bind-on-asyncresultextensions) | Binds a completed or pending failure through a Task-returning continuation that takes caller-owned state. |
 | [`ValueTask<Result<T, TNextError>> BindErrorTaskAsync<T, TError, TNextError, TFunction>(in ValueTask<Result<T, TError>> source, ValueFunction<TError, Task<Result<T, TNextError>>, TFunction> bind)`](#overload-valuetaskresultt-tnexterror-binderrortaskasynct-terror-tnexterror-tfunctionin-valuetaskresultt-terror-source-valuefunctionterror-taskresultt-tnexterror-tfunction-bind-on-asyncresultextensions) | Binds a completed or pending failure through a generated Task-returning callable. |
 
 ##### Overload: `ValueTask<Result<T, TNextError>> BindErrorTaskAsync<T, TError, TNextError>(in Result<T, TError> result, Func<TError, Task<Result<T, TNextError>>> bind)` on `AsyncResultExtensions`
@@ -4879,6 +5321,25 @@ Binds a failure through a generated Task-returning callable.
 
 **Returns:** The unchanged success or asynchronous failure continuation result.
 
+##### Overload: `ValueTask<Result<T, TNextError>> BindErrorTaskAsync<T, TError, TState, TNextError>(in Result<T, TError> result, TState state, Func<TError, TState, Task<Result<T, TNextError>>> bind)` on `AsyncResultExtensions`
+
+Binds a failure through a Task-returning continuation that takes caller-owned state.
+
+**Type parameters**
+
+- `T`: Success value type.
+- `TError`: Error type.
+- `TState`: Caller state type.
+- `TNextError`: Continuation error type.
+
+**Parameters**
+
+- `result`: Result to compose.
+- `state`: State passed unchanged to the callback.
+- `bind`: Callback invoked with the value and `state`.
+
+**Returns:** An awaitable result containing the continuation's outcome or the propagated case.
+
 ##### Overload: `ValueTask<Result<T, TNextError>> BindErrorTaskAsync<T, TError, TNextError, TFunction>(Task<Result<T, TError>> source, ValueFunction<TError, Task<Result<T, TNextError>>, TFunction> bind)` on `AsyncResultExtensions`
 
 Binds a Task-backed failure through a generated Task-returning callable.
@@ -4896,6 +5357,44 @@ Binds a Task-backed failure through a generated Task-returning callable.
 - `bind`: Allocation-free callable token invoked only for failure.
 
 **Returns:** A ValueTask-backed pipeline containing the resulting value.
+
+##### Overload: `ValueTask<Result<T, TNextError>> BindErrorTaskAsync<T, TError, TState, TNextError>(Task<Result<T, TError>> source, TState state, Func<TError, TState, Task<Result<T, TNextError>>> bind)` on `AsyncResultExtensions`
+
+Binds a Task-backed failure through a Task-returning continuation that takes caller-owned state.
+
+**Type parameters**
+
+- `T`: Success value type.
+- `TError`: Error type.
+- `TState`: Caller state type.
+- `TNextError`: Continuation error type.
+
+**Parameters**
+
+- `source`: Task-backed result to compose.
+- `state`: State passed unchanged to the callback.
+- `bind`: Callback invoked with the value and `state`.
+
+**Returns:** A ValueTask-backed pipeline containing the resulting value.
+
+##### Overload: `ValueTask<Result<T, TNextError>> BindErrorTaskAsync<T, TError, TState, TNextError>(ValueTask<Result<T, TError>> source, TState state, Func<TError, TState, Task<Result<T, TNextError>>> bind)` on `AsyncResultExtensions`
+
+Binds a completed or pending failure through a Task-returning continuation that takes caller-owned state.
+
+**Type parameters**
+
+- `T`: Success value type.
+- `TError`: Error type.
+- `TState`: Caller state type.
+- `TNextError`: Continuation error type.
+
+**Parameters**
+
+- `source`: Completed or pending result to compose.
+- `state`: State passed unchanged to the callback.
+- `bind`: Callback invoked with the value and `state`.
+
+**Returns:** A single-consumption awaitable containing the resulting value.
 
 ##### Overload: `ValueTask<Result<T, TNextError>> BindErrorTaskAsync<T, TError, TNextError, TFunction>(in ValueTask<Result<T, TError>> source, ValueFunction<TError, Task<Result<T, TNextError>>, TFunction> bind)` on `AsyncResultExtensions`
 
@@ -4929,7 +5428,10 @@ Result<Account, LoadError> account = await result.BindTaskAsync(LoadAccountTaskA
 | [`ValueTask<Result<TResult, TError>> BindTaskAsync<T, TError, TResult>(Task<Result<T, TError>> source, Func<T, Task<Result<TResult, TError>>> bind)`](#overload-valuetaskresulttresult-terror-bindtaskasynct-terror-tresulttaskresultt-terror-source-funct-taskresulttresult-terror-bind-on-asyncresultextensions) | Binds a Task-backed result through a Task-returning continuation. |
 | [`ValueTask<Result<TResult, TError>> BindTaskAsync<T, TError, TResult>(in ValueTask<Result<T, TError>> source, Func<T, Task<Result<TResult, TError>>> bind)`](#overload-valuetaskresulttresult-terror-bindtaskasynct-terror-tresultin-valuetaskresultt-terror-source-funct-taskresulttresult-terror-bind-on-asyncresultextensions) | Binds a completed or pending result through a Task-returning continuation. |
 | [`ValueTask<Result<TResult, TError>> BindTaskAsync<T, TError, TResult, TFunction>(in Result<T, TError> result, ValueFunction<T, Task<Result<TResult, TError>>, TFunction> bind)`](#overload-valuetaskresulttresult-terror-bindtaskasynct-terror-tresult-tfunctionin-resultt-terror-result-valuefunctiont-taskresulttresult-terror-tfunction-bind-on-asyncresultextensions) | Binds a successful value through a generated Task-returning callable. |
+| [`ValueTask<Result<TResult, TError>> BindTaskAsync<T, TError, TState, TResult>(in Result<T, TError> result, TState state, Func<T, TState, Task<Result<TResult, TError>>> bind)`](#overload-valuetaskresulttresult-terror-bindtaskasynct-terror-tstate-tresultin-resultt-terror-result-tstate-state-funct-tstate-taskresulttresult-terror-bind-on-asyncresultextensions) | Binds a successful value through a Task-returning continuation that takes caller-owned state. |
 | [`ValueTask<Result<TResult, TError>> BindTaskAsync<T, TError, TResult, TFunction>(Task<Result<T, TError>> source, ValueFunction<T, Task<Result<TResult, TError>>, TFunction> bind)`](#overload-valuetaskresulttresult-terror-bindtaskasynct-terror-tresult-tfunctiontaskresultt-terror-source-valuefunctiont-taskresulttresult-terror-tfunction-bind-on-asyncresultextensions) | Binds a Task-backed result through a generated Task-returning callable. |
+| [`ValueTask<Result<TResult, TError>> BindTaskAsync<T, TError, TState, TResult>(Task<Result<T, TError>> source, TState state, Func<T, TState, Task<Result<TResult, TError>>> bind)`](#overload-valuetaskresulttresult-terror-bindtaskasynct-terror-tstate-tresulttaskresultt-terror-source-tstate-state-funct-tstate-taskresulttresult-terror-bind-on-asyncresultextensions) | Binds a Task-backed result through a Task-returning continuation that takes caller-owned state. |
+| [`ValueTask<Result<TResult, TError>> BindTaskAsync<T, TError, TState, TResult>(ValueTask<Result<T, TError>> source, TState state, Func<T, TState, Task<Result<TResult, TError>>> bind)`](#overload-valuetaskresulttresult-terror-bindtaskasynct-terror-tstate-tresultvaluetaskresultt-terror-source-tstate-state-funct-tstate-taskresulttresult-terror-bind-on-asyncresultextensions) | Binds a completed or pending result through a Task-returning continuation that takes caller-owned state. |
 | [`ValueTask<Result<TResult, TError>> BindTaskAsync<T, TError, TResult, TFunction>(in ValueTask<Result<T, TError>> source, ValueFunction<T, Task<Result<TResult, TError>>, TFunction> bind)`](#overload-valuetaskresulttresult-terror-bindtaskasynct-terror-tresult-tfunctionin-valuetaskresultt-terror-source-valuefunctiont-taskresulttresult-terror-tfunction-bind-on-asyncresultextensions) | Binds a completed or pending result through a generated Task-returning callable. |
 
 ##### Overload: `ValueTask<Result<TResult, TError>> BindTaskAsync<T, TError, TResult>(in Result<T, TError> result, Func<T, Task<Result<TResult, TError>>> bind)` on `AsyncResultExtensions`
@@ -5001,6 +5503,25 @@ Binds a successful value through a generated Task-returning callable.
 
 **Returns:** The asynchronous continuation result or original failure.
 
+##### Overload: `ValueTask<Result<TResult, TError>> BindTaskAsync<T, TError, TState, TResult>(in Result<T, TError> result, TState state, Func<T, TState, Task<Result<TResult, TError>>> bind)` on `AsyncResultExtensions`
+
+Binds a successful value through a Task-returning continuation that takes caller-owned state.
+
+**Type parameters**
+
+- `T`: Success value type.
+- `TError`: Error type.
+- `TState`: Caller state type.
+- `TResult`: Mapped success type.
+
+**Parameters**
+
+- `result`: Result to compose.
+- `state`: State passed unchanged to the callback.
+- `bind`: Callback invoked with the value and `state`.
+
+**Returns:** An awaitable result containing the continuation's outcome or the propagated case.
+
 ##### Overload: `ValueTask<Result<TResult, TError>> BindTaskAsync<T, TError, TResult, TFunction>(Task<Result<T, TError>> source, ValueFunction<T, Task<Result<TResult, TError>>, TFunction> bind)` on `AsyncResultExtensions`
 
 Binds a Task-backed result through a generated Task-returning callable.
@@ -5018,6 +5539,44 @@ Binds a Task-backed result through a generated Task-returning callable.
 - `bind`: Allocation-free callable token invoked only for success.
 
 **Returns:** A ValueTask-backed pipeline containing the continuation result.
+
+##### Overload: `ValueTask<Result<TResult, TError>> BindTaskAsync<T, TError, TState, TResult>(Task<Result<T, TError>> source, TState state, Func<T, TState, Task<Result<TResult, TError>>> bind)` on `AsyncResultExtensions`
+
+Binds a Task-backed result through a Task-returning continuation that takes caller-owned state.
+
+**Type parameters**
+
+- `T`: Success value type.
+- `TError`: Error type.
+- `TState`: Caller state type.
+- `TResult`: Mapped success type.
+
+**Parameters**
+
+- `source`: Task-backed result to compose.
+- `state`: State passed unchanged to the callback.
+- `bind`: Callback invoked with the value and `state`.
+
+**Returns:** A ValueTask-backed pipeline containing the resulting value.
+
+##### Overload: `ValueTask<Result<TResult, TError>> BindTaskAsync<T, TError, TState, TResult>(ValueTask<Result<T, TError>> source, TState state, Func<T, TState, Task<Result<TResult, TError>>> bind)` on `AsyncResultExtensions`
+
+Binds a completed or pending result through a Task-returning continuation that takes caller-owned state.
+
+**Type parameters**
+
+- `T`: Success value type.
+- `TError`: Error type.
+- `TState`: Caller state type.
+- `TResult`: Mapped success type.
+
+**Parameters**
+
+- `source`: Completed or pending result to compose.
+- `state`: State passed unchanged to the callback.
+- `bind`: Callback invoked with the value and `state`.
+
+**Returns:** A single-consumption awaitable containing the resulting value.
 
 ##### Overload: `ValueTask<Result<TResult, TError>> BindTaskAsync<T, TError, TResult, TFunction>(in ValueTask<Result<T, TError>> source, ValueFunction<T, Task<Result<TResult, TError>>, TFunction> bind)` on `AsyncResultExtensions`
 
@@ -5049,6 +5608,8 @@ Result<int, LoadError> id = await pendingTask.Map(static user => user.Id);
 | --- | --- |
 | [`ValueTask<Result<TResult, TError>> Map<T, TError, TResult>(Task<Result<T, TError>> source, Func<T, TResult> map)`](#overload-valuetaskresulttresult-terror-mapt-terror-tresulttaskresultt-terror-source-funct-tresult-map-on-asyncresultextensions) | Maps a Task-backed result through a synchronous callback. |
 | [`ValueTask<Result<TResult, TError>> Map<T, TError, TResult>(in ValueTask<Result<T, TError>> source, Func<T, TResult> map)`](#overload-valuetaskresulttresult-terror-mapt-terror-tresultin-valuetaskresultt-terror-source-funct-tresult-map-on-asyncresultextensions) | Maps a completed or pending result through a synchronous callback. |
+| [`ValueTask<Result<TResult, TError>> Map<T, TError, TState, TResult>(Task<Result<T, TError>> source, TState state, Func<T, TState, TResult> map)`](#overload-valuetaskresulttresult-terror-mapt-terror-tstate-tresulttaskresultt-terror-source-tstate-state-funct-tstate-tresult-map-on-asyncresultextensions) | Maps a Task-backed result through a synchronous callback that takes caller-owned state. |
+| [`ValueTask<Result<TResult, TError>> Map<T, TError, TState, TResult>(ValueTask<Result<T, TError>> source, TState state, Func<T, TState, TResult> map)`](#overload-valuetaskresulttresult-terror-mapt-terror-tstate-tresultvaluetaskresultt-terror-source-tstate-state-funct-tstate-tresult-map-on-asyncresultextensions) | Maps a completed or pending result through a synchronous callback that takes caller-owned state. |
 
 ##### Overload: `ValueTask<Result<TResult, TError>> Map<T, TError, TResult>(Task<Result<T, TError>> source, Func<T, TResult> map)` on `AsyncResultExtensions`
 
@@ -5084,6 +5645,44 @@ Maps a completed or pending result through a synchronous callback.
 
 **Returns:** A single-consumption awaitable containing the mapped result.
 
+##### Overload: `ValueTask<Result<TResult, TError>> Map<T, TError, TState, TResult>(Task<Result<T, TError>> source, TState state, Func<T, TState, TResult> map)` on `AsyncResultExtensions`
+
+Maps a Task-backed result through a synchronous callback that takes caller-owned state.
+
+**Type parameters**
+
+- `T`: Success value type.
+- `TError`: Error type.
+- `TState`: Caller state type.
+- `TResult`: Mapped success type.
+
+**Parameters**
+
+- `source`: Task-backed result to compose.
+- `state`: State passed unchanged to the callback.
+- `map`: Callback invoked with the value and `state`.
+
+**Returns:** A ValueTask-backed pipeline containing the resulting value.
+
+##### Overload: `ValueTask<Result<TResult, TError>> Map<T, TError, TState, TResult>(ValueTask<Result<T, TError>> source, TState state, Func<T, TState, TResult> map)` on `AsyncResultExtensions`
+
+Maps a completed or pending result through a synchronous callback that takes caller-owned state.
+
+**Type parameters**
+
+- `T`: Success value type.
+- `TError`: Error type.
+- `TState`: Caller state type.
+- `TResult`: Mapped success type.
+
+**Parameters**
+
+- `source`: Completed or pending result to compose.
+- `state`: State passed unchanged to the callback.
+- `map`: Callback invoked with the value and `state`.
+
+**Returns:** A single-consumption awaitable containing the resulting value.
+
 #### Member: `AsyncResultExtensions.MapAsync`
 
 **Example**
@@ -5098,7 +5697,10 @@ Result<UserDto, LoadError> mapped = await result.MapAsync(LoadDtoAsync);
 | [`ValueTask<Result<TResult, TError>> MapAsync<T, TError, TResult>(Task<Result<T, TError>> source, Func<T, ValueTask<TResult>> map)`](#overload-valuetaskresulttresult-terror-mapasynct-terror-tresulttaskresultt-terror-source-funct-valuetasktresult-map-on-asyncresultextensions) | Maps a Task-backed result through an asynchronous callback. |
 | [`ValueTask<Result<TResult, TError>> MapAsync<T, TError, TResult>(in ValueTask<Result<T, TError>> source, Func<T, ValueTask<TResult>> map)`](#overload-valuetaskresulttresult-terror-mapasynct-terror-tresultin-valuetaskresultt-terror-source-funct-valuetasktresult-map-on-asyncresultextensions) | Maps a completed or pending result through an asynchronous callback. |
 | [`ValueTask<Result<TResult, TError>> MapAsync<T, TError, TResult, TFunction>(in Result<T, TError> result, ValueFunction<T, ValueTask<TResult>, TFunction> map)`](#overload-valuetaskresulttresult-terror-mapasynct-terror-tresult-tfunctionin-resultt-terror-result-valuefunctiont-valuetasktresult-tfunction-map-on-asyncresultextensions) | Maps a successful value through a generated ValueTask-returning callable. |
+| [`ValueTask<Result<TResult, TError>> MapAsync<T, TError, TState, TResult>(in Result<T, TError> result, TState state, Func<T, TState, ValueTask<TResult>> map)`](#overload-valuetaskresulttresult-terror-mapasynct-terror-tstate-tresultin-resultt-terror-result-tstate-state-funct-tstate-valuetasktresult-map-on-asyncresultextensions) | Maps a successful value through an asynchronous callback that takes caller-owned state. |
 | [`ValueTask<Result<TResult, TError>> MapAsync<T, TError, TResult, TFunction>(Task<Result<T, TError>> source, ValueFunction<T, ValueTask<TResult>, TFunction> map)`](#overload-valuetaskresulttresult-terror-mapasynct-terror-tresult-tfunctiontaskresultt-terror-source-valuefunctiont-valuetasktresult-tfunction-map-on-asyncresultextensions) | Maps a Task-backed result through a generated ValueTask-returning callable. |
+| [`ValueTask<Result<TResult, TError>> MapAsync<T, TError, TState, TResult>(Task<Result<T, TError>> source, TState state, Func<T, TState, ValueTask<TResult>> map)`](#overload-valuetaskresulttresult-terror-mapasynct-terror-tstate-tresulttaskresultt-terror-source-tstate-state-funct-tstate-valuetasktresult-map-on-asyncresultextensions) | Maps a Task-backed result through an asynchronous callback that takes caller-owned state. |
+| [`ValueTask<Result<TResult, TError>> MapAsync<T, TError, TState, TResult>(ValueTask<Result<T, TError>> source, TState state, Func<T, TState, ValueTask<TResult>> map)`](#overload-valuetaskresulttresult-terror-mapasynct-terror-tstate-tresultvaluetaskresultt-terror-source-tstate-state-funct-tstate-valuetasktresult-map-on-asyncresultextensions) | Maps a completed or pending result through an asynchronous callback that takes caller-owned state. |
 | [`ValueTask<Result<TResult, TError>> MapAsync<T, TError, TResult, TFunction>(in ValueTask<Result<T, TError>> source, ValueFunction<T, ValueTask<TResult>, TFunction> map)`](#overload-valuetaskresulttresult-terror-mapasynct-terror-tresult-tfunctionin-valuetaskresultt-terror-source-valuefunctiont-valuetasktresult-tfunction-map-on-asyncresultextensions) | Maps a completed or pending result through a generated ValueTask-returning callable. |
 
 ##### Overload: `ValueTask<Result<TResult, TError>> MapAsync<T, TError, TResult>(in Result<T, TError> result, Func<T, ValueTask<TResult>> map)` on `AsyncResultExtensions`
@@ -5170,6 +5772,25 @@ Maps a successful value through a generated ValueTask-returning callable.
 
 **Returns:** An awaitable result containing the mapped value or original failure.
 
+##### Overload: `ValueTask<Result<TResult, TError>> MapAsync<T, TError, TState, TResult>(in Result<T, TError> result, TState state, Func<T, TState, ValueTask<TResult>> map)` on `AsyncResultExtensions`
+
+Maps a successful value through an asynchronous callback that takes caller-owned state.
+
+**Type parameters**
+
+- `T`: Success value type.
+- `TError`: Error type.
+- `TState`: Caller state type.
+- `TResult`: Mapped success type.
+
+**Parameters**
+
+- `result`: Result to compose.
+- `state`: State passed unchanged to the callback.
+- `map`: Callback invoked with the value and `state`.
+
+**Returns:** An awaitable result containing the continuation's outcome or the propagated case.
+
 ##### Overload: `ValueTask<Result<TResult, TError>> MapAsync<T, TError, TResult, TFunction>(Task<Result<T, TError>> source, ValueFunction<T, ValueTask<TResult>, TFunction> map)` on `AsyncResultExtensions`
 
 Maps a Task-backed result through a generated ValueTask-returning callable.
@@ -5187,6 +5808,44 @@ Maps a Task-backed result through a generated ValueTask-returning callable.
 - `map`: Allocation-free callable token invoked only for success.
 
 **Returns:** A ValueTask-backed pipeline containing the mapped result.
+
+##### Overload: `ValueTask<Result<TResult, TError>> MapAsync<T, TError, TState, TResult>(Task<Result<T, TError>> source, TState state, Func<T, TState, ValueTask<TResult>> map)` on `AsyncResultExtensions`
+
+Maps a Task-backed result through an asynchronous callback that takes caller-owned state.
+
+**Type parameters**
+
+- `T`: Success value type.
+- `TError`: Error type.
+- `TState`: Caller state type.
+- `TResult`: Mapped success type.
+
+**Parameters**
+
+- `source`: Task-backed result to compose.
+- `state`: State passed unchanged to the callback.
+- `map`: Callback invoked with the value and `state`.
+
+**Returns:** A ValueTask-backed pipeline containing the resulting value.
+
+##### Overload: `ValueTask<Result<TResult, TError>> MapAsync<T, TError, TState, TResult>(ValueTask<Result<T, TError>> source, TState state, Func<T, TState, ValueTask<TResult>> map)` on `AsyncResultExtensions`
+
+Maps a completed or pending result through an asynchronous callback that takes caller-owned state.
+
+**Type parameters**
+
+- `T`: Success value type.
+- `TError`: Error type.
+- `TState`: Caller state type.
+- `TResult`: Mapped success type.
+
+**Parameters**
+
+- `source`: Completed or pending result to compose.
+- `state`: State passed unchanged to the callback.
+- `map`: Callback invoked with the value and `state`.
+
+**Returns:** A single-consumption awaitable containing the resulting value.
 
 ##### Overload: `ValueTask<Result<TResult, TError>> MapAsync<T, TError, TResult, TFunction>(in ValueTask<Result<T, TError>> source, ValueFunction<T, ValueTask<TResult>, TFunction> map)` on `AsyncResultExtensions`
 
@@ -5220,7 +5879,10 @@ Result<UserDto, LoadError> mapped = await result.MapTaskAsync(LoadDtoTaskAsync);
 | [`ValueTask<Result<TResult, TError>> MapTaskAsync<T, TError, TResult>(Task<Result<T, TError>> source, Func<T, Task<TResult>> map)`](#overload-valuetaskresulttresult-terror-maptaskasynct-terror-tresulttaskresultt-terror-source-funct-tasktresult-map-on-asyncresultextensions) | Maps a Task-backed result through a Task-returning callback. |
 | [`ValueTask<Result<TResult, TError>> MapTaskAsync<T, TError, TResult>(in ValueTask<Result<T, TError>> source, Func<T, Task<TResult>> map)`](#overload-valuetaskresulttresult-terror-maptaskasynct-terror-tresultin-valuetaskresultt-terror-source-funct-tasktresult-map-on-asyncresultextensions) | Maps a completed or pending result through a Task-returning callback. |
 | [`ValueTask<Result<TResult, TError>> MapTaskAsync<T, TError, TResult, TFunction>(in Result<T, TError> result, ValueFunction<T, Task<TResult>, TFunction> map)`](#overload-valuetaskresulttresult-terror-maptaskasynct-terror-tresult-tfunctionin-resultt-terror-result-valuefunctiont-tasktresult-tfunction-map-on-asyncresultextensions) | Maps a successful value through a generated Task-returning callable. |
+| [`ValueTask<Result<TResult, TError>> MapTaskAsync<T, TError, TState, TResult>(in Result<T, TError> result, TState state, Func<T, TState, Task<TResult>> map)`](#overload-valuetaskresulttresult-terror-maptaskasynct-terror-tstate-tresultin-resultt-terror-result-tstate-state-funct-tstate-tasktresult-map-on-asyncresultextensions) | Maps a successful value through a Task-returning callback that takes caller-owned state. |
 | [`ValueTask<Result<TResult, TError>> MapTaskAsync<T, TError, TResult, TFunction>(Task<Result<T, TError>> source, ValueFunction<T, Task<TResult>, TFunction> map)`](#overload-valuetaskresulttresult-terror-maptaskasynct-terror-tresult-tfunctiontaskresultt-terror-source-valuefunctiont-tasktresult-tfunction-map-on-asyncresultextensions) | Maps a Task-backed result through a generated Task-returning callable. |
+| [`ValueTask<Result<TResult, TError>> MapTaskAsync<T, TError, TState, TResult>(Task<Result<T, TError>> source, TState state, Func<T, TState, Task<TResult>> map)`](#overload-valuetaskresulttresult-terror-maptaskasynct-terror-tstate-tresulttaskresultt-terror-source-tstate-state-funct-tstate-tasktresult-map-on-asyncresultextensions) | Maps a Task-backed result through a Task-returning callback that takes caller-owned state. |
+| [`ValueTask<Result<TResult, TError>> MapTaskAsync<T, TError, TState, TResult>(ValueTask<Result<T, TError>> source, TState state, Func<T, TState, Task<TResult>> map)`](#overload-valuetaskresulttresult-terror-maptaskasynct-terror-tstate-tresultvaluetaskresultt-terror-source-tstate-state-funct-tstate-tasktresult-map-on-asyncresultextensions) | Maps a completed or pending result through a Task-returning callback that takes caller-owned state. |
 | [`ValueTask<Result<TResult, TError>> MapTaskAsync<T, TError, TResult, TFunction>(in ValueTask<Result<T, TError>> source, ValueFunction<T, Task<TResult>, TFunction> map)`](#overload-valuetaskresulttresult-terror-maptaskasynct-terror-tresult-tfunctionin-valuetaskresultt-terror-source-valuefunctiont-tasktresult-tfunction-map-on-asyncresultextensions) | Maps a completed or pending result through a generated Task-returning callable. |
 
 ##### Overload: `ValueTask<Result<TResult, TError>> MapTaskAsync<T, TError, TResult>(in Result<T, TError> result, Func<T, Task<TResult>> map)` on `AsyncResultExtensions`
@@ -5292,6 +5954,25 @@ Maps a successful value through a generated Task-returning callable.
 
 **Returns:** An awaitable result containing the mapped value or original failure.
 
+##### Overload: `ValueTask<Result<TResult, TError>> MapTaskAsync<T, TError, TState, TResult>(in Result<T, TError> result, TState state, Func<T, TState, Task<TResult>> map)` on `AsyncResultExtensions`
+
+Maps a successful value through a Task-returning callback that takes caller-owned state.
+
+**Type parameters**
+
+- `T`: Success value type.
+- `TError`: Error type.
+- `TState`: Caller state type.
+- `TResult`: Mapped success type.
+
+**Parameters**
+
+- `result`: Result to compose.
+- `state`: State passed unchanged to the callback.
+- `map`: Callback invoked with the value and `state`.
+
+**Returns:** An awaitable result containing the continuation's outcome or the propagated case.
+
 ##### Overload: `ValueTask<Result<TResult, TError>> MapTaskAsync<T, TError, TResult, TFunction>(Task<Result<T, TError>> source, ValueFunction<T, Task<TResult>, TFunction> map)` on `AsyncResultExtensions`
 
 Maps a Task-backed result through a generated Task-returning callable.
@@ -5309,6 +5990,44 @@ Maps a Task-backed result through a generated Task-returning callable.
 - `map`: Allocation-free callable token invoked only for success.
 
 **Returns:** A ValueTask-backed pipeline containing the mapped result.
+
+##### Overload: `ValueTask<Result<TResult, TError>> MapTaskAsync<T, TError, TState, TResult>(Task<Result<T, TError>> source, TState state, Func<T, TState, Task<TResult>> map)` on `AsyncResultExtensions`
+
+Maps a Task-backed result through a Task-returning callback that takes caller-owned state.
+
+**Type parameters**
+
+- `T`: Success value type.
+- `TError`: Error type.
+- `TState`: Caller state type.
+- `TResult`: Mapped success type.
+
+**Parameters**
+
+- `source`: Task-backed result to compose.
+- `state`: State passed unchanged to the callback.
+- `map`: Callback invoked with the value and `state`.
+
+**Returns:** A ValueTask-backed pipeline containing the resulting value.
+
+##### Overload: `ValueTask<Result<TResult, TError>> MapTaskAsync<T, TError, TState, TResult>(ValueTask<Result<T, TError>> source, TState state, Func<T, TState, Task<TResult>> map)` on `AsyncResultExtensions`
+
+Maps a completed or pending result through a Task-returning callback that takes caller-owned state.
+
+**Type parameters**
+
+- `T`: Success value type.
+- `TError`: Error type.
+- `TState`: Caller state type.
+- `TResult`: Mapped success type.
+
+**Parameters**
+
+- `source`: Completed or pending result to compose.
+- `state`: State passed unchanged to the callback.
+- `map`: Callback invoked with the value and `state`.
+
+**Returns:** A single-consumption awaitable containing the resulting value.
 
 ##### Overload: `ValueTask<Result<TResult, TError>> MapTaskAsync<T, TError, TResult, TFunction>(in ValueTask<Result<T, TError>> source, ValueFunction<T, Task<TResult>, TFunction> map)` on `AsyncResultExtensions`
 
@@ -5868,7 +6587,7 @@ Writes only messages marked public by the error.
 
 ### Type: `Effect`
 
-Executes explicitly fallible effects and converts selected exceptions into result failures.
+The caller-state overloads: the callback receives the caller's state, so it can stay `static` instead of capturing a closure ( `docs/adr/0004-delegate-taking-operations-offer-caller-state-overloads.md`).
 
 **Example**
 
@@ -5894,6 +6613,8 @@ Result<Config, ReadError> config = Effect.Try(ReadConfig, ReadError.FromExceptio
 | --- | --- |
 | [`Result<T, TError> Try<T, TError>(Func<T> operation, Func<Exception, TError> mapException)`](#overload-resultt-terror-tryt-terrorfunct-operation-funcexception-terror-mapexception-on-effect) | Executes a synchronous effect and converts recoverable exceptions to failures. |
 | [`Result<T, TError> Try<T, TError, TException>(Func<T> operation, Func<TException, TError> mapException)`](#overload-resultt-terror-tryt-terror-texceptionfunct-operation-functexception-terror-mapexception-on-effect) | Executes a synchronous effect and converts only the selected exception type. |
+| [`Result<T, TError> Try<TState, T, TError>(TState state, Func<TState, T> operation, Func<Exception, TError> mapException)`](#overload-resultt-terror-trytstate-t-terrortstate-state-functstate-t-operation-funcexception-terror-mapexception-on-effect) | Executes a synchronous effect and converts recoverable exceptions to failures, passing caller-owned state to the callback. |
+| [`Result<T, TError> Try<TState, T, TError, TException>(TState state, Func<TState, T> operation, Func<TException, TError> mapException)`](#overload-resultt-terror-trytstate-t-terror-texceptiontstate-state-functstate-t-operation-functexception-terror-mapexception-on-effect) | Executes a synchronous effect and converts only the selected exception type, passing caller-owned state to the callback. |
 
 ##### Overload: `Result<T, TError> Try<T, TError>(Func<T> operation, Func<Exception, TError> mapException)` on `Effect`
 
@@ -5930,6 +6651,45 @@ Executes a synchronous effect and converts only the selected exception type.
 
 **Returns:** The effect value or mapped failure.
 
+##### Overload: `Result<T, TError> Try<TState, T, TError>(TState state, Func<TState, T> operation, Func<Exception, TError> mapException)` on `Effect`
+
+Executes a synchronous effect and converts recoverable exceptions to failures, passing caller-owned state to the callback.
+
+Cancellation and fatal runtime exceptions propagate. Use the typed overload when cancellation or another normally excluded exception must be represented explicitly.
+
+**Type parameters**
+
+- `TState`: Caller state type.
+- `T`: Effect value type.
+- `TError`: Failure type.
+
+**Parameters**
+
+- `state`: State passed unchanged to the callback.
+- `operation`: Effect to execute exactly once.
+- `mapException`: Maps a caught exception to a failure.
+
+**Returns:** The effect value or mapped failure.
+
+##### Overload: `Result<T, TError> Try<TState, T, TError, TException>(TState state, Func<TState, T> operation, Func<TException, TError> mapException)` on `Effect`
+
+Executes a synchronous effect and converts only the selected exception type, passing caller-owned state to the callback.
+
+**Type parameters**
+
+- `TState`: Caller state type.
+- `T`: Effect value type.
+- `TError`: Failure type.
+- `TException`: Exception type to convert.
+
+**Parameters**
+
+- `state`: State passed unchanged to the callback.
+- `operation`: Effect to execute exactly once.
+- `mapException`: Maps a caught exception to a failure.
+
+**Returns:** The effect value or mapped failure.
+
 #### Member: `Effect.TryAsync`
 
 **Example**
@@ -5942,6 +6702,8 @@ Result<User, LoadError> user = await Effect.TryAsync(LoadUserAsync, LoadError.Fr
 | --- | --- |
 | [`ValueTask<Result<T, TError>> TryAsync<T, TError>(Func<ValueTask<T>> operation, Func<Exception, TError> mapException)`](#overload-valuetaskresultt-terror-tryasynct-terrorfuncvaluetaskt-operation-funcexception-terror-mapexception-on-effect) | Executes a ValueTask-producing effect and converts recoverable exceptions to failures. |
 | [`ValueTask<Result<T, TError>> TryAsync<T, TError, TException>(Func<ValueTask<T>> operation, Func<TException, TError> mapException)`](#overload-valuetaskresultt-terror-tryasynct-terror-texceptionfuncvaluetaskt-operation-functexception-terror-mapexception-on-effect) | Executes a ValueTask-producing effect and converts only the selected exception type. |
+| [`ValueTask<Result<T, TError>> TryAsync<TState, T, TError>(TState state, Func<TState, ValueTask<T>> operation, Func<Exception, TError> mapException)`](#overload-valuetaskresultt-terror-tryasynctstate-t-terrortstate-state-functstate-valuetaskt-operation-funcexception-terror-mapexception-on-effect) | Executes a ValueTask-producing effect and converts recoverable exceptions to failures, passing caller-owned state to the callback. |
+| [`ValueTask<Result<T, TError>> TryAsync<TState, T, TError, TException>(TState state, Func<TState, ValueTask<T>> operation, Func<TException, TError> mapException)`](#overload-valuetaskresultt-terror-tryasynctstate-t-terror-texceptiontstate-state-functstate-valuetaskt-operation-functexception-terror-mapexception-on-effect) | Executes a ValueTask-producing effect and converts only the selected exception type, passing caller-owned state to the callback. |
 
 ##### Overload: `ValueTask<Result<T, TError>> TryAsync<T, TError>(Func<ValueTask<T>> operation, Func<Exception, TError> mapException)` on `Effect`
 
@@ -5971,6 +6733,43 @@ Executes a ValueTask-producing effect and converts only the selected exception t
 
 **Parameters**
 
+- `operation`: Effect to execute exactly once.
+- `mapException`: Maps a caught exception to a failure.
+
+**Returns:** An awaitable containing the effect value or mapped failure.
+
+##### Overload: `ValueTask<Result<T, TError>> TryAsync<TState, T, TError>(TState state, Func<TState, ValueTask<T>> operation, Func<Exception, TError> mapException)` on `Effect`
+
+Executes a ValueTask-producing effect and converts recoverable exceptions to failures, passing caller-owned state to the callback.
+
+**Type parameters**
+
+- `TState`: Caller state type.
+- `T`: Effect value type.
+- `TError`: Failure type.
+
+**Parameters**
+
+- `state`: State passed unchanged to the callback.
+- `operation`: Effect to execute exactly once.
+- `mapException`: Maps a caught exception to a failure.
+
+**Returns:** An awaitable containing the effect value or mapped failure.
+
+##### Overload: `ValueTask<Result<T, TError>> TryAsync<TState, T, TError, TException>(TState state, Func<TState, ValueTask<T>> operation, Func<TException, TError> mapException)` on `Effect`
+
+Executes a ValueTask-producing effect and converts only the selected exception type, passing caller-owned state to the callback.
+
+**Type parameters**
+
+- `TState`: Caller state type.
+- `T`: Effect value type.
+- `TError`: Failure type.
+- `TException`: Exception type to convert.
+
+**Parameters**
+
+- `state`: State passed unchanged to the callback.
 - `operation`: Effect to execute exactly once.
 - `mapException`: Maps a caught exception to a failure.
 
@@ -6063,7 +6862,7 @@ Executes a Task effect with caller-owned state and converts one exception type.
 
 ### Type: `ResultEffectExtensions`
 
-Provides explicit exception-catching composition for result pipelines.
+The caller-state overloads: the callback receives the caller's state, so it can stay `static` instead of capturing a closure ( `docs/adr/0004-delegate-taking-operations-offer-caller-state-overloads.md`).
 
 **Example**
 
@@ -6090,6 +6889,7 @@ Result<User, LoadError> loaded = id.TryBind(LoadUser, LoadError.FromException);
 | Overload | Description |
 | --- | --- |
 | [`Result<TResult, TError> TryBind<T, TError, TResult>(in Result<T, TError> result, Func<T, Result<TResult, TError>> bind, Func<Exception, TError> mapException)`](#overload-resulttresult-terror-trybindt-terror-tresultin-resultt-terror-result-funct-resulttresult-terror-bind-funcexception-terror-mapexception-on-resulteffectextensions) | Binds success while converting recoverable callback exceptions to failures. |
+| [`Result<TResult, TError> TryBind<T, TError, TState, TResult>(in Result<T, TError> result, TState state, Func<T, TState, Result<TResult, TError>> bind, Func<Exception, TError> mapException)`](#overload-resulttresult-terror-trybindt-terror-tstate-tresultin-resultt-terror-result-tstate-state-funct-tstate-resulttresult-terror-bind-funcexception-terror-mapexception-on-resulteffectextensions) | Binds success while converting recoverable callback exceptions to failures, passing caller-owned state to the callback. |
 
 ##### Overload: `Result<TResult, TError> TryBind<T, TError, TResult>(in Result<T, TError> result, Func<T, Result<TResult, TError>> bind, Func<Exception, TError> mapException)` on `ResultEffectExtensions`
 
@@ -6109,6 +6909,26 @@ Binds success while converting recoverable callback exceptions to failures.
 
 **Returns:** The continuation result, original failure, or mapped exception failure.
 
+##### Overload: `Result<TResult, TError> TryBind<T, TError, TState, TResult>(in Result<T, TError> result, TState state, Func<T, TState, Result<TResult, TError>> bind, Func<Exception, TError> mapException)` on `ResultEffectExtensions`
+
+Binds success while converting recoverable callback exceptions to failures, passing caller-owned state to the callback.
+
+**Type parameters**
+
+- `T`: Success value type.
+- `TError`: Error type.
+- `TState`: Caller state type.
+- `TResult`: Continuation success type.
+
+**Parameters**
+
+- `result`: Result to compose.
+- `state`: State passed unchanged to the callback.
+- `bind`: Potentially throwing continuation invoked only for success.
+- `mapException`: Maps a caught exception to the result error type.
+
+**Returns:** The continuation result, original failure, or mapped exception failure.
+
 #### Member: `ResultEffectExtensions.TryMap`
 
 **Example**
@@ -6120,6 +6940,7 @@ Result<Config, ReadError> parsed = text.TryMap(ParseConfig, ReadError.FromExcept
 | Overload | Description |
 | --- | --- |
 | [`Result<TResult, TError> TryMap<T, TError, TResult>(in Result<T, TError> result, Func<T, TResult> map, Func<Exception, TError> mapException)`](#overload-resulttresult-terror-trymapt-terror-tresultin-resultt-terror-result-funct-tresult-map-funcexception-terror-mapexception-on-resulteffectextensions) | Maps success while converting recoverable callback exceptions to failures. |
+| [`Result<TResult, TError> TryMap<T, TError, TState, TResult>(in Result<T, TError> result, TState state, Func<T, TState, TResult> map, Func<Exception, TError> mapException)`](#overload-resulttresult-terror-trymapt-terror-tstate-tresultin-resultt-terror-result-tstate-state-funct-tstate-tresult-map-funcexception-terror-mapexception-on-resulteffectextensions) | Maps success while converting recoverable callback exceptions to failures, passing caller-owned state to the callback. |
 
 ##### Overload: `Result<TResult, TError> TryMap<T, TError, TResult>(in Result<T, TError> result, Func<T, TResult> map, Func<Exception, TError> mapException)` on `ResultEffectExtensions`
 
@@ -6139,6 +6960,26 @@ Maps success while converting recoverable callback exceptions to failures.
 
 **Returns:** The mapped success, original failure, or mapped exception failure.
 
+##### Overload: `Result<TResult, TError> TryMap<T, TError, TState, TResult>(in Result<T, TError> result, TState state, Func<T, TState, TResult> map, Func<Exception, TError> mapException)` on `ResultEffectExtensions`
+
+Maps success while converting recoverable callback exceptions to failures, passing caller-owned state to the callback.
+
+**Type parameters**
+
+- `T`: Success value type.
+- `TError`: Error type.
+- `TState`: Caller state type.
+- `TResult`: Mapped success type.
+
+**Parameters**
+
+- `result`: Result to compose.
+- `state`: State passed unchanged to the callback.
+- `map`: Potentially throwing callback invoked only for success.
+- `mapException`: Maps a caught exception to the result error type.
+
+**Returns:** The mapped success, original failure, or mapped exception failure.
+
 #### Member: `ResultEffectExtensions.TryMapAsync`
 
 **Example**
@@ -6150,6 +6991,7 @@ Result<UserDto, LoadError> mapped = await result.TryMapAsync(LoadDtoAsync, LoadE
 | Overload | Description |
 | --- | --- |
 | [`ValueTask<Result<TResult, TError>> TryMapAsync<T, TError, TResult>(in Result<T, TError> result, Func<T, ValueTask<TResult>> map, Func<Exception, TError> mapException)`](#overload-valuetaskresulttresult-terror-trymapasynct-terror-tresultin-resultt-terror-result-funct-valuetasktresult-map-funcexception-terror-mapexception-on-resulteffectextensions) | Maps success asynchronously while converting recoverable exceptions to failures. |
+| [`ValueTask<Result<TResult, TError>> TryMapAsync<T, TError, TState, TResult>(in Result<T, TError> result, TState state, Func<T, TState, ValueTask<TResult>> map, Func<Exception, TError> mapException)`](#overload-valuetaskresulttresult-terror-trymapasynct-terror-tstate-tresultin-resultt-terror-result-tstate-state-funct-tstate-valuetasktresult-map-funcexception-terror-mapexception-on-resulteffectextensions) | Maps success asynchronously while converting recoverable exceptions to failures, passing caller-owned state to the callback. |
 
 ##### Overload: `ValueTask<Result<TResult, TError>> TryMapAsync<T, TError, TResult>(in Result<T, TError> result, Func<T, ValueTask<TResult>> map, Func<Exception, TError> mapException)` on `ResultEffectExtensions`
 
@@ -6169,6 +7011,26 @@ Maps success asynchronously while converting recoverable exceptions to failures.
 
 **Returns:** An awaitable containing the mapped success, original failure, or exception failure.
 
+##### Overload: `ValueTask<Result<TResult, TError>> TryMapAsync<T, TError, TState, TResult>(in Result<T, TError> result, TState state, Func<T, TState, ValueTask<TResult>> map, Func<Exception, TError> mapException)` on `ResultEffectExtensions`
+
+Maps success asynchronously while converting recoverable exceptions to failures, passing caller-owned state to the callback.
+
+**Type parameters**
+
+- `T`: Success value type.
+- `TError`: Error type.
+- `TState`: Caller state type.
+- `TResult`: Mapped success type.
+
+**Parameters**
+
+- `result`: Result to compose.
+- `state`: State passed unchanged to the callback.
+- `map`: Potentially throwing asynchronous callback invoked only for success.
+- `mapException`: Maps a caught exception to the result error type.
+
+**Returns:** An awaitable containing the mapped success, original failure, or exception failure.
+
 #### Member: `ResultEffectExtensions.TryTap`
 
 **Example**
@@ -6180,6 +7042,7 @@ Result<User, LoadError> observed = result.TryTap(Audit, LoadError.FromException)
 | Overload | Description |
 | --- | --- |
 | [`Result<T, TError> TryTap<T, TError>(in Result<T, TError> result, Action<T> action, Func<Exception, TError> mapException)`](#overload-resultt-terror-trytapt-terrorin-resultt-terror-result-actiont-action-funcexception-terror-mapexception-on-resulteffectextensions) | Runs a success side effect while converting recoverable callback exceptions to failures. |
+| [`Result<T, TError> TryTap<T, TError, TState>(in Result<T, TError> result, TState state, Action<T, TState> action, Func<Exception, TError> mapException)`](#overload-resultt-terror-trytapt-terror-tstatein-resultt-terror-result-tstate-state-actiont-tstate-action-funcexception-terror-mapexception-on-resulteffectextensions) | Runs a success side effect while converting recoverable callback exceptions to failures, passing caller-owned state to the callback. |
 
 ##### Overload: `Result<T, TError> TryTap<T, TError>(in Result<T, TError> result, Action<T> action, Func<Exception, TError> mapException)` on `ResultEffectExtensions`
 
@@ -6198,6 +7061,25 @@ Runs a success side effect while converting recoverable callback exceptions to f
 
 **Returns:** The original result or a mapped exception failure.
 
+##### Overload: `Result<T, TError> TryTap<T, TError, TState>(in Result<T, TError> result, TState state, Action<T, TState> action, Func<Exception, TError> mapException)` on `ResultEffectExtensions`
+
+Runs a success side effect while converting recoverable callback exceptions to failures, passing caller-owned state to the callback.
+
+**Type parameters**
+
+- `T`: Success value type.
+- `TError`: Error type.
+- `TState`: Caller state type.
+
+**Parameters**
+
+- `result`: Result to compose.
+- `state`: State passed unchanged to the callback.
+- `action`: Potentially throwing action invoked only for success.
+- `mapException`: Maps a caught exception to the result error type.
+
+**Returns:** The original result or a mapped exception failure.
+
 #### Member: `ResultEffectExtensions.TryTapAsync`
 
 **Example**
@@ -6209,6 +7091,7 @@ Result<User, LoadError> observed = await result.TryTapAsync(AuditAsync, LoadErro
 | Overload | Description |
 | --- | --- |
 | [`ValueTask<Result<T, TError>> TryTapAsync<T, TError>(in Result<T, TError> result, Func<T, ValueTask> action, Func<Exception, TError> mapException)`](#overload-valuetaskresultt-terror-trytapasynct-terrorin-resultt-terror-result-funct-valuetask-action-funcexception-terror-mapexception-on-resulteffectextensions) | Runs an asynchronous success side effect and converts recoverable exceptions to failures. |
+| [`ValueTask<Result<T, TError>> TryTapAsync<T, TError, TState>(in Result<T, TError> result, TState state, Func<T, TState, ValueTask> action, Func<Exception, TError> mapException)`](#overload-valuetaskresultt-terror-trytapasynct-terror-tstatein-resultt-terror-result-tstate-state-funct-tstate-valuetask-action-funcexception-terror-mapexception-on-resulteffectextensions) | Runs an asynchronous success side effect and converts recoverable exceptions to failures, passing caller-owned state to the callback. |
 
 ##### Overload: `ValueTask<Result<T, TError>> TryTapAsync<T, TError>(in Result<T, TError> result, Func<T, ValueTask> action, Func<Exception, TError> mapException)` on `ResultEffectExtensions`
 
@@ -6222,6 +7105,25 @@ Runs an asynchronous success side effect and converts recoverable exceptions to 
 **Parameters**
 
 - `result`: Result to compose.
+- `action`: Potentially throwing action invoked only for success.
+- `mapException`: Maps a caught exception to the result error type.
+
+**Returns:** An awaitable containing the original result or mapped exception failure.
+
+##### Overload: `ValueTask<Result<T, TError>> TryTapAsync<T, TError, TState>(in Result<T, TError> result, TState state, Func<T, TState, ValueTask> action, Func<Exception, TError> mapException)` on `ResultEffectExtensions`
+
+Runs an asynchronous success side effect and converts recoverable exceptions to failures, passing caller-owned state to the callback.
+
+**Type parameters**
+
+- `T`: Success value type.
+- `TError`: Error type.
+- `TState`: Caller state type.
+
+**Parameters**
+
+- `result`: Result to compose.
+- `state`: State passed unchanged to the callback.
 - `action`: Potentially throwing action invoked only for success.
 - `mapException`: Maps a caught exception to the result error type.
 
@@ -7448,6 +8350,7 @@ Result<Receipt, ApplicationError> receipt = order.BindWidened(CreateReceipt);
 | Overload | Description |
 | --- | --- |
 | [`Result<TResult, TError> BindWidened<T, TError, TResult, TDomainError>(in Result<T, TError> result, Func<T, Result<TResult, TDomainError>> next)`](#overload-resulttresult-terror-bindwidenedt-terror-tresult-tdomainerrorin-resultt-terror-result-funct-resulttresult-tdomainerror-next-on-resulterrorextensions) | Composes a successful result and widens the continuation's domain error without boxing or requiring a conversion on the already-wide failure branch. |
+| [`Result<TResult, TError> BindWidened<T, TError, TState, TResult, TDomainError>(in Result<T, TError> result, TState state, Func<T, TState, Result<TResult, TDomainError>> next)`](#overload-resulttresult-terror-bindwidenedt-terror-tstate-tresult-tdomainerrorin-resultt-terror-result-tstate-state-funct-tstate-resulttresult-tdomainerror-next-on-resulterrorextensions) | Composes a successful result with caller-owned state and widens the continuation's domain error without boxing or requiring a conversion on the already-wide failure branch. |
 
 ##### Overload: `Result<TResult, TError> BindWidened<T, TError, TResult, TDomainError>(in Result<T, TError> result, Func<T, Result<TResult, TDomainError>> next)` on `ResultErrorExtensions`
 
@@ -7463,6 +8366,26 @@ Composes a successful result and widens the continuation's domain error without 
 **Parameters**
 
 - `result`: Result to compose.
+- `next`: Continuation invoked only for success.
+
+**Returns:** The continuation result widened to `TError`.
+
+##### Overload: `Result<TResult, TError> BindWidened<T, TError, TState, TResult, TDomainError>(in Result<T, TError> result, TState state, Func<T, TState, Result<TResult, TDomainError>> next)` on `ResultErrorExtensions`
+
+Composes a successful result with caller-owned state and widens the continuation's domain error without boxing or requiring a conversion on the already-wide failure branch.
+
+**Type parameters**
+
+- `T`: Success type of the receiver.
+- `TError`: Wide error type of the receiver and of the composed result.
+- `TState`: Caller state type.
+- `TResult`: Continuation success type.
+- `TDomainError`: Convertible domain error type.
+
+**Parameters**
+
+- `result`: Result to compose.
+- `state`: State passed unchanged to the continuation.
 - `next`: Continuation invoked only for success.
 
 **Returns:** The continuation result widened to `TError`.
