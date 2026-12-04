@@ -118,7 +118,7 @@ public static partial class AsyncResultExtensions
 
     }
 
-    extension<T, TError>(ValueTask<Result<T, TError>> source) where TError : notnull
+    extension<T, TError>(in ValueTask<Result<T, TError>> source) where TError : notnull
     {
 
         /// <summary>Maps a completed or pending result through a synchronous callback that takes caller-owned state.</summary>
