@@ -22,7 +22,14 @@
     <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
     <Deterministic>true</Deterministic>
     <ContinuousIntegrationBuild Condition="'$(CI)' == 'true'">true</ContinuousIntegrationBuild>
-    <VersionPrefix>0.1.0</VersionPrefix>
+    <!-- The next release; it must stay above MonadicTypesBaselineVersion (VersionPolicyTests). -->
+    <VersionPrefix>0.5.0</VersionPrefix>
+    <!--
+      The last published release. Packing compares every package against it and refuses a breaking change
+      that is not recorded (docs/adr/0015-a-breaking-change-is-recorded-before-it-merges.md). The release skill
+      moves it after each release; a test asserts it equals the newest v* tag.
+    -->
+    <MonadicTypesBaselineVersion>0.4.0-preview.1</MonadicTypesBaselineVersion>
     <VersionSuffix Condition="'$(VersionSuffix)' == ''">dev</VersionSuffix>
     <IsPackable>false</IsPackable>
     <NuGetAudit>true</NuGetAudit>
