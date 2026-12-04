@@ -19,7 +19,7 @@ public sealed class NestedRailwayAnalyzer : DiagnosticAnalyzer
         "MonadicTypes.Usage",
         DiagnosticSeverity.Warning,
         isEnabledByDefault: true,
-        description: "A Map or MapError projection that returns Result or Option usually indicates a missing Bind or BindError. Suppress MT0002 when nested values are intentional.");
+        description: "A Map projection that returns the same railway - a Result from a Result, an Option from an Option - or a MapError projection that returns a Result, usually indicates a missing Bind or BindError. A Result holding an Option, or an Option holding a Result, is a composition model and is not reported. Suppress MT0002 when same-railway nesting is intentional.");
 
     /// <inheritdoc />
     public override ImmutableArray<DiagnosticDescriptor> SupportedDiagnostics => [Rule];
@@ -61,8 +61,12 @@ public sealed class NestedRailwayAnalyzer : DiagnosticAnalyzer
             || !IsMonadicType(outer)
             || outer.TypeArguments.Length <= (isErrorMap ? 1 : 0)
             || outer.TypeArguments[isErrorMap ? 1 : 0] is not INamedTypeSymbol inner
-            || !IsMonadicType(inner))
+            || !IsMonadicType(inner)
+            || !string.Equals(inner.Name, outer.Name, StringComparison.Ordinal))
         {
+            // Only same-railway nesting is reported: Bind flattens a Result into a Result and an Option into an
+            // Option, and BindError a Result in the error slot. Result<Option<T>, E> and Option<Result<T, E>> are
+            // documented composition models that no Bind can flatten, so recommending one would be wrong.
             return;
         }
 

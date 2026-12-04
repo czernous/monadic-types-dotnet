@@ -1817,8 +1817,10 @@ absent. Production packages do not reference this package.
 ## Analyzers
 
 `MonadicTypes.NET.Analyzers` is an explicit build-time package. `MT0001` flags
-`Option<T> == null`/`!= null`; `MT0002` flags a direct `Map` that creates a
-nested `Result` or `Option` where `Bind` is usually intended. Both diagnostics
+`Option<T> == null`/`!= null`; `MT0002` flags a direct `Map` that nests the
+same railway (a `Result` in a `Result`, an `Option` in an `Option`) where `Bind`
+is usually intended; `Result<Option<T>, E>` and `Option<Result<T, E>>` are not
+reported. Both diagnostics
 are suppressible for intentional boundary code, and the analyzer package adds
 no runtime dependency.
 

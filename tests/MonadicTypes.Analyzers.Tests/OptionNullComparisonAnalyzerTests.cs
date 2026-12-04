@@ -192,6 +192,40 @@ static class Sample
             string.Equals(diagnostic.Id, NestedRailwayAnalyzer.DiagnosticId, StringComparison.Ordinal));
     }
 
+    /// <summary>
+    /// A Result whose value may be absent (<c language="csharp">Result&lt;Option&lt;T&gt;, E&gt;</c>), and an Option whose value may
+    /// have failed (<c language="csharp">Option&lt;Result&lt;T, E&gt;&gt;</c>), are documented composition models, not a missing
+    /// Bind: <c language="csharp">Result.Bind</c> cannot flatten an Option, nor <c language="csharp">Option.Bind</c> a Result,
+    /// so recommending one would send the reader to an operator that does not apply (issue #25).
+    /// </summary>
+    /// <param name="expression">A projection whose payload is the other railway.</param>
+    /// <returns>A task that completes when the analyzer has run.</returns>
+    [Theory]
+    [InlineData("result.Map(static value => Option<int>.Some(value))")]
+    [InlineData("option.Map(static value => Result<int, string>.Ok(value))")]
+    [InlineData("result.MapError(static error => Option<string>.Some(error))")]
+    [InlineData("pending.Map(static value => Option<int>.Some(value))")]
+    [InlineData("pending.Result.MapAsync(static value => ValueTask.FromResult(Option<int>.Some(value)))")]
+    [InlineData("ResultCombination.Map(result, result, static (left, right) => Option<int>.Some(left + right))")]
+    [InlineData("result.Select(static value => Option<int>.Some(value))")]
+    [SuppressMessage("Usage", "MA0136:Raw String contains an implicit end of line character", Justification = ".gitattributes checks every source file out with LF endings, so the test source and its expected positions are identical on every machine.")]
+    public async Task LeavesACrossRailwayPayloadAlone(string expression)
+    {
+        ImmutableArray<Diagnostic> diagnostics = await AnalyzeAsync($$"""
+using System.Threading.Tasks;
+using MonadicTypes;
+using MonadicTypes.Async;
+using MonadicTypes.Linq;
+static class Sample
+{
+    static object Check(Result<int, string> result, Option<int> option, ValueTask<Result<int, string>> pending) => {{expression}};
+}
+""", new NestedRailwayAnalyzer());
+
+        Assert.DoesNotContain(diagnostics, static diagnostic =>
+            string.Equals(diagnostic.Id, NestedRailwayAnalyzer.DiagnosticId, StringComparison.Ordinal));
+    }
+
     private static async Task<ImmutableArray<Diagnostic>> AnalyzeAsync(
         string source,
         DiagnosticAnalyzer analyzer)
