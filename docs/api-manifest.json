@@ -1612,7 +1612,7 @@
       "id": "MonadicTypes.NET.AspNetCore",
       "project": "MonadicTypes.AspNetCore",
       "reference": "api-reference.md#package-monadictypesnetaspnetcore",
-      "memberCount": 59,
+      "memberCount": 64,
       "members": [
         {
           "kind": "type",
@@ -1696,6 +1696,16 @@
         },
         {
           "kind": "member",
+          "id": "M:MonadicTypes.AspNetCore.ErrorCatalogEntry.ToError",
+          "declaringType": "ErrorCatalogEntry",
+          "name": "ToError",
+          "signature": "Error ToError()",
+          "summary": "Builds the error this entry documents, so a code, its category and its description are written once. The description becomes the error's message and is public, since a catalog publishes it.",
+          "familyReference": "api-reference.md#member-errorcatalogentrytoerror",
+          "reference": "api-reference.md#overload-error-toerror-on-errorcatalogentry"
+        },
+        {
+          "kind": "member",
           "id": "P:MonadicTypes.AspNetCore.ErrorCatalogEntry.Type",
           "declaringType": "ErrorCatalogEntry",
           "name": "Type",
@@ -1703,6 +1713,36 @@
           "summary": "Gets the application category used for the default HTTP mapping when no status override is supplied.",
           "familyReference": "api-reference.md#member-errorcatalogentrytype",
           "reference": "api-reference.md#overload-errortype-type-on-errorcatalogentry"
+        },
+        {
+          "kind": "type",
+          "id": "T:MonadicTypes.AspNetCore.ErrorCatalogEntryExtensions",
+          "declaringType": "ErrorCatalogEntryExtensions",
+          "name": "ErrorCatalogEntryExtensions",
+          "signature": "ErrorCatalogEntryExtensions",
+          "summary": "Builds the catalog entry that documents an error, so a code is defined once.",
+          "familyReference": "api-reference.md#type-errorcatalogentryextensions",
+          "reference": "api-reference.md#type-errorcatalogentryextensions"
+        },
+        {
+          "kind": "member",
+          "id": "M:MonadicTypes.AspNetCore.ErrorCatalogEntryExtensions.ToCatalogEntry(MonadicTypes.Error)",
+          "declaringType": "ErrorCatalogEntryExtensions",
+          "name": "ToCatalogEntry",
+          "signature": "ErrorCatalogEntry ToCatalogEntry(Error error)",
+          "summary": "Builds the catalog entry for this error, publishing its message as the description. A catalog is published in the API description, so only a message the error marks public may be used; pass a description otherwise.",
+          "familyReference": "api-reference.md#member-errorcatalogentryextensionstocatalogentry",
+          "reference": "api-reference.md#overload-errorcatalogentry-tocatalogentryerror-error-on-errorcatalogentryextensions"
+        },
+        {
+          "kind": "member",
+          "id": "M:MonadicTypes.AspNetCore.ErrorCatalogEntryExtensions.ToCatalogEntry(MonadicTypes.Error,System.String)",
+          "declaringType": "ErrorCatalogEntryExtensions",
+          "name": "ToCatalogEntry",
+          "signature": "ErrorCatalogEntry ToCatalogEntry(Error error, string description)",
+          "summary": "Builds the catalog entry for this error with a published description of its own.",
+          "familyReference": "api-reference.md#member-errorcatalogentryextensionstocatalogentry",
+          "reference": "api-reference.md#overload-errorcatalogentry-tocatalogentryerror-error-string-description-on-errorcatalogentryextensions"
         },
         {
           "kind": "type",
@@ -1743,6 +1783,16 @@
           "summary": "Gets the number of catalog entries.",
           "familyReference": "api-reference.md#member-errorcatalogmetadatacount",
           "reference": "api-reference.md#overload-int-count-on-errorcatalogmetadata"
+        },
+        {
+          "kind": "member",
+          "id": "M:MonadicTypes.AspNetCore.ErrorCatalogMetadata.Merge(System.ReadOnlySpan{MonadicTypes.AspNetCore.ErrorCatalogMetadata})",
+          "declaringType": "ErrorCatalogMetadata",
+          "name": "Merge",
+          "signature": "ErrorCatalogMetadata Merge(ReadOnlySpan<ErrorCatalogMetadata> catalogs)",
+          "summary": "Merges catalogs that may overlap - an endpoint that performs several operations, each with its own catalog - into one. An entry that appears in several catalogs is kept once, at its first position; two different entries for the same code are refused, since a caller could not tell which one applies.",
+          "familyReference": "api-reference.md#member-errorcatalogmetadatamerge",
+          "reference": "api-reference.md#overload-errorcatalogmetadata-mergereadonlyspanerrorcatalogmetadata-catalogs-on-errorcatalogmetadata"
         },
         {
           "kind": "type",

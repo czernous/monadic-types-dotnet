@@ -3500,7 +3500,7 @@ Forwards `value` to the wrapped value function.
 
 ## Package MonadicTypes.NET.AspNetCore
 
-**Types:** [`DefaultErrorHttpResultMapper`](#type-defaulterrorhttpresultmapper) · [`ErrorCatalogEntry`](#type-errorcatalogentry) · [`ErrorCatalogMetadata`](#type-errorcatalogmetadata) · [`ErrorEndpointConventionExtensions`](#type-errorendpointconventionextensions) · [`ErrorProblemDetails`](#type-errorproblemdetails) · [`IHttpResultMapper<TError, TResult>`](#type-ihttpresultmapperterror-tresult) · [`ProducesErrorAttribute`](#type-produceserrorattribute) · [`ProducesErrorCatalogAttribute`](#type-produceserrorcatalogattribute) · [`ResultHttpExtensions`](#type-resulthttpextensions) · [`ValidationErrorProblemDetails`](#type-validationerrorproblemdetails)
+**Types:** [`DefaultErrorHttpResultMapper`](#type-defaulterrorhttpresultmapper) · [`ErrorCatalogEntry`](#type-errorcatalogentry) · [`ErrorCatalogEntryExtensions`](#type-errorcatalogentryextensions) · [`ErrorCatalogMetadata`](#type-errorcatalogmetadata) · [`ErrorEndpointConventionExtensions`](#type-errorendpointconventionextensions) · [`ErrorProblemDetails`](#type-errorproblemdetails) · [`IHttpResultMapper<TError, TResult>`](#type-ihttpresultmapperterror-tresult) · [`ProducesErrorAttribute`](#type-produceserrorattribute) · [`ProducesErrorCatalogAttribute`](#type-produceserrorcatalogattribute) · [`ResultHttpExtensions`](#type-resulthttpextensions) · [`ValidationErrorProblemDetails`](#type-validationerrorproblemdetails)
 
 ### Type: `DefaultErrorHttpResultMapper`
 
@@ -3555,6 +3555,7 @@ ErrorCatalogEntry entry = new(ErrorType.NotFound, "USER_NOT_FOUND", "User not fo
 | [`Code`](#member-errorcatalogentrycode) | Gets the stable machine-readable error code. |
 | [`Description`](#member-errorcatalogentrydescription) | Gets the public description emitted into API documentation. |
 | [`StatusCode`](#member-errorcatalogentrystatuscode) | Gets the explicit HTTP status override, or null to use the category's default mapping. |
+| [`ToError`](#member-errorcatalogentrytoerror) | Builds the error this entry documents, so a code, its category and its description are written once. The description becomes the error's message and is public, since a catalog publishes it. |
 | [`Type`](#member-errorcatalogentrytype) | Gets the application category used for the default HTTP mapping when no status override is supplied. |
 
 #### Member: `ErrorCatalogEntry.ErrorCatalogEntry`
@@ -3639,6 +3640,30 @@ int status = entry.StatusCode ?? ErrorProblemDetails.GetStatusCode(entry.Type);
 
 Gets the explicit HTTP status override, or null to use the category's default mapping.
 
+#### Member: `ErrorCatalogEntry.ToError`
+
+**Example**
+
+```csharp
+return Result<Order, Error>.Fail(Catalog.OrderLocked.ToError());
+```
+
+| Overload | Description |
+| --- | --- |
+| [`Error ToError()`](#overload-error-toerror-on-errorcatalogentry) | Builds the error this entry documents, so a code, its category and its description are written once. The description becomes the error's message and is public, since a catalog publishes it. |
+
+##### Overload: `Error ToError()` on `ErrorCatalogEntry`
+
+Builds the error this entry documents, so a code, its category and its description are written once. The description becomes the error's message and is public, since a catalog publishes it.
+
+A `Custom` entry becomes `Custom` with its `StatusCode` as the numeric type, so it needs one; without a status there is no number to give the error.
+
+**Returns:** An error with this entry's category, code and description.
+
+**Throws**
+
+- `InvalidOperationException`: The entry is `Custom` without a `StatusCode`, or is uninitialized.
+
 #### Member: `ErrorCatalogEntry.Type`
 
 **Example**
@@ -3655,6 +3680,68 @@ ErrorType type = entry.Type;
 
 Gets the application category used for the default HTTP mapping when no status override is supplied.
 
+### Type: `ErrorCatalogEntryExtensions`
+
+Builds the catalog entry that documents an error, so a code is defined once.
+
+**Example**
+
+```csharp
+ErrorCatalogMetadata errors = new([OrderErrors.Missing.ToCatalogEntry(), OrderErrors.Locked.ToCatalogEntry()]);
+```
+
+| Member | Description |
+| --- | --- |
+| [`ToCatalogEntry`](#member-errorcatalogentryextensionstocatalogentry) | Builds the catalog entry for this error, publishing its message as the description. A catalog is published in the API description, so only a message the error marks public may be used; pass a description otherwise. |
+
+#### Member: `ErrorCatalogEntryExtensions.ToCatalogEntry`
+
+**Example**
+
+```csharp
+ErrorCatalogEntry entry = OrderErrors.Locked.ToCatalogEntry();
+```
+
+| Overload | Description |
+| --- | --- |
+| [`ErrorCatalogEntry ToCatalogEntry(Error error)`](#overload-errorcatalogentry-tocatalogentryerror-error-on-errorcatalogentryextensions) | Builds the catalog entry for this error, publishing its message as the description. A catalog is published in the API description, so only a message the error marks public may be used; pass a description otherwise. |
+| [`ErrorCatalogEntry ToCatalogEntry(Error error, string description)`](#overload-errorcatalogentry-tocatalogentryerror-error-string-description-on-errorcatalogentryextensions) | Builds the catalog entry for this error with a published description of its own. |
+
+##### Overload: `ErrorCatalogEntry ToCatalogEntry(Error error)` on `ErrorCatalogEntryExtensions`
+
+Builds the catalog entry for this error, publishing its message as the description. A catalog is published in the API description, so only a message the error marks public may be used; pass a description otherwise.
+
+A `Custom` error whose `NumericType` is an HTTP error status (400-599) carries it as the entry's status code.
+
+**Parameters**
+
+- `error`: The error the entry documents.
+
+**Returns:** The entry with the error's category, code and message.
+
+**Throws**
+
+- `ArgumentNullException`: `error` is null.
+- `ArgumentException`: The error's message is not public.
+
+##### Overload: `ErrorCatalogEntry ToCatalogEntry(Error error, string description)` on `ErrorCatalogEntryExtensions`
+
+Builds the catalog entry for this error with a published description of its own.
+
+A `Custom` error whose `NumericType` is an HTTP error status (400-599) carries it as the entry's status code.
+
+**Parameters**
+
+- `error`: The error the entry documents.
+- `description`: The description to publish; must not be null, empty or whitespace.
+
+**Returns:** The entry with the error's category and code, and `description`.
+
+**Throws**
+
+- `ArgumentNullException`: `error` is null.
+- `ArgumentException`: `description` is null, empty or whitespace.
+
 ### Type: `ErrorCatalogMetadata`
 
 Owns the immutable error catalog attached to one endpoint.
@@ -3670,6 +3757,7 @@ ErrorCatalogMetadata metadata = new([new(ErrorType.NotFound, "USER_NOT_FOUND", "
 | [`ErrorCatalogMetadata`](#member-errorcatalogmetadataerrorcatalogmetadata) | Copies and validates a non-empty endpoint error catalog. |
 | [`AsSpan`](#member-errorcatalogmetadataasspan) | Returns a zero-allocation view over the owned entries. |
 | [`Count`](#member-errorcatalogmetadatacount) | Gets the number of catalog entries. |
+| [`Merge`](#member-errorcatalogmetadatamerge) | Merges catalogs that may overlap - an endpoint that performs several operations, each with its own catalog - into one. An entry that appears in several catalogs is kept once, at its first position; two different entries for the same code are refused, since a caller could not tell which one applies. |
 
 #### Member: `ErrorCatalogMetadata.ErrorCatalogMetadata`
 
@@ -3724,6 +3812,35 @@ int count = metadata.Count;
 ##### Overload: `int Count` on `ErrorCatalogMetadata`
 
 Gets the number of catalog entries.
+
+#### Member: `ErrorCatalogMetadata.Merge`
+
+**Example**
+
+```csharp
+ErrorCatalogMetadata errors = ErrorCatalogMetadata.Merge(OrderErrors.Lookup, OrderErrors.Locking);
+```
+
+| Overload | Description |
+| --- | --- |
+| [`ErrorCatalogMetadata Merge(ReadOnlySpan<ErrorCatalogMetadata> catalogs)`](#overload-errorcatalogmetadata-mergereadonlyspanerrorcatalogmetadata-catalogs-on-errorcatalogmetadata) | Merges catalogs that may overlap - an endpoint that performs several operations, each with its own catalog - into one. An entry that appears in several catalogs is kept once, at its first position; two different entries for the same code are refused, since a caller could not tell which one applies. |
+
+##### Overload: `ErrorCatalogMetadata Merge(ReadOnlySpan<ErrorCatalogMetadata> catalogs)` on `ErrorCatalogMetadata`
+
+Merges catalogs that may overlap - an endpoint that performs several operations, each with its own catalog - into one. An entry that appears in several catalogs is kept once, at its first position; two different entries for the same code are refused, since a caller could not tell which one applies.
+
+Runs once, at endpoint registration; it is not built for a request path.
+
+**Parameters**
+
+- `catalogs`: The catalogs to merge; at least one, none null.
+
+**Returns:** A catalog holding every distinct entry, in first-seen order.
+
+**Throws**
+
+- `ArgumentException`: No catalog is given, or two different entries share a code.
+- `ArgumentNullException`: A catalog is null.
 
 ### Type: `ErrorEndpointConventionExtensions`
 
