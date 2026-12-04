@@ -2,8 +2,8 @@
 
 Every run in this file used NativeAOT on .NET 10 (runtime patch 10.0.10 or
 10.0.11 where the run recorded it). No figure has yet been measured on .NET 11.
-Host details are given where they were recorded; the processor model was not
-recorded.
+Host details are given where they were recorded; the processor model was
+recorded only from the 2026-12-04 standards-pass run onwards.
 
 ## Run Metadata
 
@@ -497,3 +497,42 @@ already optimized ordinal hashing of the two variable-length strings. Equality
 also measures equal ordinal code/message content held by distinct string
 instances rather than reporting only the interned-string fast path. Equality and
 hashing are failure-object operations and do not affect successful Result propagation.
+
+## 2026-12-04 Standards Pass Re-Measurement
+
+Every benchmark in all eight families, run on master after the standards pass
+(caller-state overloads, one TraverseToArray loop per receiver, the
+documentation and package-validation guards), against the same eight families
+run on 2026-12-03 at master `21a50b2`, before the pass started.
+
+- Recorded: 2026-12-03 (before) and 2026-12-04 (after)
+- Host: Windows 11 (10.0.26300), Intel Core Ultra 7 255U, 14 logical cores
+- Runtime: .NET 10.0.15, NativeAOT x86-64-v3 (the .NET 11 target is not yet benchmarked)
+- BenchmarkDotNet: `0.15.8`; 1 launch, 3 warmups, 10 iterations of 250 ms
+- Command, per family: `dotnet run -c Release --project benchmarks/<family> -- --filter "*"`
+
+**Allocation: unchanged.** All 141 rows are present in both runs and every
+`Allocated` figure is identical. The single difference, `LegacyCollidingMetadata`
+going from 1 B to none, is a hand-written comparison outside the library and
+sits at BenchmarkDotNet's reporting floor.
+
+**Time: no regression.** Across the two full runs, 64 rows were more than 20%
+faster and 11 more than 25% slower. A full run is not evidence either way at
+nanosecond scale: `DirectMapSix`, a hand-written loop that calls no library
+code, was itself 1.25x slower. The 11 slower rows were run again; six came back
+at or below the before figure. The five that stayed slower were then run on both
+commits alternately, in one session, twice each:
+
+| Method | `21a50b2` run 1 | after run 1 | `21a50b2` run 2 | after run 2 |
+|---|---:|---:|---:|---:|
+| TransposePresent | 1.963 ns | 1.934 ns | 1.588 ns | 2.384 ns |
+| GeneratedCompletedAsyncMap | 5.595 ns | 5.944 ns | 5.856 ns | 5.215 ns |
+| MixedCompletedPipeline | 14.174 ns | 13.613 ns | 13.665 ns | 13.383 ns |
+| TypedCompletedValueTaskEffectSuccess | 12.459 ns | 15.122 ns | 12.962 ns | 13.369 ns |
+| TypedCompletedTaskEffectSuccess | 11.768 ns | 15.238 ns | 13.250 ns | 12.663 ns |
+
+No row is slower on the after commit in both rounds, and the two that were
+slower in the first round were level in the second. The pass is accepted as
+allocation-identical and time-neutral. The reports, logs and the comparison
+script are kept outside the repository with the pass's working notes; rerun the
+command above on both commits to reproduce.

@@ -533,7 +533,7 @@ and an awaiter's `GetResult` are read only on the completed fast path above,
 behind `IsCompletedSuccessfully`. `BannedSymbols.txt` bans `Task.Wait` and
 `Task<T>.Result` in `src/`; `ShippingAssemblyTests.RuntimePackagesNeverBlock`
 reads the compiled packages for every such call outside an async state machine,
-and each fast-path read is listed by name in `KnownBlockingFastPaths` with the
+and each fast-path read is listed by name in `CompletedFastPaths` with the
 check that guards it.
 
 **`ConfigureAwait(false)` on every `await` in `src/`.** A library must not
