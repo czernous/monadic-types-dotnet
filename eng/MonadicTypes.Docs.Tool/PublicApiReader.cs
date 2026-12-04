@@ -81,7 +81,12 @@ internal static class PublicApiReader
         string[] typeParameters = GenericParameterNames(metadata, type.GetGenericParameters());
         string displayName = DisplayTypeName(metadata.GetString(type.Name), typeParameters);
         byte nullableContext = NullableContext(metadata, type);
-        members.Add("T:" + documentationName, new PublicApiMember(displayName, displayName));
+        members.Add(
+            "T:" + documentationName,
+            new PublicApiMember(
+                displayName,
+                displayName,
+                TypeParameters: OwnTypeParameters(metadata, type, typeParameters)));
 
         AddMethods(
             metadata,
@@ -145,13 +150,56 @@ internal static class PublicApiReader
                     methodParameters,
                     signature,
                     nullableContext);
-                members.Add(identity, new PublicApiMember(displayType, display.ToString()));
+                members.Add(
+                    identity,
+                    new PublicApiMember(
+                        displayType,
+                        display.ToString(),
+                        ParameterNames(metadata, method.GetParameters(), signature.ParameterTypes.Length),
+                        methodParameters,
+                        ReturnsValue: metadataName is not (".ctor" or ".cctor")
+                            && !string.Equals(signature.ReturnType.Documentation, "System.Void", StringComparison.Ordinal)));
             }
             finally
             {
                 display.Dispose();
             }
         }
+    }
+
+    /// <summary>
+    /// A nested type's metadata repeats its declaring type's generic parameters ahead of its own; those are
+    /// documented on the declaring type, so only the rest are this type's to describe.
+    /// </summary>
+    /// <param name="metadata">Metadata the type is read from.</param>
+    /// <param name="type">Type whose own generic parameters are wanted.</param>
+    /// <param name="typeParameters">Every generic parameter the type's metadata lists.</param>
+    private static string[] OwnTypeParameters(MetadataReader metadata, TypeDefinition type, string[] typeParameters)
+    {
+        TypeDefinitionHandle declaring = type.GetDeclaringType();
+        int inherited = declaring.IsNil ? 0 : metadata.GetTypeDefinition(declaring).GetGenericParameters().Count;
+        return inherited is 0 ? typeParameters : typeParameters[inherited..];
+    }
+
+    private static string[] ParameterNames(MetadataReader metadata, ParameterHandleCollection handles, int count)
+    {
+        if (count is 0)
+        {
+            return [];
+        }
+
+        string[] names = new string[count];
+        int found = 0;
+        foreach (ParameterHandle handle in handles)
+        {
+            Parameter parameter = metadata.GetParameter(handle);
+            if (parameter.SequenceNumber is > 0 && parameter.SequenceNumber <= count && !parameter.Name.IsNil)
+            {
+                names[found++] = metadata.GetString(parameter.Name);
+            }
+        }
+
+        return found == count ? names : names[..found];
     }
 
     [SuppressMessage("Correctness", "IDISP001:Dispose created", Justification = "The builder is disposed in a finally block; a using declaration cannot be passed by ref to the append helpers.")]
@@ -224,22 +272,7 @@ internal static class PublicApiReader
                 ?? PropertyReturnNullability(metadata, accessors, nullableContext);
             ApiType propertyType = ApplyNullability(signature.ReturnType, nullability);
             string name = metadata.GetString(property.Name);
-            PooledTextBuilder id = new(idBuffer);
-            string identity;
-            try
-            {
-                id.Append("P:");
-                id.Append(documentationType);
-                id.Append('.');
-                id.Append(name);
-                AppendDocumentationParameters(ref id, signature.ParameterTypes);
-                identity = id.ToString();
-            }
-            finally
-            {
-                id.Dispose();
-            }
-
+            string identity = PropertyIdentity(idBuffer, documentationType, name, signature.ParameterTypes);
             PooledTextBuilder display = new(displayBuffer);
             try
             {
@@ -256,12 +289,44 @@ internal static class PublicApiReader
                     display.Append(']');
                 }
 
-                members.Add(identity, new PublicApiMember(displayType, display.ToString()));
+                MethodDefinitionHandle accessor = accessors.Getter.IsNil ? accessors.Setter : accessors.Getter;
+                members.Add(
+                    identity,
+                    new PublicApiMember(
+                        displayType,
+                        display.ToString(),
+                        ParameterNames(
+                            metadata,
+                            metadata.GetMethodDefinition(accessor).GetParameters(),
+                            signature.ParameterTypes.Length)));
             }
             finally
             {
                 display.Dispose();
             }
+        }
+    }
+
+    [SuppressMessage("Correctness", "IDISP001:Dispose created", Justification = "The builder is disposed in a finally block; a using declaration cannot be passed by ref to the append helpers.")]
+    private static string PropertyIdentity(
+        Span<char> buffer,
+        string documentationType,
+        string name,
+        ImmutableArray<ApiType> parameters)
+    {
+        PooledTextBuilder id = new(buffer);
+        try
+        {
+            id.Append("P:");
+            id.Append(documentationType);
+            id.Append('.');
+            id.Append(name);
+            AppendDocumentationParameters(ref id, parameters);
+            return id.ToString();
+        }
+        finally
+        {
+            id.Dispose();
         }
     }
 
