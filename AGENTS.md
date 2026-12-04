@@ -122,9 +122,10 @@ the load-bearing ones.
   path is a failure, not a trade-off.
 - Comments explain why, never what.
 - Every public member has XML documentation; `CS1591` makes a missing summary a
-  build error. A new member, and an existing one you change, also documents every
-  parameter, the return value and the exceptions, and carries an
-  `<example><code>` block; many older members still lack examples
+  build error, and `mt-docs verify` fails on a member missing a `<param>`, a
+  `<typeparam>`, `<returns>` or an `<example><code>` block. Document an extension
+  member's receiver above its `extension(...)` block. Exceptions are documented
+  too, by review
   ([coding style](docs/coding-style.md#13-comments-and-xml-documentation)).
   Compiler XML is the canonical API contract; generated reference output is
   never edited by hand.
