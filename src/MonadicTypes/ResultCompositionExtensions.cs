@@ -3,8 +3,17 @@ using System.Runtime.CompilerServices;
 namespace MonadicTypes;
 
 /// <summary>Provides composition between nested <see cref="Result{T, E}"/> and <see cref="Option{T}"/> values.</summary>
+/// <example>
+/// <code language="csharp">
+/// Result&lt;User, LookupError&gt; user = repository.Find(id).RequireSome(LookupError.NotFound);
+/// </code>
+/// </example>
 public static class ResultCompositionExtensions
 {
+    /// <summary>Composition for a result whose success is itself a result.</summary>
+    /// <typeparam name="T">Inner success type.</typeparam>
+    /// <typeparam name="TError">Failure type shared by both layers.</typeparam>
+    /// <param name="result">Nested result to compose.</param>
     extension<T, TError>(in Result<Result<T, TError>, TError> result) where TError : notnull
     {
         /// <summary>Removes one result layer while preserving the first failure encountered.</summary>
@@ -20,12 +29,16 @@ public static class ResultCompositionExtensions
             : Result<T, TError>.Fail(result.Error);
     }
 
+    /// <summary>Composition for a fallible lookup that may find nothing.</summary>
+    /// <typeparam name="T">Contained value type.</typeparam>
+    /// <typeparam name="TError">Failure type.</typeparam>
+    /// <param name="result">Result holding an optional value.</param>
     extension<T, TError>(in Result<Option<T>, TError> result) where TError : notnull
     {
         /// <summary>Requires a successful option to contain a value using an eagerly supplied error.</summary>
         /// <example>
         /// <code language="csharp">
-        /// var required = result.RequireSome(LookupError.NotFound);
+        /// Result&lt;User, LookupError&gt; required = result.RequireSome(LookupError.NotFound);
         /// </code>
         /// </example>
         /// <param name="whenNone">Failure used only for a successful absent option.</param>
@@ -47,7 +60,7 @@ public static class ResultCompositionExtensions
         /// <summary>Requires a successful option to contain a value using a caller-state error factory.</summary>
         /// <example>
         /// <code language="csharp">
-        /// var required = result.RequireSome(id, static key =&gt; LookupError.NotFound(key));
+        /// Result&lt;User, LookupError&gt; required = result.RequireSome(id, static key =&gt; LookupError.NotFound(key));
         /// </code>
         /// </example>
         /// <typeparam name="TState">Caller state type.</typeparam>
@@ -115,6 +128,10 @@ public static class ResultCompositionExtensions
         }
     }
 
+    /// <summary>Composition for an optional value whose presence carries a result.</summary>
+    /// <typeparam name="T">Success type.</typeparam>
+    /// <typeparam name="TError">Failure type.</typeparam>
+    /// <param name="option">Option holding a result.</param>
     extension<T, TError>(in Option<Result<T, TError>> option) where TError : notnull
     {
         /// <summary>Exchanges the option and result layers while treating absence as a successful absence.</summary>
@@ -139,12 +156,15 @@ public static class ResultCompositionExtensions
         }
     }
 
+    /// <summary>Traversal of an optional value through a fallible selector.</summary>
+    /// <typeparam name="TSource">Contained value type.</typeparam>
+    /// <param name="option">Option to traverse.</param>
     extension<TSource>(in Option<TSource> option)
     {
         /// <summary>Traverses Some through a generated callable wrapper and preserves None.</summary>
         /// <example>
         /// <code language="csharp">
-        /// var result = option.Traverse(Projections.Functions.ToDomain);
+        /// Result&lt;Option&lt;Address&gt;, LookupError&gt; address = option.Traverse(Projections.Functions.ToDomain);
         /// </code>
         /// </example>
         /// <typeparam name="TResult">Selected success type.</typeparam>
@@ -187,6 +207,11 @@ public static class ResultCompositionExtensions
         }
 
         /// <summary>Traverses Some with caller-owned state and preserves None.</summary>
+        /// <example>
+        /// <code language="csharp">
+        /// Result&lt;Option&lt;Address&gt;, LookupError&gt; address = option.Traverse(country, static (line, code) =&gt; Address.Create(line, code));
+        /// </code>
+        /// </example>
         /// <typeparam name="TState">Caller state type.</typeparam>
         /// <typeparam name="TResult">Selected success type.</typeparam>
         /// <typeparam name="TError">Failure type.</typeparam>
@@ -211,6 +236,11 @@ public static class ResultCompositionExtensions
         }
 
         /// <summary>Traverses Some through an allocation-free callable and preserves None.</summary>
+        /// <example>
+        /// <code language="csharp">
+        /// Result&lt;Option&lt;Address&gt;, LookupError&gt; address = option.Traverse&lt;Address, LookupError, ParseAddress&gt;(new ParseAddress());
+        /// </code>
+        /// </example>
         /// <typeparam name="TResult">Selected success type.</typeparam>
         /// <typeparam name="TError">Failure type.</typeparam>
         /// <typeparam name="TFunction">Value-function type.</typeparam>
@@ -233,6 +263,9 @@ public static class ResultCompositionExtensions
         }
     }
 
+    /// <summary>Conversion of an option into a result.</summary>
+    /// <typeparam name="T">Contained value type.</typeparam>
+    /// <param name="option">Option to convert.</param>
     extension<T>(in Option<T> option)
     {
         /// <summary>Converts an option to a result using an eagerly supplied absence error.</summary>
@@ -249,6 +282,11 @@ public static class ResultCompositionExtensions
             option.HasValue ? Result<T, TError>.Ok(option.Value) : Result<T, TError>.Fail(whenNone);
 
         /// <summary>Converts an option to a result using a lazy absence error factory.</summary>
+        /// <example>
+        /// <code language="csharp">
+        /// Result&lt;User, LookupError&gt; required = option.ToResult(static () =&gt; LookupError.NotFound);
+        /// </code>
+        /// </example>
         /// <typeparam name="TError">Failure type.</typeparam>
         /// <param name="whenNone">Factory invoked only for None.</param>
         /// <returns>Success containing the present value or the generated failure.</returns>

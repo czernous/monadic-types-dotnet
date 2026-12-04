@@ -790,13 +790,17 @@ shipping project. Write:
 - `<example><code>` that a consumer could paste, with `&lt;` and `&gt;`
   escaped, written the way the library advises (static lambdas, explicit types).
 
-**Aspirational:** only `<summary>` is machine-enforced. In current code about
-half of the documented members in core carry an `<example>` (for instance 33 of
-58 summaries in `Result.cs`, 0 of 10 in `ResultCombination.State.cs`), and the
-callable-struct overloads often have a summary alone. The generated reference
-shows one example per overload family, which hides most gaps. New members
-include every element above; existing ones are filled in when touched, not in a
-sweep.
+**Machine-enforced:** `mt-docs verify` fails on a public member without a
+`<summary>`, a `<param>` for each parameter, a `<typeparam>` for each type
+parameter, `<returns>` on a method that returns a value, or an `<example>`
+holding `<code>`. Every member carries all of them; there is no exemption list.
+An extension member's receiver and its block's type parameters are documented
+once, above the `extension(...)` block, which is where the compiler looks for
+them. `<exception cref>` and the example's style stay a review matter.
+
+**A cited decision record opens.** A `docs/adr/NNNN-*.md` path written under
+`src/`, `tests/` or `eng/` must name an existing record, and no two records
+share a number; `mt-docs verify` checks both.
 
 **Generated output is never edited.** After changing public API or XML, build in
 Release and run `mt-docs generate`, then `verify`
@@ -958,8 +962,9 @@ measured on .NET 10 is not a claim about .NET 11.
 | Timing targets | NativeAOT benchmarks (manual, local or dispatched); [0013](adr/0013-timing-results-are-advisory-for-a-release.md) is proposed |
 | NativeAOT compatibility | `IsAotCompatible`, `EnableTrimAnalyzer` (build); AOT smoke publish (CI `native-aot` job) |
 | Public members documented | `CS1591` as error (each shipping `.csproj`) |
-| `<param>`, `<returns>`, `<example>` on every member | review only |
+| `<param>`, `<typeparam>`, `<returns>`, `<example>` with `<code>` on every member | `mt-docs verify` (`DocumentationModel.Validate`; CI `documentation` and `packages` jobs) |
 | Generated docs current; links and anchors resolve | `mt-docs verify` (CI `documentation` and `packages` jobs) |
+| Cited ADR paths resolve; ADR numbers unique | `mt-docs verify` (`SourceReferenceValidator`) |
 | `Option<T> == null` | analyzer `MT0001` |
 | A `Map` or `MapError` projection that returns `Result` or `Option` | analyzer `MT0002` |
 | Both Roslyn builds packed | `mt-pack` package inspection (`eng/Pack.cs`) |

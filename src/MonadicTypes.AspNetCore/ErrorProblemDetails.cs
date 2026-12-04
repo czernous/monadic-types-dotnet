@@ -6,6 +6,11 @@ using Microsoft.AspNetCore.Mvc;
 namespace MonadicTypes.AspNetCore;
 
 /// <summary>Converts structured errors to default RFC 9457 problem details.</summary>
+/// <example>
+/// <code language="csharp">
+/// ProblemDetails problem = ErrorProblemDetails.Create(Error.NotFound("ORDER_NOT_FOUND", "Order not found."), httpContext);
+/// </code>
+/// </example>
 public static class ErrorProblemDetails
 {
     /// <summary>Creates problem details with an explicit HTTP error status and the existing visibility and trace policy.</summary>
@@ -80,7 +85,7 @@ public static class ErrorProblemDetails
     /// <summary>Creates a typed problem result with an explicit HTTP error status.</summary>
     /// <example>
     /// <code language="csharp">
-    /// var response = ErrorProblemDetails.ToHttpResult(error, 413, httpContext);
+    /// ProblemHttpResult response = ErrorProblemDetails.ToHttpResult(error, 413, httpContext);
     /// </code>
     /// </example>
     /// <param name="error">The initialized error to convert.</param>

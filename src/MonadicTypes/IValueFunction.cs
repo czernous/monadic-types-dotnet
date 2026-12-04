@@ -6,6 +6,11 @@ namespace MonadicTypes;
 /// </summary>
 /// <typeparam name="TIn">Input value type.</typeparam>
 /// <typeparam name="TOut">Output value type.</typeparam>
+/// <example>
+/// <code language="csharp">
+/// Result&lt;int, Error&gt; id = user.Map(new ValueFunction&lt;User, int, GetId&gt;(default));
+/// </code>
+/// </example>
 public interface IValueFunction<in TIn, out TOut>
 {
     /// <summary>Transforms <paramref name="value"/> into an output value.</summary>

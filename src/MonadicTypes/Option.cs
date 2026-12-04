@@ -54,12 +54,14 @@ public readonly record struct Option<T>
     /// </code>
     /// </example>
     /// <param name="other">Value to compare with this instance.</param>
+    /// <returns><see langword="true"/> when both are None, or both are Some with equal values.</returns>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public bool Equals(Option<T> other) =>
         HasValue == other.HasValue
         && (!HasValue || EqualityComparer<T>.Default.Equals(_value, other._value));
 
     /// <summary>Hashes presence and, only when present, the contained value.</summary>
+    /// <returns>Zero for None; otherwise a hash of the contained value.</returns>
     /// <example>
     /// <code language="csharp">
     /// int hash = option.GetHashCode();
@@ -125,6 +127,11 @@ public readonly record struct Option<T>
         HasValue ? some(_value!) : none();
 
     /// <summary>Folds the active case while passing caller-owned state to non-capturing functions.</summary>
+    /// <example>
+    /// <code language="csharp">
+    /// string greeting = option.Match(locale, static (user, culture) =&gt; user.GreetingFor(culture), static culture =&gt; culture.Anonymous);
+    /// </code>
+    /// </example>
     /// <typeparam name="TState">Caller state type.</typeparam>
     /// <typeparam name="TR">Output type.</typeparam>
     /// <param name="state">State passed unchanged to the selected branch.</param>
@@ -138,6 +145,11 @@ public readonly record struct Option<T>
         Func<TState, TR> none) => HasValue ? some(_value!, state) : none(state);
 
     /// <summary>Folds the active case through allocation-free callable values.</summary>
+    /// <example>
+    /// <code language="csharp">
+    /// string label = option.Match&lt;string, DescribeUser, DescribeMissing&gt;(default, default);
+    /// </code>
+    /// </example>
     /// <typeparam name="TR">Output type.</typeparam>
     /// <typeparam name="TSome">Populated-case callable type.</typeparam>
     /// <typeparam name="TNone">Empty-case callable type accepting <see cref="Unit"/>.</typeparam>
@@ -173,6 +185,7 @@ public readonly record struct Option<T>
     /// <summary>Maps a present value and propagates <c language="csharp">None</c>.</summary>
     /// <typeparam name="TR">Mapped value type.</typeparam>
     /// <param name="map">Function invoked only for <c language="csharp">Some</c>.</param>
+    /// <returns>Some containing the projection for a present value; otherwise None.</returns>
     /// <remarks>The projection must return a non-null value. For nullable members, use Bind with Option.FromNullable to turn null into None.</remarks>
     /// <exception cref="ArgumentNullException">A present value's projection returns null, including an empty nullable value type.</exception>
     /// <example>
@@ -185,6 +198,12 @@ public readonly record struct Option<T>
         HasValue ? Option<TR>.Some(map(_value!)) : Option<TR>.None;
 
     /// <summary>Maps a present value through an allocation-free callable and propagates <c language="csharp">None</c>.</summary>
+    /// <returns>Some containing the callable's output for a present value; otherwise None.</returns>
+    /// <example>
+    /// <code language="csharp">
+    /// Option&lt;int&gt; id = option.Map&lt;int, GetId&gt;(new GetId());
+    /// </code>
+    /// </example>
     /// <typeparam name="TR">Mapped value type.</typeparam>
     /// <typeparam name="TFunction">Generated callable adapter type.</typeparam>
     /// <param name="map">Allocation-free callable invoked only for <c language="csharp">Some</c>.</param>
@@ -195,6 +214,12 @@ public readonly record struct Option<T>
         HasValue ? Option<TR>.Some(map.Invoke(_value!)) : Option<TR>.None;
 
     /// <summary>Maps a present value through a generated callable wrapper and propagates <c language="csharp">None</c>.</summary>
+    /// <returns>Some containing the callable's output for a present value; otherwise None.</returns>
+    /// <example>
+    /// <code language="csharp">
+    /// Option&lt;int&gt; id = option.Map(Users.Functions.GetId);
+    /// </code>
+    /// </example>
     /// <typeparam name="TR">Mapped value type.</typeparam>
     /// <typeparam name="TFunction">Generated callable adapter type.</typeparam>
     /// <param name="map">Allocation-free callable invoked only for <c language="csharp">Some</c>.</param>
@@ -205,6 +230,12 @@ public readonly record struct Option<T>
         HasValue ? Option<TR>.Some(map.Invoke(_value!)) : Option<TR>.None;
 
     /// <summary>Maps a present value while passing caller-owned state to a non-capturing function.</summary>
+    /// <returns>Some containing the projection for a present value; otherwise None.</returns>
+    /// <example>
+    /// <code language="csharp">
+    /// Option&lt;decimal&gt; total = order.Map(taxRate, static (value, rate) =&gt; value.Subtotal * (1 + rate));
+    /// </code>
+    /// </example>
     /// <typeparam name="TState">Caller state type.</typeparam>
     /// <typeparam name="TR">Mapped value type.</typeparam>
     /// <param name="state">State passed unchanged to <paramref name="map"/>.</param>
@@ -266,11 +297,18 @@ public readonly record struct Option<T>
     /// </example>
     /// <typeparam name="TR">Continuation value type.</typeparam>
     /// <param name="bind">Continuation invoked only for <c language="csharp">Some</c>.</param>
+    /// <returns>The continuation's option for a present value; otherwise None.</returns>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public Option<TR> Bind<TR>(Func<T, Option<TR>> bind) =>
         HasValue ? bind(_value!) : Option<TR>.None;
 
     /// <summary>Composes through an allocation-free callable and propagates <c language="csharp">None</c>.</summary>
+    /// <returns>The callable's option for a present value; otherwise None.</returns>
+    /// <example>
+    /// <code language="csharp">
+    /// Option&lt;Address&gt; address = option.Bind&lt;Address, FindPrimaryAddress&gt;(new FindPrimaryAddress());
+    /// </code>
+    /// </example>
     /// <typeparam name="TR">Continuation value type.</typeparam>
     /// <typeparam name="TFunction">Generated callable adapter type.</typeparam>
     /// <param name="bind">Allocation-free callable continuation invoked only for <c language="csharp">Some</c>.</param>
@@ -280,6 +318,12 @@ public readonly record struct Option<T>
         HasValue ? bind.Invoke(_value!) : Option<TR>.None;
 
     /// <summary>Composes through a generated callable wrapper and propagates <c language="csharp">None</c>.</summary>
+    /// <returns>The callable's option for a present value; otherwise None.</returns>
+    /// <example>
+    /// <code language="csharp">
+    /// Option&lt;Address&gt; address = option.Bind(Users.Functions.FindPrimaryAddress);
+    /// </code>
+    /// </example>
     /// <typeparam name="TR">Continuation value type.</typeparam>
     /// <typeparam name="TFunction">Generated callable adapter type.</typeparam>
     /// <param name="bind">Allocation-free callable continuation invoked only for <c language="csharp">Some</c>.</param>
@@ -289,6 +333,12 @@ public readonly record struct Option<T>
         HasValue ? bind.Invoke(_value!) : Option<TR>.None;
 
     /// <summary>Composes while passing caller-owned state to a non-capturing continuation.</summary>
+    /// <returns>The continuation's option for a present value; otherwise None.</returns>
+    /// <example>
+    /// <code language="csharp">
+    /// Option&lt;Invoice&gt; invoice = order.Bind(invoices, static (value, store) =&gt; store.Find(value.InvoiceId));
+    /// </code>
+    /// </example>
     /// <typeparam name="TState">Caller state type.</typeparam>
     /// <typeparam name="TR">Continuation value type.</typeparam>
     /// <param name="state">State passed unchanged to <paramref name="bind"/>.</param>
@@ -317,6 +367,11 @@ public readonly record struct Option<T>
     }
 
     /// <summary>Observes a present value through an allocation-free callable and returns this option unchanged.</summary>
+    /// <example>
+    /// <code language="csharp">
+    /// Option&lt;User&gt; observed = option.Tap(new AuditUser());
+    /// </code>
+    /// </example>
     /// <typeparam name="TAction">Callable action type.</typeparam>
     /// <param name="action">Action invoked only for <c language="csharp">Some</c>.</param>
     /// <returns>This option unchanged.</returns>
@@ -333,6 +388,11 @@ public readonly record struct Option<T>
     }
 
     /// <summary>Observes a present value through a generated callable wrapper.</summary>
+    /// <example>
+    /// <code language="csharp">
+    /// Option&lt;User&gt; observed = option.Tap(Users.Functions.AuditUser);
+    /// </code>
+    /// </example>
     /// <typeparam name="TAction">Callable action type.</typeparam>
     /// <param name="action">Action invoked only for <c language="csharp">Some</c>.</param>
     /// <returns>This option unchanged.</returns>
@@ -349,6 +409,11 @@ public readonly record struct Option<T>
     }
 
     /// <summary>Observes a present value while passing caller-owned state.</summary>
+    /// <example>
+    /// <code language="csharp">
+    /// Option&lt;User&gt; observed = option.Tap(audit, static (user, log) =&gt; log.Record(user));
+    /// </code>
+    /// </example>
     /// <typeparam name="TState">Caller state type.</typeparam>
     /// <param name="state">State passed unchanged to the action.</param>
     /// <param name="action">Action invoked only for <c language="csharp">Some</c>.</param>
@@ -386,10 +451,17 @@ public readonly record struct Option<T>
     /// </code>
     /// </example>
     /// <param name="predicate">Predicate invoked only for a present value.</param>
+    /// <returns>This option when present and accepted; otherwise None.</returns>
     public Option<T> Filter(Func<T, bool> predicate) =>
         HasValue && predicate(_value!) ? this : None;
 
     /// <summary>Filters a present value while passing caller-owned state to the predicate.</summary>
+    /// <returns>This option when present and accepted; otherwise None.</returns>
+    /// <example>
+    /// <code language="csharp">
+    /// Option&lt;Order&gt; large = order.Filter(threshold, static (value, minimum) =&gt; value.Total &gt;= minimum);
+    /// </code>
+    /// </example>
     /// <typeparam name="TState">Caller state type.</typeparam>
     /// <param name="state">State passed unchanged to <paramref name="predicate"/>.</param>
     /// <param name="predicate">Predicate invoked only for a present value.</param>
@@ -403,6 +475,7 @@ public readonly record struct Option<T>
     /// </code>
     /// </example>
     /// <param name="fallback">Value returned for <c language="csharp">None</c>.</param>
+    /// <returns>The contained value, or <paramref name="fallback"/> for None.</returns>
     public T ValueOr(T fallback) => HasValue ? _value! : fallback;
 
     /// <summary>Returns the present value or lazily creates a fallback.</summary>
@@ -412,9 +485,16 @@ public readonly record struct Option<T>
     /// </code>
     /// </example>
     /// <param name="fallback">Function invoked only for <c language="csharp">None</c>.</param>
+    /// <returns>The contained value, or the fallback's output for None.</returns>
     public T ValueOrElse(Func<T> fallback) => HasValue ? _value! : fallback();
 
     /// <summary>Returns the present value or lazily creates a fallback with caller-owned state.</summary>
+    /// <returns>The contained value, or the fallback's output for None.</returns>
+    /// <example>
+    /// <code language="csharp">
+    /// User user = option.ValueOrElse(directory, static users =&gt; users.Anonymous);
+    /// </code>
+    /// </example>
     /// <typeparam name="TState">Caller state type.</typeparam>
     /// <param name="state">State passed unchanged to <paramref name="fallback"/>.</param>
     /// <param name="fallback">Function invoked only for <c language="csharp">None</c>.</param>
@@ -428,6 +508,7 @@ public readonly record struct Option<T>
     /// </code>
     /// </example>
     /// <param name="value">Value to convert; null becomes <c language="csharp">None</c>.</param>
+    /// <returns>Some for a non-null value; otherwise None.</returns>
     public static implicit operator Option<T>(T value) =>
         value is null ? None : Some(value);
 

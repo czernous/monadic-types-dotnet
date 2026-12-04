@@ -88,6 +88,12 @@ internal sealed class DocumentationModel
             };
     }
 
+    /// <summary>
+    /// Fails on any public member whose XML documentation is incomplete: a summary, a param element per parameter, a
+    /// typeparam element per type parameter, a returns element for a method that returns a value, and an example
+    /// holding code. Every problem is listed at once, so one run shows the whole gap.
+    /// </summary>
+    /// <exception cref="InvalidDataException">A public member's documentation is incomplete.</exception>
     public void Validate()
     {
         StringBuilder? missing = null;
@@ -95,13 +101,23 @@ internal sealed class DocumentationModel
         {
             foreach (DocumentedMember member in package.Members)
             {
-                if (member.Summary.Length is not 0)
+                missing = Require(missing, member, member.Summary.Length is not 0, "<summary>");
+                foreach (string name in member.ExpectedParameters ?? [])
                 {
-                    continue;
+                    missing = Require(missing, member, Documents(member.Parameters, name), $"<param name=\"{name}\">");
                 }
 
-                missing ??= new StringBuilder("Public API members missing XML summaries:");
-                missing.Append("\n- ").Append(member.Id);
+                foreach (string name in member.ExpectedTypeParameters ?? [])
+                {
+                    missing = Require(
+                        missing,
+                        member,
+                        Documents(member.TypeParameters, name),
+                        $"<typeparam name=\"{name}\">");
+                }
+
+                missing = Require(missing, member, !member.ExpectsReturns || member.Returns.Length is not 0, "<returns>");
+                missing = Require(missing, member, member.ExampleHasCode, "<example> with <code>");
             }
         }
 
@@ -111,4 +127,18 @@ internal sealed class DocumentationModel
         }
     }
 
+    private static StringBuilder? Require(StringBuilder? missing, DocumentedMember member, bool present, string element)
+    {
+        if (present)
+        {
+            return missing;
+        }
+
+        missing ??= new StringBuilder("Public API members with incomplete XML documentation:");
+        return missing.Append("\n- ").Append(member.Id).Append(": missing ").Append(element);
+    }
+
+    private static bool Documents(ApiNamedDocumentation[]? documented, string name) =>
+        (documented ?? []).Any(entry =>
+            string.Equals(entry.Name, name, StringComparison.Ordinal) && entry.Description.Length is not 0);
 }

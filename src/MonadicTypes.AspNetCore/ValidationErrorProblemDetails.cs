@@ -5,6 +5,11 @@ using Microsoft.AspNetCore.Http.HttpResults;
 namespace MonadicTypes.AspNetCore;
 
 /// <summary>Converts validation issues to strongly typed validation problem results.</summary>
+/// <example>
+/// <code language="csharp">
+/// ValidationProblem problem = ValidationErrorProblemDetails.ToHttpResult(orderErrors, httpContext);
+/// </code>
+/// </example>
 public static class ValidationErrorProblemDetails
 {
     /// <summary>

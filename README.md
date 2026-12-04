@@ -944,8 +944,8 @@ the factory only for `None`.
 
 ```csharp
 Result<Option<Customer>, Error> customerLookup = FindCustomer(id);
-var required = customerLookup.RequireSome(Error.NotFound("MISSING", "Customer missing."));
-var requiredWithId = customerLookup.RequireSome(
+Result<Customer, Error> required = customerLookup.RequireSome(Error.NotFound("MISSING", "Customer missing."));
+Result<Customer, Error> requiredWithId = customerLookup.RequireSome(
     id, static key => Error.NotFound("MISSING", $"Customer {key} missing."));
 ```
 

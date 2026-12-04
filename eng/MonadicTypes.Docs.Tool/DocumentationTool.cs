@@ -81,6 +81,7 @@ internal static class DocumentationTool
         try
         {
             MarkdownLinkValidator.Validate(root, model.Packages[0].RepositoryUrl);
+            SourceReferenceValidator.Validate(root);
             return 0;
         }
         catch (InvalidDataException exception)

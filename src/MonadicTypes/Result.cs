@@ -78,6 +78,7 @@ public readonly record struct Result<T, E> where E : notnull
     /// </code>
     /// </example>
     /// <param name="other">Value to compare with this instance.</param>
+    /// <returns>True when both results are in the same case with equal payloads; otherwise false.</returns>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public bool Equals(Result<T, E> other) => _state == other._state && _state switch
     {
@@ -92,6 +93,7 @@ public readonly record struct Result<T, E> where E : notnull
     /// int hash = result.GetHashCode();
     /// </code>
     /// </example>
+    /// <returns>A hash code combining the active case and its payload.</returns>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public override int GetHashCode() => _state switch
     {
@@ -110,6 +112,7 @@ public readonly record struct Result<T, E> where E : notnull
     /// </code>
     /// </example>
     /// <param name="value">Value to contain.</param>
+    /// <returns>A successful result containing <paramref name="value"/>.</returns>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public static Result<T, E> Ok(T value) => new(value, default, Success);
 
@@ -120,6 +123,7 @@ public readonly record struct Result<T, E> where E : notnull
     /// </code>
     /// </example>
     /// <param name="error">Error to contain.</param>
+    /// <returns>A failed result containing <paramref name="error"/>.</returns>
     /// <exception cref="ArgumentNullException"><paramref name="error"/> is null.</exception>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public static Result<T, E> Fail(E error) =>
@@ -132,6 +136,7 @@ public readonly record struct Result<T, E> where E : notnull
     /// </code>
     /// </example>
     /// <param name="value">Receives the successful value when this method returns true; otherwise the default value.</param>
+    /// <returns>True when this result is a success; otherwise false.</returns>
     public bool TryGetValue([MaybeNullWhen(false)] out T value)
     {
         ThrowIfUninitialized();
@@ -146,6 +151,7 @@ public readonly record struct Result<T, E> where E : notnull
     /// </code>
     /// </example>
     /// <param name="error">Receives the failure error when this method returns true; otherwise the default value.</param>
+    /// <returns>True when this result is a failure; otherwise false.</returns>
     public bool TryGetError([MaybeNullWhen(false)] out E error)
     {
         ThrowIfUninitialized();
@@ -162,6 +168,7 @@ public readonly record struct Result<T, E> where E : notnull
     /// <typeparam name="TR">Folded result type.</typeparam>
     /// <param name="ok">Branch invoked only for success.</param>
     /// <param name="error">Branch invoked only for failure.</param>
+    /// <returns>The value returned by the branch for the active case.</returns>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     [SuppressMessage("Style", "IDE0046:Convert to conditional expression", Justification = "Folding the success branch in would nest a conditional, which RCS1238 and S3358 refuse; this measured hot path keeps its shape.")]
     public TR Match<TR>(Func<T, TR> ok, Func<E, TR> error)
@@ -180,6 +187,11 @@ public readonly record struct Result<T, E> where E : notnull
     /// Folds the active case while passing caller-owned state to non-capturing
     /// branch functions.
     /// </summary>
+    /// <example>
+    /// <code language="csharp">
+    /// string label = result.Match(prefix, static (user, text) =&gt; text + user.Name, static (error, text) =&gt; text + error.Code);
+    /// </code>
+    /// </example>
     /// <typeparam name="TState">Caller state type.</typeparam>
     /// <typeparam name="TR">Folded result type.</typeparam>
     /// <param name="state">State passed unchanged to the selected branch.</param>
@@ -199,11 +211,17 @@ public readonly record struct Result<T, E> where E : notnull
         };
 
     /// <summary>Folds the active case through allocation-free callable values.</summary>
+    /// <example>
+    /// <code language="csharp">
+    /// string text = result.Match&lt;string, UserName, LookupCode&gt;(default, default);
+    /// </code>
+    /// </example>
     /// <typeparam name="TR">Folded result type.</typeparam>
     /// <typeparam name="TOk">Success-branch callable type.</typeparam>
     /// <typeparam name="TError">Failure-branch callable type.</typeparam>
     /// <param name="ok">Branch invoked only for success.</param>
     /// <param name="error">Branch invoked only for failure.</param>
+    /// <returns>The value returned by the callable for the active case.</returns>
     /// <exception cref="InvalidOperationException">The result is uninitialized.</exception>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public TR Match<TR, TOk, TError>(TOk ok, TError error)
@@ -240,6 +258,7 @@ public readonly record struct Result<T, E> where E : notnull
     /// </code>
     /// </example>
     /// <param name="map">Function invoked only for success.</param>
+    /// <returns>A result containing the mapped value, or this failure unchanged.</returns>
     /// <exception cref="InvalidOperationException">The result is uninitialized.</exception>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public Result<T, E> Map(Func<T, T> map) => _state switch
@@ -250,8 +269,14 @@ public readonly record struct Result<T, E> where E : notnull
     };
 
     /// <summary>Maps a successful value through an allocation-free callable and propagates failures.</summary>
+    /// <example>
+    /// <code language="csharp">
+    /// Result&lt;User, LookupError&gt; normalized = result.Map(new NormalizeUser());
+    /// </code>
+    /// </example>
     /// <typeparam name="TFunction">Generated callable adapter type.</typeparam>
     /// <param name="map">Allocation-free callable invoked only for success.</param>
+    /// <returns>A result containing the mapped value, or this failure unchanged.</returns>
     /// <exception cref="InvalidOperationException">The result is uninitialized.</exception>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public Result<T, E> Map<TFunction>(TFunction map)
@@ -263,9 +288,15 @@ public readonly record struct Result<T, E> where E : notnull
         };
 
     /// <summary>Maps a successful value through a generated callable wrapper and propagates failures.</summary>
+    /// <example>
+    /// <code language="csharp">
+    /// Result&lt;UserDto, LookupError&gt; dto = result.Map(UserProjections.Functions.ToDto);
+    /// </code>
+    /// </example>
     /// <typeparam name="TR">Mapped success type.</typeparam>
     /// <typeparam name="TFunction">Generated callable adapter type.</typeparam>
     /// <param name="map">Allocation-free callable invoked only for success.</param>
+    /// <returns>A result containing the mapped value, or the original failure.</returns>
     /// <exception cref="InvalidOperationException">The result is uninitialized.</exception>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public Result<TR, E> Map<TR, TFunction>(ValueFunction<T, TR, TFunction> map)
@@ -277,10 +308,16 @@ public readonly record struct Result<T, E> where E : notnull
         };
 
     /// <summary>Maps a successful value with caller-owned state and propagates failures.</summary>
+    /// <example>
+    /// <code language="csharp">
+    /// Result&lt;Invoice, BillingError&gt; invoice = order.Map(taxRate, static (value, rate) =&gt; Invoice.For(value, rate));
+    /// </code>
+    /// </example>
     /// <typeparam name="TState">Caller state type.</typeparam>
     /// <typeparam name="TR">Mapped success type.</typeparam>
     /// <param name="state">State passed unchanged to <paramref name="map"/>.</param>
     /// <param name="map">Function invoked only for success.</param>
+    /// <returns>A result containing the mapped value, or the original failure.</returns>
     /// <exception cref="InvalidOperationException">The result is uninitialized.</exception>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public Result<TR, E> Map<TState, TR>(TState state, Func<T, TState, TR> map) => _state switch
@@ -291,8 +328,14 @@ public readonly record struct Result<T, E> where E : notnull
     };
 
     /// <summary>Maps a successful value to another type and propagates failures.</summary>
+    /// <example>
+    /// <code language="csharp">
+    /// Result&lt;string, LookupError&gt; name = result.Map(static user =&gt; user.Name);
+    /// </code>
+    /// </example>
     /// <typeparam name="TR">Mapped success type.</typeparam>
     /// <param name="map">Function invoked only for success.</param>
+    /// <returns>A result containing the mapped value, or the original failure.</returns>
     /// <exception cref="InvalidOperationException">The result is uninitialized.</exception>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public Result<TR, E> Map<TR>(Func<T, TR> map)
@@ -308,9 +351,15 @@ public readonly record struct Result<T, E> where E : notnull
     }
 
     /// <summary>Maps a successful value to another type through an allocation-free callable.</summary>
+    /// <example>
+    /// <code language="csharp">
+    /// Result&lt;UserDto, LookupError&gt; dto = result.Map&lt;UserDto, ToUserDto&gt;(default(ToUserDto));
+    /// </code>
+    /// </example>
     /// <typeparam name="TR">Mapped success type.</typeparam>
     /// <typeparam name="TFunction">Generated callable adapter type.</typeparam>
     /// <param name="map">Allocation-free callable invoked only for success.</param>
+    /// <returns>A result containing the mapped value, or the original failure.</returns>
     /// <exception cref="InvalidOperationException">The result is uninitialized.</exception>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public Result<TR, E> Map<TR, TFunction>(TFunction map)
@@ -329,6 +378,7 @@ public readonly record struct Result<T, E> where E : notnull
     /// </example>
     /// <typeparam name="TE">Mapped error type.</typeparam>
     /// <param name="map">Function invoked only for failure.</param>
+    /// <returns>A result containing the mapped error, or the original success.</returns>
     /// <exception cref="InvalidOperationException">The result is uninitialized.</exception>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public Result<T, TE> MapError<TE>(Func<E, TE> map) where TE : notnull => _state switch
@@ -339,10 +389,16 @@ public readonly record struct Result<T, E> where E : notnull
     };
 
     /// <summary>Maps the active error with caller-owned state and preserves successes.</summary>
+    /// <example>
+    /// <code language="csharp">
+    /// Result&lt;User, ApiError&gt; mapped = result.MapError(requestId, static (error, id) =&gt; ApiError.FromLookup(error, id));
+    /// </code>
+    /// </example>
     /// <typeparam name="TState">Caller state type.</typeparam>
     /// <typeparam name="TE">Mapped error type.</typeparam>
     /// <param name="state">State passed unchanged to <paramref name="map"/>.</param>
     /// <param name="map">Function invoked only for failure.</param>
+    /// <returns>A result containing the mapped error, or the original success.</returns>
     /// <exception cref="InvalidOperationException">The result is uninitialized.</exception>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public Result<T, TE> MapError<TState, TE>(TState state, Func<E, TState, TE> map)
@@ -360,6 +416,7 @@ public readonly record struct Result<T, E> where E : notnull
     /// </code>
     /// </example>
     /// <param name="next">Continuation invoked only for success.</param>
+    /// <returns>The continuation's result, or this failure unchanged.</returns>
     /// <exception cref="InvalidOperationException">The result is uninitialized.</exception>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public Result<T, E> Bind(Func<T, Result<T, E>> next) => _state switch
@@ -370,8 +427,14 @@ public readonly record struct Result<T, E> where E : notnull
     };
 
     /// <summary>Composes a success through an allocation-free same-shaped continuation.</summary>
+    /// <example>
+    /// <code language="csharp">
+    /// Result&lt;User, LookupError&gt; active = result.Bind(new RequireActiveUser());
+    /// </code>
+    /// </example>
     /// <typeparam name="TFunction">Generated callable adapter type.</typeparam>
     /// <param name="next">Allocation-free callable continuation invoked only for success.</param>
+    /// <returns>The continuation's result, or this failure unchanged.</returns>
     /// <exception cref="InvalidOperationException">The result is uninitialized.</exception>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public Result<T, E> Bind<TFunction>(TFunction next)
@@ -383,9 +446,15 @@ public readonly record struct Result<T, E> where E : notnull
         };
 
     /// <summary>Composes a success through a generated callable wrapper and propagates failures.</summary>
+    /// <example>
+    /// <code language="csharp">
+    /// Result&lt;Order, LookupError&gt; order = result.Bind(OrderLookups.Functions.FindLatestOrder);
+    /// </code>
+    /// </example>
     /// <typeparam name="TR">Continuation success type.</typeparam>
     /// <typeparam name="TFunction">Generated callable adapter type.</typeparam>
     /// <param name="next">Allocation-free callable continuation invoked only for success.</param>
+    /// <returns>The continuation's result, or the original failure.</returns>
     /// <exception cref="InvalidOperationException">The result is uninitialized.</exception>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public Result<TR, E> Bind<TR, TFunction>(ValueFunction<T, Result<TR, E>, TFunction> next)
@@ -397,10 +466,16 @@ public readonly record struct Result<T, E> where E : notnull
         };
 
     /// <summary>Composes a success with caller-owned state and propagates failures.</summary>
+    /// <example>
+    /// <code language="csharp">
+    /// Result&lt;Order, LookupError&gt; order = result.Bind(repository, static (user, orders) =&gt; orders.FindLatest(user.Id));
+    /// </code>
+    /// </example>
     /// <typeparam name="TState">Caller state type.</typeparam>
     /// <typeparam name="TR">Continuation success type.</typeparam>
     /// <param name="state">State passed unchanged to <paramref name="next"/>.</param>
     /// <param name="next">Continuation invoked only for success.</param>
+    /// <returns>The continuation's result, or the original failure.</returns>
     /// <exception cref="InvalidOperationException">The result is uninitialized.</exception>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public Result<TR, E> Bind<TState, TR>(TState state, Func<T, TState, Result<TR, E>> next) => _state switch
@@ -411,8 +486,14 @@ public readonly record struct Result<T, E> where E : notnull
     };
 
     /// <summary>Composes a success with another result and propagates failures.</summary>
+    /// <example>
+    /// <code language="csharp">
+    /// Result&lt;Order, LookupError&gt; order = result.Bind(static user =&gt; FindLatestOrder(user.Id));
+    /// </code>
+    /// </example>
     /// <typeparam name="TR">Continuation success type.</typeparam>
     /// <param name="next">Continuation invoked only for success.</param>
+    /// <returns>The continuation's result, or the original failure.</returns>
     /// <exception cref="InvalidOperationException">The result is uninitialized.</exception>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public Result<TR, E> Bind<TR>(Func<T, Result<TR, E>> next) => _state switch
@@ -423,10 +504,16 @@ public readonly record struct Result<T, E> where E : notnull
     };
 
     /// <summary>Composes a success and maps the continuation's error into this result's error type.</summary>
+    /// <example>
+    /// <code language="csharp">
+    /// Result&lt;Receipt, CheckoutError&gt; receipt = order.Bind(ChargeCard, static error =&gt; CheckoutError.Payment(error));
+    /// </code>
+    /// </example>
     /// <typeparam name="TR">Continuation success type.</typeparam>
     /// <typeparam name="TNextError">Continuation error type.</typeparam>
     /// <param name="next">Continuation invoked only for success.</param>
     /// <param name="mapNextError">Maps the continuation's error into this result's error type.</param>
+    /// <returns>The continuation's result with its error mapped, or the original failure.</returns>
     /// <exception cref="InvalidOperationException">The result is uninitialized.</exception>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public Result<TR, E> Bind<TR, TNextError>(
@@ -440,12 +527,18 @@ public readonly record struct Result<T, E> where E : notnull
         };
 
     /// <summary>Composes with caller-owned state and maps the continuation's error type.</summary>
+    /// <example>
+    /// <code language="csharp">
+    /// Result&lt;Receipt, CheckoutError&gt; receipt = order.Bind(gateway, static (value, payments) =&gt; payments.Charge(value), static error =&gt; CheckoutError.Payment(error));
+    /// </code>
+    /// </example>
     /// <typeparam name="TState">Caller state type.</typeparam>
     /// <typeparam name="TR">Continuation success type.</typeparam>
     /// <typeparam name="TNextError">Continuation error type.</typeparam>
     /// <param name="state">State passed unchanged to <paramref name="next"/>.</param>
     /// <param name="next">Continuation invoked only for success.</param>
     /// <param name="mapNextError">Maps the continuation's error into this result's error type.</param>
+    /// <returns>The continuation's result with its error mapped, or the original failure.</returns>
     /// <exception cref="InvalidOperationException">The result is uninitialized.</exception>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public Result<TR, E> Bind<TState, TR, TNextError>(
@@ -460,9 +553,15 @@ public readonly record struct Result<T, E> where E : notnull
         };
 
     /// <summary>Composes a success through an allocation-free callable and propagates failures.</summary>
+    /// <example>
+    /// <code language="csharp">
+    /// Result&lt;Order, LookupError&gt; order = result.Bind&lt;Order, LoadLatestOrder&gt;(default(LoadLatestOrder));
+    /// </code>
+    /// </example>
     /// <typeparam name="TR">Continuation success type.</typeparam>
     /// <typeparam name="TFunction">Generated callable adapter type.</typeparam>
     /// <param name="next">Allocation-free callable continuation invoked only for success.</param>
+    /// <returns>The continuation's result, or the original failure.</returns>
     /// <exception cref="InvalidOperationException">The result is uninitialized.</exception>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public Result<TR, E> Bind<TR, TFunction>(TFunction next)
@@ -493,6 +592,11 @@ public readonly record struct Result<T, E> where E : notnull
         };
 
     /// <summary>Composes the failure case with caller-owned state.</summary>
+    /// <example>
+    /// <code language="csharp">
+    /// Result&lt;User, FinalError&gt; recovered = result.BindError(cache, static (error, users) =&gt; users.Lookup(error.Key));
+    /// </code>
+    /// </example>
     /// <typeparam name="TState">Caller state passed to the continuation.</typeparam>
     /// <typeparam name="TNextError">Error type returned by the failure continuation.</typeparam>
     /// <param name="state">State passed unchanged to <paramref name="next"/>.</param>
@@ -511,6 +615,11 @@ public readonly record struct Result<T, E> where E : notnull
         };
 
     /// <summary>Composes the failure case through an allocation-free callable value.</summary>
+    /// <example>
+    /// <code language="csharp">
+    /// Result&lt;User, FinalError&gt; recovered = result.BindError&lt;FinalError, RetryLookup&gt;(default(RetryLookup));
+    /// </code>
+    /// </example>
     /// <typeparam name="TNextError">Error type returned by the failure continuation.</typeparam>
     /// <typeparam name="TFunction">Callable value type.</typeparam>
     /// <param name="next">Continuation invoked only when this result is a failure.</param>
@@ -556,6 +665,7 @@ public readonly record struct Result<T, E> where E : notnull
     /// </code>
     /// </example>
     /// <param name="recover">Recovery invoked only for failure.</param>
+    /// <returns>This success, or the result returned by <paramref name="recover"/>.</returns>
     /// <exception cref="InvalidOperationException">The result is uninitialized.</exception>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public Result<T, E> Recover(Func<E, Result<T, E>> recover) => _state switch
@@ -645,6 +755,7 @@ public readonly record struct Result<T, E> where E : notnull
     /// </example>
     /// <param name="predicate">Predicate invoked only for success.</param>
     /// <param name="onFailure">Factory for the error used when the predicate rejects the value.</param>
+    /// <returns>This result, or a failure from <paramref name="onFailure"/> when the predicate rejects the value.</returns>
     /// <exception cref="InvalidOperationException">The result is uninitialized.</exception>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public Result<T, E> Ensure(Func<T, bool> predicate, Func<T, E> onFailure) => _state switch
@@ -656,10 +767,16 @@ public readonly record struct Result<T, E> where E : notnull
     };
 
     /// <summary>Validates a success while passing caller-owned state to both callbacks.</summary>
+    /// <example>
+    /// <code language="csharp">
+    /// Result&lt;Order, CheckoutError&gt; valid = order.Ensure(limit, static (value, max) =&gt; value.Total &lt;= max, static (_, max) =&gt; CheckoutError.OverLimit(max));
+    /// </code>
+    /// </example>
     /// <typeparam name="TState">Caller state type.</typeparam>
     /// <param name="state">State passed unchanged to <paramref name="predicate"/>.</param>
     /// <param name="predicate">Predicate invoked only for success.</param>
     /// <param name="onFailure">Factory for the error used when the predicate rejects the value.</param>
+    /// <returns>This result, or a failure from <paramref name="onFailure"/> when the predicate rejects the value.</returns>
     /// <exception cref="InvalidOperationException">The result is uninitialized.</exception>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public Result<T, E> Ensure<TState>(
@@ -680,6 +797,7 @@ public readonly record struct Result<T, E> where E : notnull
     /// </code>
     /// </example>
     /// <param name="action">Action invoked only for success.</param>
+    /// <returns>This result, unchanged.</returns>
     public Result<T, E> Tap(Action<T> action)
     {
         ThrowIfUninitialized();
@@ -692,8 +810,14 @@ public readonly record struct Result<T, E> where E : notnull
     }
 
     /// <summary>Invokes an allocation-free action only for success and returns this result.</summary>
+    /// <example>
+    /// <code language="csharp">
+    /// Result&lt;Order, CheckoutError&gt; observed = order.Tap(new AuditOrder());
+    /// </code>
+    /// </example>
     /// <typeparam name="TAction">Callable action type.</typeparam>
     /// <param name="action">Action invoked only for success.</param>
+    /// <returns>This result, unchanged.</returns>
     public Result<T, E> Tap<TAction>(TAction action)
         where TAction : struct, IValueAction<T>
     {
@@ -707,8 +831,14 @@ public readonly record struct Result<T, E> where E : notnull
     }
 
     /// <summary>Invokes a generated callable action only for success and returns this result.</summary>
+    /// <example>
+    /// <code language="csharp">
+    /// Result&lt;Order, CheckoutError&gt; observed = order.Tap(OrderAudit.Functions.Record);
+    /// </code>
+    /// </example>
     /// <typeparam name="TAction">Callable action type.</typeparam>
     /// <param name="action">Action invoked only for success.</param>
+    /// <returns>This result, unchanged.</returns>
     public Result<T, E> Tap<TAction>(ValueAction<T, TAction> action)
         where TAction : struct, IValueAction<T>
     {
@@ -722,9 +852,15 @@ public readonly record struct Result<T, E> where E : notnull
     }
 
     /// <summary>Invokes a success action with caller-owned state and returns this result.</summary>
+    /// <example>
+    /// <code language="csharp">
+    /// Result&lt;Order, CheckoutError&gt; observed = order.Tap(log, static (value, audit) =&gt; audit.Record(value.Id));
+    /// </code>
+    /// </example>
     /// <typeparam name="TState">Caller state type.</typeparam>
     /// <param name="state">State passed unchanged to <paramref name="action"/>.</param>
     /// <param name="action">Action invoked only for success.</param>
+    /// <returns>This result, unchanged.</returns>
     public Result<T, E> Tap<TState>(TState state, Action<T, TState> action)
     {
         ThrowIfUninitialized();
@@ -743,6 +879,7 @@ public readonly record struct Result<T, E> where E : notnull
     /// </code>
     /// </example>
     /// <param name="action">Action invoked only for success.</param>
+    /// <returns>An awaitable that completes with this result, unchanged.</returns>
     public async ValueTask<Result<T, E>> TapAsync(Func<T, ValueTask> action)
     {
         ThrowIfUninitialized();
@@ -761,6 +898,7 @@ public readonly record struct Result<T, E> where E : notnull
     /// </code>
     /// </example>
     /// <param name="action">Action invoked only for failure.</param>
+    /// <returns>This result, unchanged.</returns>
     public Result<T, E> TapError(Action<E> action)
     {
         ThrowIfUninitialized();
@@ -773,8 +911,14 @@ public readonly record struct Result<T, E> where E : notnull
     }
 
     /// <summary>Invokes an allocation-free action only for failure and returns this result.</summary>
+    /// <example>
+    /// <code language="csharp">
+    /// Result&lt;Order, CheckoutError&gt; observed = order.TapError(new RecordCheckoutFailure());
+    /// </code>
+    /// </example>
     /// <typeparam name="TAction">Callable action type.</typeparam>
     /// <param name="action">Action invoked only for failure.</param>
+    /// <returns>This result, unchanged.</returns>
     public Result<T, E> TapError<TAction>(TAction action)
         where TAction : struct, IValueAction<E>
     {
@@ -788,8 +932,14 @@ public readonly record struct Result<T, E> where E : notnull
     }
 
     /// <summary>Invokes a generated callable action only for failure and returns this result.</summary>
+    /// <example>
+    /// <code language="csharp">
+    /// Result&lt;Order, CheckoutError&gt; observed = order.TapError(CheckoutAudit.Functions.RecordFailure);
+    /// </code>
+    /// </example>
     /// <typeparam name="TAction">Callable action type.</typeparam>
     /// <param name="action">Action invoked only for failure.</param>
+    /// <returns>This result, unchanged.</returns>
     public Result<T, E> TapError<TAction>(ValueAction<E, TAction> action)
         where TAction : struct, IValueAction<E>
     {
@@ -803,9 +953,15 @@ public readonly record struct Result<T, E> where E : notnull
     }
 
     /// <summary>Invokes a failure action with caller-owned state and returns this result.</summary>
+    /// <example>
+    /// <code language="csharp">
+    /// Result&lt;Order, CheckoutError&gt; observed = order.TapError(log, static (error, audit) =&gt; audit.Record(error.Code));
+    /// </code>
+    /// </example>
     /// <typeparam name="TState">Caller state type.</typeparam>
     /// <param name="state">State passed unchanged to <paramref name="action"/>.</param>
     /// <param name="action">Action invoked only for failure.</param>
+    /// <returns>This result, unchanged.</returns>
     public Result<T, E> TapError<TState>(TState state, Action<E, TState> action)
     {
         ThrowIfUninitialized();
@@ -826,6 +982,7 @@ public readonly record struct Result<T, E> where E : notnull
     /// <typeparam name="TState">Caller state type.</typeparam>
     /// <param name="state">State passed unchanged to <paramref name="action"/>.</param>
     /// <param name="action">Action invoked once for either case.</param>
+    /// <returns>This result, unchanged.</returns>
     public Result<T, E> Finally<TState>(TState state, Action<TState> action)
     {
         ThrowIfUninitialized();
@@ -842,6 +999,7 @@ public readonly record struct Result<T, E> where E : notnull
     /// <typeparam name="TState">Caller state type.</typeparam>
     /// <param name="state">State passed unchanged to <paramref name="action"/>.</param>
     /// <param name="action">Action invoked once for either case.</param>
+    /// <returns>An awaitable that completes with this result, unchanged.</returns>
     public async ValueTask<Result<T, E>> FinallyAsync<TState>(TState state, Func<TState, ValueTask> action)
     {
         ThrowIfUninitialized();
@@ -855,6 +1013,7 @@ public readonly record struct Result<T, E> where E : notnull
     /// logger.LogDebug("Lookup result: {Result}", result.ToString());
     /// </code>
     /// </example>
+    /// <returns>A diagnostic description of the active case.</returns>
     public override string ToString() => _state switch
     {
         Success => $"Ok({_value})",
@@ -869,9 +1028,16 @@ public readonly record struct Result<T, E> where E : notnull
     /// </code>
     /// </example>
     /// <param name="value">Value to contain.</param>
+    /// <returns>A successful result containing <paramref name="value"/>.</returns>
     public static implicit operator Result<T, E>(T value) => Ok(value);
     /// <summary>Converts an error into a failed result.</summary>
+    /// <example>
+    /// <code language="csharp">
+    /// Result&lt;User, LookupError&gt; result = LookupError.NotFound;
+    /// </code>
+    /// </example>
     /// <param name="error">Error to contain.</param>
+    /// <returns>A failed result containing <paramref name="error"/>.</returns>
     public static implicit operator Result<T, E>(E error) => Fail(error);
 
     /// <summary>Deconstructs the active case for positional pattern matching.</summary>

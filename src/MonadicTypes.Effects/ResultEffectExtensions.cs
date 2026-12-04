@@ -4,8 +4,17 @@ using System.Runtime.CompilerServices;
 namespace MonadicTypes.Effects;
 
 /// <summary>Provides explicit exception-catching composition for result pipelines.</summary>
+/// <example>
+/// <code language="csharp">
+/// Result&lt;Config, ReadError&gt; parsed = text.TryMap(ParseConfig, ReadError.FromException);
+/// </code>
+/// </example>
 public static class ResultEffectExtensions
 {
+    /// <summary>Composes exception-catching continuations over a result.</summary>
+    /// <typeparam name="T">Success value type.</typeparam>
+    /// <typeparam name="TError">Error type.</typeparam>
+    /// <param name="result">Result to compose.</param>
     extension<T, TError>(in Result<T, TError> result) where TError : notnull
     {
         /// <summary>Maps success while converting recoverable callback exceptions to failures.</summary>

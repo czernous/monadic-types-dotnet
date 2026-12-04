@@ -3,6 +3,11 @@ using System.Diagnostics.CodeAnalysis;
 namespace MonadicTypes;
 
 /// <summary>Describes the diagnostic severity of a validation issue.</summary>
+/// <example>
+/// <code language="csharp">
+/// ValidationIssue issue = new("discount", "DISCOUNT_UNUSUAL", "The discount is unusually high.", ValidationSeverity.Warning);
+/// </code>
+/// </example>
 [SuppressMessage("Design", "CA1028:Enum Storage should be Int32", Justification = "The byte underlying type is published API and keeps the values that embed it compact; widening it would be a breaking change (do not erode the developer surface).")]
 public enum ValidationSeverity : byte
 {
@@ -30,6 +35,11 @@ public enum ValidationSeverity : byte
 }
 
 /// <summary>A public-safe validation failure associated with an input path.</summary>
+/// <example>
+/// <code language="csharp">
+/// ValidationIssue issue = new("lines[0].quantity", "QUANTITY_INVALID", "Quantity must be positive.");
+/// </code>
+/// </example>
 public readonly record struct ValidationIssue
 {
     /// <summary>Creates a validation issue with stable machine and human-readable fields.</summary>

@@ -10,7 +10,11 @@ internal readonly record struct DocumentedMember(
     string Returns = "",
     ApiExceptionDocumentation[]? Exceptions = null,
     ApiNamedDocumentation[]? Parameters = null,
-    ApiNamedDocumentation[]? TypeParameters = null)
+    ApiNamedDocumentation[]? TypeParameters = null,
+    string[]? ExpectedParameters = null,
+    string[]? ExpectedTypeParameters = null,
+    bool ExpectsReturns = false,
+    bool ExampleHasCode = false)
 {
     public string Label { get; } = DocumentationIdentity.MemberLabel(Id);
     public string DeclaringType { get; } = DisplayDeclaringType.Length is 0

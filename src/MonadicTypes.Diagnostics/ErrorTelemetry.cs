@@ -8,6 +8,11 @@ namespace MonadicTypes;
 /// Explicitly records an observed error. Call this once at an application
 /// boundary; constructing or propagating an Error has no telemetry side effects.
 /// </summary>
+/// <example>
+/// <code language="csharp">
+/// if (order.IsFailure) ErrorTelemetry.Record(Activity.Current, order.Error);
+/// </code>
+/// </example>
 public static class ErrorTelemetry
 {
     /// <summary>Records an error on a sampled activity without creating an activity.</summary>
@@ -36,6 +41,11 @@ public static class ErrorTelemetry
         => Record(activity, error, statusPolicy, ErrorTelemetryMessagePolicy.PublicOnly);
 
     /// <summary>Records an error with explicit activity status and message policies.</summary>
+    /// <example>
+    /// <code language="csharp">
+    /// ErrorTelemetry.Record(Activity.Current, error, ErrorActivityStatusPolicy.Automatic, ErrorTelemetryMessagePolicy.Include);
+    /// </code>
+    /// </example>
     /// <param name="activity">The caller-owned activity, or null to perform no work.</param>
     /// <param name="error">The initialized error to record.</param>
     /// <param name="statusPolicy">The policy controlling activity status mutation.</param>

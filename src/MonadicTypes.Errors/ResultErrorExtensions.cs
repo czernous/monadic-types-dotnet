@@ -3,8 +3,17 @@ using System.Runtime.CompilerServices;
 namespace MonadicTypes;
 
 /// <summary>Provides composition helpers for errors with compile-time widening conversions.</summary>
+/// <example>
+/// <code language="csharp">
+/// Result&lt;Receipt, Error&gt; receipt = order.BindWidened(static (Order placed) =&gt; Receipts.Create(placed));
+/// </code>
+/// </example>
 public static class ResultErrorExtensions
 {
+    /// <summary>Composes a result whose continuation fails with a narrower, convertible error.</summary>
+    /// <typeparam name="T">Success type of the receiver.</typeparam>
+    /// <typeparam name="TError">Wide error type of the receiver and of the composed result.</typeparam>
+    /// <param name="result">Result to compose.</param>
     extension<T, TError>(in Result<T, TError> result) where TError : notnull
     {
         /// <summary>

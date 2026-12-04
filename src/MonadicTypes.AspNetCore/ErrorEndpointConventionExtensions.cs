@@ -3,8 +3,16 @@ using Microsoft.AspNetCore.Builder;
 namespace MonadicTypes.AspNetCore;
 
 /// <summary>Provides reflection-free error response metadata for Minimal API endpoints.</summary>
+/// <example>
+/// <code language="csharp">
+/// app.MapGet("/orders/{id}", GetOrder).ProducesErrors(ErrorType.NotFound);
+/// </code>
+/// </example>
 public static class ErrorEndpointConventionExtensions
 {
+    /// <summary>Declares the error responses an endpoint can return.</summary>
+    /// <typeparam name="TBuilder">Endpoint convention builder type, preserved for chaining.</typeparam>
+    /// <param name="builder">Endpoint builder to annotate.</param>
     extension<TBuilder>(TBuilder builder) where TBuilder : IEndpointConventionBuilder
     {
         /// <summary>Adds one problem response metadata entry for each error category.</summary>
