@@ -11,7 +11,8 @@ namespace MonadicTypes;
 /// </example>
 /// <typeparam name="T">Success value type.</typeparam>
 /// <typeparam name="E">Error value type.</typeparam>
-public readonly record struct Result<T, E> where E : notnull
+[SuppressMessage("Style", "MA0204:Remove unnecessary partial modifier", Justification = "The net11.0 build adds the union part (Result.Union.cs); net10.0 compiles this part alone.")]
+public readonly partial record struct Result<T, E> where E : notnull
 {
     private const int Uninitialized = 0;
     private const int Success = 1;

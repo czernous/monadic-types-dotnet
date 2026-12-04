@@ -13,11 +13,7 @@ public sealed class AllocationBudgetCoverageTests
         Assert.NotEmpty(operations);
         Assert.NotEmpty(AllocationBudgets.Rows);
 
-        HashSet<string> budgeted = new(StringComparer.Ordinal);
-        foreach (AllocationBudget row in AllocationBudgets.Rows)
-        {
-            budgeted.Add(row.Id);
-        }
+        HashSet<string> budgeted = AllocationBudgets.Rows.Select(static row => row.Id).ToHashSet(StringComparer.Ordinal);
 
         HashSet<string> listed = new(operations, StringComparer.Ordinal);
         string[] missing = [.. operations.Where(id => !budgeted.Contains(id))];

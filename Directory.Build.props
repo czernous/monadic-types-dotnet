@@ -41,6 +41,14 @@
     <EnableTrimAnalyzer>true</EnableTrimAnalyzer>
   </PropertyGroup>
   <!--
+    C# 15 on net11.0 only, for the union declarations (docs/adr/0016-union-cases-are-opt-in.md); net10.0
+    cannot compile it and stays on 14.0. Every suite runs on both frameworks, so a language change that alters
+    the meaning of existing code fails a test on net11.0 rather than shipping.
+  -->
+  <PropertyGroup Condition="'$(TargetFramework)' == 'net11.0'">
+    <LangVersion>15.0</LangVersion>
+  </PropertyGroup>
+  <!--
     Test suites run on every target framework the runtime packages ship. The tooling tests exercise
     the net10.0 native tools; NativeAOT and package smoke applications choose a framework at publish.
   -->

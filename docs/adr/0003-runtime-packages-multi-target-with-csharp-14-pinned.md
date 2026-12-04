@@ -55,3 +55,9 @@ happens, existing implementation is changed only as far as a task requires.
 
 The union-type redesign starts (it needs C# 15 and therefore a decision about
 `net10.0`), or .NET 10 leaves support.
+
+## Update, 2026-12-04
+
+The deferred union-type redesign happened without changing the representation: `net11.0` now compiles as
+C# 15 so `Result<T, E>` and `Option<T>` can be unions, and `net10.0` stays on C# 14. See
+[0016](0016-union-cases-are-opt-in.md).
