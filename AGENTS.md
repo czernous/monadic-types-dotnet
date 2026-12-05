@@ -34,9 +34,13 @@ This repository, its issues, and its pull requests are public.
 - Commits use a GitHub noreply identity
   (`<id>+<login>@users.noreply.github.com`). Commits carry no AI co-author
   trailers, and pull request descriptions carry no tool-generated footers.
-- **Merge pull requests locally** (`git merge --no-ff` under the noreply
-  identity, then push), never with GitHub's merge button or `gh pr merge`: GitHub
-  stamps the merging account's email on the merge commit it creates.
+- **Pull requests are merged with GitHub's merge button, and only from an account
+  whose email is private.** The `master` ruleset requires a pull request, so a
+  local merge cannot be pushed. GitHub stamps the merging account's commit email
+  on the squash or merge commit it creates, and no pull request check can see that
+  commit before it exists, so the merging account must have "Keep my email
+  addresses private" on. Agents never merge (`gh pr merge` stays blocked); the
+  owner does.
 
 These rules are enforced, not only stated ([decision 0014](docs/adr/0014-public-repository-rules-are-enforced-mechanically.md)):
 

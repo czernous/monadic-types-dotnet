@@ -58,7 +58,7 @@ the host is constrained.
   No AI co-author trailers. Stage files explicitly; never `git add -A`.
 - Documentation ships in the same pull request. The `CHANGELOG.md` Unreleased section records any change a
   consumer can observe.
-- Merge a pull request locally (`git merge --no-ff`, then push), never with GitHub's merge button or
-  `gh pr merge`, which stamp the merging account's email on the merge commit.
+- Never merge a pull request: the owner merges with GitHub's button from an account whose email is private,
+  because GitHub stamps the merging account's email on the commit it creates. `gh pr merge` stays blocked.
 - The pull request body states what changed, which gates ran with their results, and what remains. ASCII
   text, generic examples, nothing private (`AGENTS.md`, "Public repository").
