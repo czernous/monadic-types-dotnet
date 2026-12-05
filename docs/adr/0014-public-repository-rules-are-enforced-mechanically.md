@@ -38,7 +38,8 @@ The layers:
    and is part of the required pull request check. It is the gate; the hooks are opt-in per clone.
 3. **Claude Code hook** (`.claude/hooks/guard-commands.sh`): blocks the commands that defeat the other
    layers (`gh pr merge`, `git add -A`, `--no-verify`) before they run.
-4. Pull requests are merged locally with `git merge --no-ff` under the noreply identity, never by GitHub.
+4. Pull requests are merged with GitHub's merge button from an account whose email is private (amended
+   5 December 2026, below). Agents never merge.
 
 ## Consequences
 
@@ -63,3 +64,17 @@ The layers:
 
 - GitHub changes how it attributes merge commits, or the maintainer wants a non-noreply identity.
 - Another agent tool used here gains pre-execution hooks; give it the same command guard.
+
+## Amendment, 5 December 2026: the merge layer could not be followed
+
+Layer 4 said to merge locally and push. The `master` ruleset requires a pull request, so that push is refused,
+and the merge button was the only way to merge. Sixteen pull requests (#56 to #75) were squash-merged with it
+from an account whose email was not private, and each squash commit carries that address as its author. The
+Commit hygiene job reported every one, but only on the push to `master`: GitHub creates the squash commit at
+merge time, after every pull request check has run, so no check can refuse it.
+
+Those commits remain in history; replacing them needs a force push the ruleset exists to refuse. What changes
+is the rule. A pull request is merged with the button, from an account with "Keep my email addresses private"
+on, so GitHub stamps the account's noreply address instead. That setting lives on the account, not in this
+repository, so it is a stated rule rather than a gate; the Commit hygiene job on `master` remains the signal
+that it was broken.

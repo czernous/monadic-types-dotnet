@@ -56,9 +56,12 @@ jobs:
             exit 0
           elif [[ "$EVENT_NAME" == "pull_request" ]]; then
             base="$PR_BASE"
-          elif [[ -n "${EVENT_BEFORE:-}" && ! "$EVENT_BEFORE" =~ ^0+$ ]]; then
+          elif [[ -n "${EVENT_BEFORE:-}" && ! "$EVENT_BEFORE" =~ ^0+$ ]] &&
+            git cat-file -e "$EVENT_BEFORE^{commit}" 2>/dev/null; then
             base="$EVENT_BEFORE"
           else
+            # A new branch, or a push that replaced history: the previous tip is not in this clone, so
+            # there is nothing to diff against and every project is affected.
             base=$(git hash-object -t tree /dev/null)
           fi
 
