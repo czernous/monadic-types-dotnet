@@ -43,9 +43,9 @@
       },
       "SonarAnalyzer.CSharp": {
         "type": "Direct",
-        "requested": "[10.37.0.15768, )",
-        "resolved": "10.37.0.15768",
-        "contentHash": "73Qo5UF1HSCwUGqiZ9XOKXWNRAe3WN8dfsj3pWIi5oIuenY1Uo9WuMinGibs3up9zcJ5CFk5Ex/Ei/S17mcBvg=="
+        "requested": "[10.38.0.16364, )",
+        "resolved": "10.38.0.16364",
+        "contentHash": "lbXCnpHwv0jJ0eqmkQ4IPxdS3ZQg82m0lTTLA3KZlds+m2rwziTBYwnjGAbM+nrmq/vdZoHV6dY52PeT2kJhOw=="
       },
       "xunit.v3": {
         "type": "Direct",
@@ -180,7 +180,7 @@
       "MonadicTypes.NET.AspNetCore": {
         "type": "Project",
         "dependencies": {
-          "MonadicTypes.NET.Errors": "[0.1.0-dev, )"
+          "MonadicTypes.NET.Errors": "[0.5.0-dev, )"
         }
       },
       "MonadicTypes.NET.AspNetCore.OpenApi": {
@@ -188,13 +188,13 @@
         "dependencies": {
           "Microsoft.AspNetCore.OpenApi": "[10.0.15, )",
           "Microsoft.OpenApi": "[2.13.1, )",
-          "MonadicTypes.NET.AspNetCore": "[0.1.0-dev, )"
+          "MonadicTypes.NET.AspNetCore": "[0.5.0-dev, )"
         }
       },
       "MonadicTypes.NET.Errors": {
         "type": "Project",
         "dependencies": {
-          "MonadicTypes.NET": "[0.1.0-dev, )"
+          "MonadicTypes.NET": "[0.5.0-dev, )"
         }
       }
     },
@@ -240,9 +240,9 @@
       },
       "SonarAnalyzer.CSharp": {
         "type": "Direct",
-        "requested": "[10.37.0.15768, )",
-        "resolved": "10.37.0.15768",
-        "contentHash": "73Qo5UF1HSCwUGqiZ9XOKXWNRAe3WN8dfsj3pWIi5oIuenY1Uo9WuMinGibs3up9zcJ5CFk5Ex/Ei/S17mcBvg=="
+        "requested": "[10.38.0.16364, )",
+        "resolved": "10.38.0.16364",
+        "contentHash": "lbXCnpHwv0jJ0eqmkQ4IPxdS3ZQg82m0lTTLA3KZlds+m2rwziTBYwnjGAbM+nrmq/vdZoHV6dY52PeT2kJhOw=="
       },
       "xunit.v3": {
         "type": "Direct",
@@ -377,7 +377,7 @@
       "MonadicTypes.NET.AspNetCore": {
         "type": "Project",
         "dependencies": {
-          "MonadicTypes.NET.Errors": "[0.1.0-dev, )"
+          "MonadicTypes.NET.Errors": "[0.5.0-dev, )"
         }
       },
       "MonadicTypes.NET.AspNetCore.OpenApi": {
@@ -385,13 +385,13 @@
         "dependencies": {
           "Microsoft.AspNetCore.OpenApi": "[11.0.0, )",
           "Microsoft.OpenApi": "[3.11.1, )",
-          "MonadicTypes.NET.AspNetCore": "[0.1.0-dev, )"
+          "MonadicTypes.NET.AspNetCore": "[0.5.0-dev, )"
         }
       },
       "MonadicTypes.NET.Errors": {
         "type": "Project",
         "dependencies": {
-          "MonadicTypes.NET": "[0.1.0-dev, )"
+          "MonadicTypes.NET": "[0.5.0-dev, )"
         }
       }
     }
