@@ -7,7 +7,7 @@
     -->
     <MeziantouAnalyzerVersion>3.0.344</MeziantouAnalyzerVersion>
     <RoslynatorAnalyzersVersion>5.0.1</RoslynatorAnalyzersVersion>
-    <SonarAnalyzerVersion>10.37.0.15768</SonarAnalyzerVersion>
+    <SonarAnalyzerVersion>10.38.0.16364</SonarAnalyzerVersion>
     <IDisposableAnalyzersVersion>4.0.8</IDisposableAnalyzersVersion>
   </PropertyGroup>
   <ItemGroup>
