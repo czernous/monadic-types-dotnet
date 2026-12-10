@@ -21,7 +21,7 @@
       because nothing needs them under that platform, and with the VSTest adapter present Stryker's default
       runner discovers the tests and then reports every mutant as surviving.
     -->
-    <PackageVersion Include="xunit.v3" Version="4.0.3" />
+    <PackageVersion Include="xunit.v3" Version="4.0.4" />
     <PackageVersion Include="Roslynator.Analyzers" Version="$(RoslynatorAnalyzersVersion)" />
     <PackageVersion Include="SonarAnalyzer.CSharp" Version="$(SonarAnalyzerVersion)" />
     <PackageVersion Include="IDisposableAnalyzers" Version="$(IDisposableAnalyzersVersion)" />
