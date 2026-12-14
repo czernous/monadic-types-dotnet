@@ -6,7 +6,7 @@
       opts out of central package management (the package smoke application restores published packages).
     -->
     <MeziantouAnalyzerVersion>3.0.344</MeziantouAnalyzerVersion>
-    <RoslynatorAnalyzersVersion>5.0.1</RoslynatorAnalyzersVersion>
+    <RoslynatorAnalyzersVersion>5.1.0</RoslynatorAnalyzersVersion>
     <SonarAnalyzerVersion>10.38.0.16364</SonarAnalyzerVersion>
     <IDisposableAnalyzersVersion>4.0.8</IDisposableAnalyzersVersion>
   </PropertyGroup>
