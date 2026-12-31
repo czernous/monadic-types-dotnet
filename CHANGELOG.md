@@ -5,6 +5,21 @@ Versioning as described in [the release policy](docs/releases.md).
 
 ## Unreleased
 
+## [0.5.0-preview.1] - 2026-12-31
+
+New members and one source break on .NET 11 are a minor change under the
+pre-1.0 policy. Every public member of 0.4.0-preview.1 is still present.
+
+When updating:
+
+- On .NET 11, replace a pattern that matches a result or option against its own
+  type (see Breaking).
+- An HTTP client that validates problem responses strictly must accept the
+  `severities` member, sent only when a validation issue is not an error.
+- Do not pass a default `ValidationIssue` to `ValidationErrors`; it now throws.
+- Alerts that counted custom 400-499 errors as failed spans no longer see them
+  under `ErrorActivityStatusPolicy.Automatic`.
+
 ### Breaking
 
 - On .NET 11 only, because `Result<T, E>` and `Option<T>` are now C# unions,
@@ -56,7 +71,6 @@ Versioning as described in [the release policy](docs/releases.md).
   metadata instead of a source-generated context, whose output reflected over
   `ProblemDetails` (`Type.GetProperty`, `Type.GetConstructor`) and captured its
   options in a closure. The published OpenAPI document is unchanged.
-
 - `ErrorActivityStatusPolicy.Automatic` no longer marks a span as an error for a
   custom error whose numeric type is an HTTP client status (400-499); the HTTP
   boundary answers those as the caller's outcome. Every other custom value is
@@ -363,7 +377,8 @@ These notes were curated before the 0.3 previews were tagged and cover
 - Reduced the measured pack-plus-consume workflow from about 65.26 seconds to
   38.04 seconds for a changed package identity.
 
-[Unreleased]: https://github.com/czernous/monadic-types-dotnet/compare/v0.4.0-preview.1...HEAD
+[Unreleased]: https://github.com/czernous/monadic-types-dotnet/compare/v0.5.0-preview.1...HEAD
+[0.5.0-preview.1]: https://github.com/czernous/monadic-types-dotnet/compare/v0.4.0-preview.1...v0.5.0-preview.1
 [0.4.0-preview.1]: https://github.com/czernous/monadic-types-dotnet/compare/v0.3.0-preview.2...v0.4.0-preview.1
 [0.3.0-preview.2]: https://github.com/czernous/monadic-types-dotnet/compare/v0.3.0-preview.1...v0.3.0-preview.2
 [0.3.0-preview.1]: https://github.com/czernous/monadic-types-dotnet/compare/v0.2.0-preview.2...v0.3.0-preview.1
