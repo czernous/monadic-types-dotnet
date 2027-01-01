@@ -165,13 +165,13 @@
       "MonadicTypes.NET.Diagnostics": {
         "type": "Project",
         "dependencies": {
-          "MonadicTypes.NET.Errors": "[0.5.0-dev, )"
+          "MonadicTypes.NET.Errors": "[0.6.0-dev, )"
         }
       },
       "MonadicTypes.NET.Errors": {
         "type": "Project",
         "dependencies": {
-          "MonadicTypes.NET": "[0.5.0-dev, )"
+          "MonadicTypes.NET": "[0.6.0-dev, )"
         }
       }
     },
@@ -339,13 +339,13 @@
       "MonadicTypes.NET.Diagnostics": {
         "type": "Project",
         "dependencies": {
-          "MonadicTypes.NET.Errors": "[0.5.0-dev, )"
+          "MonadicTypes.NET.Errors": "[0.6.0-dev, )"
         }
       },
       "MonadicTypes.NET.Errors": {
         "type": "Project",
         "dependencies": {
-          "MonadicTypes.NET": "[0.5.0-dev, )"
+          "MonadicTypes.NET": "[0.6.0-dev, )"
         }
       }
     }
